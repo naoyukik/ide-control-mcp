@@ -1,0 +1,14 @@
+{
+  "track_id": "mcp-server-startup_20261128",
+  "type": "Feature",
+  "status": "new",
+  "description": "Issue #13: MCP サーバーの起動とライフサイクル管理",
+  "issue": 13,
+  "branch": "13-mcp-server-startup",
+  "created_at": "2026-11-28",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidence_report": "evidence_report.md"
+  }
+}
