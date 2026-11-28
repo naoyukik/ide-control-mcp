@@ -11,7 +11,7 @@
 
 ## Phase 1: 技術スタックの更新と依存関係の追加
 
-- [ ] Task: `conductor/tech-stack.md` に MCP Kotlin SDK と Ktor の依存を追記する
+- [x] Task: `conductor/tech-stack.md` に MCP Kotlin SDK と Ktor の依存を追記する [c9acbd5]
   - [ ] `io.modelcontextprotocol:kotlin-sdk-server:0.16.0` を追記する (実装に先行する規約 `conductor/tech-stack.md:46-48`)
   - [ ] Ktor 3.6.1 サーバー依存 (`ktor-server-core` / `ktor-server-cio` / `ktor-server-sse`) と推移依存 (`kotlinx-serialization-json`、`kotlinx-io-core`、`kotlin-logging`、`slf4j`) を追記する
   - [ ] 追記理由と参照 URL を記録する
