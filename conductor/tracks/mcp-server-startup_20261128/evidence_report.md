@@ -55,6 +55,7 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
 - **Estimated Impact Area**:
   - `build.gradle.kts` / `settings.gradle.kts`: MCP SDK と Ktor の依存追加
   - `conductor/tech-stack.md`: 依存追加に先行した更新 (規約 `conductor/tech-stack.md:46-48`)
+  - `src/main/kotlin/.../domain/`: 新設パッケージ、サーバー状態モデルとライフサイクルインターフェース (純粋 Kotlin)
   - `src/main/kotlin/.../infra/`: 新設パッケージ、MCP サーバー実装
   - `src/main/kotlin/.../services/`: App レベルのライフサイクル管理サービス
   - `src/main/kotlin/.../startup/MyProjectActivity.kt`: サーバー起動呼び出しの追加
@@ -84,7 +85,7 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
 
 本調査結果に基づき、実装トラックで実現すべき挙動を定義する。
 
-- プラグイン有効化後の最初の `postStartupActivity` 実行時、App レベルサービスが MCP サーバーを起動する
+- プラグイン有効化後の最初の `postStartupActivity` 実行時、App レベルサービスが `Domain` のライフサイクルインターフェース経由で MCP サーバーを起動する
 - 起動処理はサービススコープのコルーチンでバックグラウンド実行し、UI スレッドをブロックしない
 - 複数プロジェクトを開いた場合でもサーバーは 1 つだけ起動する (冪等ガード)
 - サーバーは `127.0.0.1` の固定ポートで MCP Streamable HTTP エンドポイント (パス `/mcp`) を公開する
@@ -114,7 +115,7 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
 - **Pros**:
   将来のツール公開・リソース公開拡張に対する最も高い保守性。`Domain` テストが IDE 非依存で書ける
 - **Cons/Risks**:
-  本 Issue のスコープ (起動と停止のみ) に対して抽象化が先行し、YAGNI に反する。未使用のインターフェース層が保守負債になる
+  本 Issue のスコープ (起動と停止のみ) に対して抽象化が先行し、YAGNI に反する。未使用のインターフェース層が保守負債になる (※この懸念は 2026-11-28 のレビュー指摘により撤回した。経緯は 8 章に記録する)
 - **Validation Plan**:
   `Domain` の純粋単体テスト + `Infra` の Platform テスト + `runIde` 手動確認
 
@@ -132,24 +133,29 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
 - **Validation Plan**:
   `Infra` のサーバー応答テスト (ローカル HTTP)、`App` サービスの冪等性テスト (`BasePlatformTestCase`)、`./gradlew check verifyPlugin`、`runIde` での MCP クライアント手動接続
 
-- **Recommended Option**: **Option C (Pragmatic Balance)**
+- **Recommended Option**: **Option B (Clean Architecture) — Domain 導入、UI 状態表示を除く 3 層構成** (2026-11-28 レビュー指摘を採用し Option C から変更)
 - **Reason**:
-  規約の依存方向を守りつつ、Issue のスコープを超えた抽象化 (`Domain` フル新設) を避ける。SDK・Ktor という外部依存を `Infra` に閉じ込めることが最大の構造的価値であり、それは本 Issue の実装だけでも必要である。`Domain` はドメインロジックの実在とともに次トラックで導入するのが、リポジトリの規約 (`architecture_rules.md:53`「新設時に作成する」) にも合致する
+  レビュー指摘 (8 章に回答と経緯を記録) を採用し、当初推奨の Option C から変更した。根拠は次の 3 点である。
+  1. `conductor/code_styleguides/architecture_rules.md:11` は依存方向を `UI -> App -> Domain <- Infra` と定め、`Infra` は `Domain` に定義したインターフェースを実装すると明記している。`Domain` を新設しない Option C では `Infra` が実装すべきインターフェースが存在せず、`App` が `Infra` の具象を直接参照する形になり、規約の想定から外れる。
+  2. 起動・停止の管理自体が、サーバー状態の保持と冪等ガードというドメインロジックを持つ。`Domain` に置く対象は本 Issue の時点で実在する。
+  3. Issue #14 (設定永続化) と Issue #15 (ON/OFF 制御) が同じライフサイクルインターフェースと状態モデルを利用できる。単一 Issue で廃棄される抽象ではなく、継続使用が前提である。
+  ただし UI への状態表示は Issue #13 のスコープ外のため、本トラックの採用構成は `Domain` / `Infra` / `App` の 3 層とする。`UI` 層への接続は状態表示の要件が生じるトラックで行う。
 
 ## 6. 推奨される実装方針 (Implementation Strategy)
 
 - **Architecture Alignment**:
-  - `Infra` パッケージを `conductor/code_styleguides/architecture_rules.md:45-56` の対応表どおり新設する。パッケージは表に列挙された `infra` のみを使い、新規サブパッケージの追加は行わない
-  - App サービスは `@Service(Service.Level.APP)`、命名は `McpServerService` (規約 `architecture_rules.md:41`)
+  - `Domain` パッケージを `conductor/code_styleguides/architecture_rules.md:45-56` の対応表どおり新設する。`Domain` は IDE に依存しない純粋 Kotlin とし、`com.intellij.*` の import を禁止する (`architecture_rules.md:27`)
+  - `Infra` パッケージを同じく対応表どおり新設する。`Infra` は `Domain` に定義したライフサイクルインターフェースを実装する (`architecture_rules.md:11,23`)
+  - App サービスは `@Service(Service.Level.APP)`、命名は `McpServerService` (規約 `architecture_rules.md:41`)。`App` は `Domain` のインターフェース経由で `Infra` を利用し、`Infra` の具象クラスを直接参照しない
   - `MyProjectActivity` は既存の `postStartupActivity` 登録を維持したまま、起動依頼のみを追加する
   - 依存追加に先立ち `conductor/tech-stack.md` を更新する (規約 `conductor/tech-stack.md:46-48`)
 - **Logic Changes**:
   - `build.gradle.kts` に `io.modelcontextprotocol:kotlin-sdk-server:0.16.0` と Ktor サーバー系依存 (CIO エンジン) を追加する
-  - `Infra`: SDK `Server` の構築と `embeddedServer(CIO)` の起動・停止を担う実装
-  - `App`: `CoroutineScope` を注入された `McpServerService`。起動の冪等ガードと状態 (未起動 / 起動中 / 実行中 / 失敗) を保持する
-  - `Infra` の実装は `App` のインターフェースを実装する形にせず、`App` から `Infra` の具象クラスを呼ぶ構成は依存方向 (`外 -> 内`) として許容される。ただし `Infra` から `App`・`UI` への参照は禁止する
+  - `Domain`: サーバー状態モデル (未起動 / 起動中 / 実行中 / 失敗) と MCP サーバーライフサイクルのインターフェースを純粋 Kotlin で定義する
+  - `Infra`: `Domain` のライフサイクルインターフェースを実装する MCP Kotlin SDK + Ktor のサーバー実装。SDK `Server` の構築と `embeddedServer(CIO)` の起動・停止を担う
+  - `App`: `CoroutineScope` を注入された `McpServerService`。起動の冪等ガードと状態保持を `Domain` のモデル・インターフェース経由で行う
 - **Validation Plan**:
-  - 自動: `./gradlew check verifyPlugin`
+  - 自動: `Domain` の純粋単体テスト (IntelliJ Platform を起動せず実行、`architecture_rules.md:68`)、`Infra` のサーバー応答テスト、`./gradlew check verifyPlugin`
   - 手動: `runIde` で IDE を起動し、idea.log で起動ログを確認。MCP クライアントから `http://127.0.0.1:<port>/mcp` へ `initialize` を送信し応答を確認する
   - IDE 終了時にサーバーが停止することをログで確認する
 
@@ -177,10 +183,10 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
   - サードパーティ JAR は `lib/` に独立 JAR としてバンドルする。IntelliJ Platform Gradle Plugin がこの配置を自動生成する
 - **Local Constraint Alignment**:
   - `conductor/code_styleguides/architecture_rules.md` との整合:
-    - 依存方向 `UI -> App -> Infra` を維持する。`Infra` から `App`・`UI` への参照禁止 (`architecture_rules.md:30`)
+    - 依存方向 `UI -> App -> Domain <- Infra` を維持する。`Infra` は `Domain` に定義したインターフェースを実装する (`architecture_rules.md:11,23`)。`Infra` から `App`・`UI` への参照は禁止する (`architecture_rules.md:30`)。`Domain` から `com.intellij.*` の import は禁止する (`architecture_rules.md:27`)
     - `My` 接頭辞の新規クラスは作らない。命名は `McpServerService` 等の意味のある名前とする (`architecture_rules.md:43`)
     - UI スレッドをブロックしない (`architecture_rules.md:35`)
-    - パッケージは対応表 (`architecture_rules.md:45-56`) の `infra`・`services`・`startup` のみを使う
+    - パッケージは対応表 (`architecture_rules.md:45-56`) の `domain`・`infra`・`services`・`startup` のみを使う
   - `conductor/tech-stack.md` との整合: 依存追加に先行して tech-stack.md を更新する (`tech-stack.md:46-48`)
   - `conductor/workflow.md` との整合: TDD (失敗テスト -> 実装) に従う (`workflow.md:27-39`)
 - **Potential Regressions**:
@@ -189,3 +195,18 @@ Step 3 の質問と Step 4 の承認は HQ から委任を受けているため�
 - **Residual Risks / Unknowns**:
   - 固定ポートが他プロセスに占有されるケース。起動失敗としてログ出力し、IDE は正常動作を維持する設計で吸収する
   - IntelliJ Platform 2026.2.3 がバンドルする Ktor (クライアント側) とプラグインの Ktor サーバー依存の共存可否は、実装フェーズで `verifyPlugin` の結果をもって確定する。本調査では IDE 側バンドルバージョンの一覧取得まで至っておらず、未確認事項として明示する
+
+## 8. レビュー指摘への回答と方針変更の記録 (2026-11-28)
+
+- **レビューコメント** (本レポート 5 章 Option B への ask、2026-11-28):
+  「Option B が採用されなかった理由を知りたい。個人的には Domain 層をちゃんと通した方が、今後の統一性としては必要な気がしてる」
+- **質問への回答 — 当時 YAGNI に反すると判断した理由**:
+  当時の不採用理由は「本 Issue のスコープ (起動と停止のみ) に対して抽象化が先行する」という判断であった。すなわち、起動と停止には IDE 非依存のドメインロジックが存在せず、`Domain` に定義するインターフェースは本 Issue では未使用の抽象になると想定していた。SDK・Ktor の隔離だけで目的を達せられると考え、実在する構造だけを築く Option C を推奨した。
+- **判断の撤回 — 想定の誤り**:
+  レビュー指摘の採用により、上記の想定が誤りであると認めた。誤りの根拠は次の 3 点である。
+  1. `conductor/code_styleguides/architecture_rules.md:11` の依存方向定義は `UI -> App -> Domain <- Infra` であり、`Infra` は `Domain` に定義したインターフェースを実装すると明記されている。`Domain` を新設しない構成では `Infra` が実装すべきインターフェースが存在せず、`App` が `Infra` の具象を直接参照する形となり、規約の想定から外れる
+  2. 起動・停止の管理そのものが、サーバー状態の保持と冪等ガードというドメインロジックを持つ。`Domain` に置く対象は本 Issue の時点で実在し、未使用にはならない
+  3. Issue #14 (設定永続化) と Issue #15 (ON/OFF 制御) が同じライフサイクルインターフェースと状態モデルを利用できる。単一 Issue で廃棄される抽象ではなく、複数 Issue で継続使用される前提である
+  以上より、YAGNI 違反の判断を撤回する。「今後の統一性のためにも Domain 層を通すべき」というレビュー意見を全面的に採用した。
+- **採用にあたっての調整**:
+  UI への状態表示は Issue #13 のスコープ外であるため、採用構成は `Domain` / `Infra` / `App` の 3 層とする。`UI` 層への接続は、状態表示の要件が生じるトラックで行う。5 章の推奨案と 6 章の実装方針は本変更に合わせて更新済みである。

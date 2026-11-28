@@ -19,7 +19,7 @@ IntelliJ IDEA プラグイン `ide-control-mcp` に MCP サーバーの起動と
 - トランスポート: Streamable HTTP (エンドポイントパス `/mcp`)
 - ライフサイクル単位: App レベル (IDE ごとに 1 サーバー)
 - 待ち受け: `127.0.0.1` の固定ポート
-- アーキテクチャ: `Infra` パッケージに SDK/Ktor 実装を隔離し、`App` にライフサイクル管理サービスを置く
+- アーキテクチャ: `Domain` / `Infra` / `App` の 3 層構成。`Domain` にサーバー状態モデルとライフサイクルインターフェースを純粋 Kotlin で定義し、`Infra` が MCP Kotlin SDK と Ktor による実装を `Domain` のインターフェースとして提供し、`App` の `McpServerService` は `Domain` のインターフェース経由で `Infra` を利用する。UI への状態表示は本 Issue のスコープ外とする (2026-11-28 のレビュー指摘を採用した方針。経緯は evidence_report.md 8 章参照)
 
 ## Functional Requirements
 
@@ -30,11 +30,11 @@ IntelliJ IDEA プラグイン `ide-control-mcp` に MCP サーバーの起動と
 
 ## Non-Functional Requirements
 
-- アーキテクチャ規約 (`conductor/code_styleguides/architecture_rules.md`) に準拠する。依存方向は `UI -> App -> Infra` とし、`Infra` から `App`・`UI` への参照を持たない
+- アーキテクチャ規約 (`conductor/code_styleguides/architecture_rules.md`) に準拠する。依存方向は `UI -> App -> Domain <- Infra` とし、`Infra` は `Domain` に定義したインターフェースを実装する (`architecture_rules.md:11,23`)。`Infra` から `App`・`UI` への参照と、`Domain` からの `com.intellij.*` import を持たない (`architecture_rules.md:27,30`)
 - UI スレッドをブロックしない。サーバー起動はバックグラウンドで実行する
 - IDE のシャットダウンおよびプラグイン無効化時にサーバーを停止し、リソースを解放する
 - 技術スタックの変更は `conductor/tech-stack.md` を実装に先行して更新する (`conductor/tech-stack.md:46-48`)
-- テストは `conductor/workflow.md` の TDD 手法 (Red -> Green -> Refactor) に従う
+- テストは `conductor/workflow.md` の TDD 手法 (Red -> Green -> Refactor) に従う。`Domain` のテストは IntelliJ Platform を起動せずに実行できる状態を保つ (`architecture_rules.md:68`)
 
 ## Acceptance Criteria
 
