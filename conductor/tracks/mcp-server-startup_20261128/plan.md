@@ -24,20 +24,20 @@
 ## Phase 2: ドメインモデルの定義 (Domain)
 
 - [x] Task: `domain` パッケージにサーバー状態モデルとライフサイクルインターフェースの失敗テストを書く (Red) [b2c548d]
-  - [ ] `com.github.naoyukik.idecontrolmcp.domain` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
-  - [ ] サーバー状態 (未起動 / 起動中 / 実行中 / 失敗) の遷移を検証するテストを作成する
-  - [ ] すでに実行中の状態で起動要求が冪等 (追加起動しない) であることを検証するテストを作成する
-  - [ ] テストは IntelliJ Platform を起動せずに実行できる構成にする (`architecture_rules.md:68`)
-  - [ ] テストを実行し、期待どおり失敗することを確認する
+  - [x] `com.github.naoyukik.idecontrolmcp.domain` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
+  - [x] サーバー状態 (未起動 / 起動中 / 実行中 / 失敗) の遷移を検証するテストを作成する
+  - [x] すでに実行中の状態で起動要求が冪等 (追加起動しない) であることを検証するテストを作成する
+  - [x] テストは IntelliJ Platform を起動せずに実行できる構成にする (`architecture_rules.md:68`)
+  - [x] テストを実行し、期待どおり失敗することを確認する
 - [x] Task: サーバー状態モデルとライフサイクルインターフェースを実装する (Green) [5268442]
-  - [ ] サーバー状態モデルを純粋 Kotlin で定義する
-  - [ ] MCP サーバーのライフサイクル (起動・停止・状態照会) を表すインターフェースを純粋 Kotlin で定義する
-  - [ ] `com.intellij.*` の import を行わない (`architecture_rules.md:27`)
-  - [ ] 冪等ガードのロジックを状態モデルに持たせる
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `Domain` から `App`・`UI`・`Infra` への参照がないことを確認する (`architecture_rules.md:28`)
-  - [ ] テストを再実行し、通ることを確認する
+  - [x] サーバー状態モデルを純粋 Kotlin で定義する
+  - [x] MCP サーバーのライフサイクル (起動・停止・状態照会) を表すインターフェースを純粋 Kotlin で定義する
+  - [x] `com.intellij.*` の import を行わない (`architecture_rules.md:27`)
+  - [x] 冪等ガードのロジックを状態モデルに持たせる
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor) [5268442]
+  - [x] `Domain` から `App`・`UI`・`Infra` への参照がないことを確認する (`architecture_rules.md:28`)
+  - [x] テストを再実行し、通ることを確認する
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
