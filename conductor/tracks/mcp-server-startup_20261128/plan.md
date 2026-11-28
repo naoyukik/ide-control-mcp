@@ -21,7 +21,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4199c56]
 
-## Phase 2: ドメインモデルの定義 (Domain)
+## Phase 2: ドメインモデルの定義 (Domain) [checkpoint: 6572992]
 
 - [x] Task: `domain` パッケージにサーバー状態モデルとライフサイクルインターフェースの失敗テストを書く (Red) [b2c548d]
   - [x] `com.github.naoyukik.idecontrolmcp.domain` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
@@ -39,7 +39,7 @@
   - [x] `Domain` から `App`・`UI`・`Infra` への参照がないことを確認する (`architecture_rules.md:28`)
   - [x] テストを再実行し、通ることを確認する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [6572992]
 
 ## Phase 3: MCP サーバー実装 (Infra)
 
