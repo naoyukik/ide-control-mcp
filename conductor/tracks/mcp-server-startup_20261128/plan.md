@@ -9,7 +9,7 @@
 採用アーキテクチャは `Domain` / `Infra` / `App` の 3 層構成である (2026-11-28 レビュー指摘を採用。経緯は evidence_report.md 8 章参照)。
 各フェーズの末尾に Phase Verification & Checkpoint を配置する。
 
-## Phase 1: 技術スタックの更新と依存関係の追加
+## Phase 1: 技術スタックの更新と依存関係の追加 [checkpoint: 4199c56]
 
 - [x] Task: `conductor/tech-stack.md` に MCP Kotlin SDK と Ktor の依存を追記する [c9acbd5]
   - [ ] `io.modelcontextprotocol:kotlin-sdk-server:0.16.0` を追記する (実装に先行する規約 `conductor/tech-stack.md:46-48`)
@@ -19,7 +19,7 @@
   - [ ] `dependencies` ブロックに MCP SDK と Ktor 依存を宣言する
   - [ ] `./gradlew check` でビルドと既存テストが通ることを確認する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4199c56]
 
 ## Phase 2: ドメインモデルの定義 (Domain)
 
