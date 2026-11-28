@@ -15,7 +15,7 @@
   - [ ] `io.modelcontextprotocol:kotlin-sdk-server:0.16.0` を追記する (実装に先行する規約 `conductor/tech-stack.md:46-48`)
   - [ ] Ktor 3.6.1 サーバー依存 (`ktor-server-core` / `ktor-server-cio` / `ktor-server-sse`) と推移依存 (`kotlinx-serialization-json`、`kotlinx-io-core`、`kotlin-logging`、`slf4j`) を追記する
   - [ ] 追記理由と参照 URL を記録する
-- [ ] Task: `build.gradle.kts` に依存を追加する
+- [x] Task: `build.gradle.kts` に依存を追加する [4199c56]
   - [ ] `dependencies` ブロックに MCP SDK と Ktor 依存を宣言する
   - [ ] `./gradlew check` でビルドと既存テストが通ることを確認する
 
