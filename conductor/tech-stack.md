@@ -29,6 +29,21 @@
 - IntelliJ Platform Test Framework（`TestFrameworkType.Platform`）
 - 統合テスト向けバンドルプラグイン: `com.intellij.modules.ultimate`
 
+## MCP サーバー依存
+
+MCP サーバー起動機能のために追加する依存。実装より先に本節を記録する (2026-11-28 追加)。
+
+| 要素 | バージョン | 根拠 |
+| --- | --- | --- |
+| MCP Kotlin SDK (`io.modelcontextprotocol:kotlin-sdk-server`) | 0.16.0 | 公式 SDK の安定版。Kotlin 2.4.21 と同一のコンパイラを使用する。根拠: https://repo1.maven.org/maven2/io/modelcontextprotocol/kotlin-sdk-server/maven-metadata.xml |
+| Ktor Server (`io.ktor:ktor-server-core` / `ktor-server-cio` / `ktor-server-sse`) | 3.6.1 | SDK がサーバーエンジンを推移依存に含めないため明示的に宣言する。CIO は埋め込みサーバー、SSE は Streamable HTTP の構成で使用する。根拠: https://github.com/modelcontextprotocol/kotlin-sdk |
+| kotlinx-serialization-json (`org.jetbrains.kotlinx`) | 1.12.0 | MCP メッセージの JSON シリアライズに使用する。根拠: https://raw.githubusercontent.com/modelcontextprotocol/kotlin-sdk/main/gradle/libs.versions.toml |
+| kotlinx-io-core (`org.jetbrains.kotlinx`) | 0.9.2 | SDK の I/O 基盤。根拠: 同上 |
+| kotlin-logging (`io.github.oshai`) | 8.0.7 | SDK のロギング。根拠: 同上 |
+| slf4j-api (`org.slf4j`) | 2.0.20 | kotlin-logging のバックエンド。根拠: https://repo1.maven.org/maven2/org/slf4j/slf4j-api/maven-metadata.xml |
+
+SDK 0.16.0 の公開 POM は Ktor 3.5.2 と kotlin-logging 8.0.4 を要求するが、上記は調査時点の SDK ビルド構成に合わせた上位互換バージョンを明示的に宣言する。解決されるバージョンはビルド時に確認する。
+
 ## CI/CD
 
 - GitHub Actions（`.github/workflows/build.yml`）
