@@ -9,7 +9,8 @@ import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
  */
 class NoOpMcpServerLifecycle : McpServerLifecycle {
 
-    override val isRunning: Boolean get() = false
+    override val isRunning: Boolean
+        get() = false
 
     override fun start() = Unit
 

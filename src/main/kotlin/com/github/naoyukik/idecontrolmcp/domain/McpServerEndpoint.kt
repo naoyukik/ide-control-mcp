@@ -11,5 +11,6 @@ object McpServerEndpoint {
     const val PORT = 3000
     const val PATH = "/mcp"
 
-    val url: String get() = "http://$HOST:$PORT$PATH"
+    val url: String
+        get() = "http://$HOST:$PORT$PATH"
 }

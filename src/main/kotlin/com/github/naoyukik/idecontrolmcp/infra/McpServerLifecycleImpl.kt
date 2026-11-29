@@ -29,18 +29,21 @@ class McpServerLifecycleImpl : McpServerLifecycle {
     override fun start() {
         if (engine != null) return
 
-        val server = Server(
-            Implementation(name = SERVER_NAME, version = SERVER_VERSION),
-            ServerOptions(capabilities = ServerCapabilities()),
-        )
+        val server =
+            Server(
+                Implementation(name = SERVER_NAME, version = SERVER_VERSION),
+                ServerOptions(capabilities = ServerCapabilities()),
+            )
 
-        val startedEngine = embeddedServer(
-            CIO,
-            host = McpServerEndpoint.HOST,
-            port = McpServerEndpoint.PORT,
-        ) {
-            mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
-        }.start(wait = false)
+        val startedEngine =
+            embeddedServer(
+                    CIO,
+                    host = McpServerEndpoint.HOST,
+                    port = McpServerEndpoint.PORT,
+                ) {
+                    mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
+                }
+                .start(wait = false)
 
         sdkServer = server
         engine = startedEngine

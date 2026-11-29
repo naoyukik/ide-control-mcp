@@ -6,11 +6,11 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
+import java.net.ServerSocket
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import java.net.ServerSocket
 
 class McpServerServiceTest : BasePlatformTestCase() {
 
@@ -50,15 +50,19 @@ class McpServerServiceTest : BasePlatformTestCase() {
     }
 
     fun testFailedStartTransitionsToFailed() {
-        ApplicationManager.getApplication().replaceService(
-            McpServerLifecycle::class.java,
-            object : McpServerLifecycle {
-                override val isRunning: Boolean get() = false
-                override fun start() = throw IllegalStateException("Port is occupied")
-                override fun stop() = Unit
-            },
-            testRootDisposable,
-        )
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start() = throw IllegalStateException("Port is occupied")
+
+                    override fun stop() = Unit
+                },
+                testRootDisposable,
+            )
 
         // McpServerService は生成時に lifecycle を解決するため、差し替え後に作り直す。
         Disposer.dispose(service)
@@ -79,9 +83,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
         Disposer.dispose(service)
 
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
-        ServerSocket(3000).use { socket ->
-            assertEquals(3000, socket.localPort)
-        }
+        ServerSocket(3000).use { socket -> assertEquals(3000, socket.localPort) }
     }
 
     private fun waitForState(expected: McpServerState) {

@@ -24,7 +24,8 @@ class McpServerService(
     private val stateModel = McpServerStateModel()
     private val lifecycle: McpServerLifecycle = service()
 
-    val serverState: McpServerState get() = stateModel.state
+    val serverState: McpServerState
+        get() = stateModel.state
 
     /** 起動を要求する。既に起動中または起動済みの場合は何もしない。 */
     fun requestStart() {

@@ -13,8 +13,7 @@ class McpServerStateModel {
     /**
      * 起動を開始してよい場合のみ状態を起動中へ進め、 true を返す。
      *
-     * 既に起動中、実行中、または失敗済みの場合は追加起動しない。
-     * 起動失敗後の再試行は次回の IDE 起動時に行う方針のため、失敗状態からは再起動しない。
+     * 既に起動中、実行中、または失敗済みの場合は追加起動しない。 起動失敗後の再試行は次回の IDE 起動時に行う方針のため、失敗状態からは再起動しない。
      */
     fun requestStart(): Boolean {
         if (state != McpServerState.NOT_STARTED) return false
