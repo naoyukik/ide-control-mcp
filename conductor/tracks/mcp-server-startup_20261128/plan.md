@@ -87,7 +87,7 @@
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 5: 起動統合と既存機能との整合確認
+## Phase 5: 起動統合と既存機能との整合確認 [checkpoint: 4512d06]
 
 - [x] Task: `MyProjectActivity` から `McpServerService` への起動依頼を追加する (Red -> Green) [4512d06]
   - [x] 起動時アクティビティが `McpServerService` の起動要求を呼ぶことを検証するテストを先に書く
