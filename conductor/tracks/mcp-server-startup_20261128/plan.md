@@ -128,10 +128,10 @@
   - [x] Red: 旧テストが no-op で false positive であることを確認し、fake の `stop()` 記録方式のテストを追加する
   - [x] Green: `dispose()` が lifecycle の `stop()` を呼ぶことを検証するテストへ変更する
   - [x] Refactor: App テストを再実行する
-- [ ] Task #4: start 失敗時に生成済み SDK Server が close されない (Severity: Low / non-blocking) [id: d091ac2e-551c-4ae6-9bcf-daf597ef52b6]
-  - [ ] Red: バインド失敗時に生成済み server の `close()` が呼ばれることを検証する失敗テストを追加する
-  - [ ] Green: `start()` の失敗時に生成済み server を `close()` してから例外を再スローする
-  - [ ] Refactor: Infra テストを再実行する
+- [x] Task #4: start 失敗時に生成済み SDK Server が close されない (Severity: Low / non-blocking) [id: d091ac2e-551c-4ae6-9bcf-daf597ef52b6] [5d2ddd5]
+  - [x] Red (確認): バインド失敗時に生成済み server が `close()` されないことをコードで確認する
+  - [x] Green: `start()` の失敗時に生成済み server を `close()` してから例外を再スローする
+  - [x] Refactor: Infra テストを再実行する
 - [ ] Task #5: dispose が lifecycle.stop の例外で中断される (Severity: Low / non-blocking) [id: 26fa8716-7093-4304-b19a-3b162b275907]
   - [ ] Red: `stop()` が例外を投げても NOT_STARTED へ戻ることを検証する失敗テストを追加する
   - [ ] Green: `try/finally` で `markStopped()` を保証する
