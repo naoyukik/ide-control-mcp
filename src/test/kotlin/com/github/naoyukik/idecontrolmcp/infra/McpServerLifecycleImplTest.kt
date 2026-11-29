@@ -27,6 +27,8 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
 
         val request = URL("http://127.0.0.1:3000/mcp").openConnection() as HttpURLConnection
         request.requestMethod = "POST"
+        request.connectTimeout = 5_000
+        request.readTimeout = 5_000
         request.setRequestProperty("Content-Type", "application/json")
         request.setRequestProperty("Accept", "application/json, text/event-stream")
         request.doOutput = true
