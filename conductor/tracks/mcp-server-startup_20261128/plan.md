@@ -157,3 +157,21 @@
   - [x] `CI=true ./gradlew check` を実行し、テストと書式検証が通ることを確認した
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4681520]
+
+## Phase: Review Comments
+
+PR #21 のレビューコメント 7 件を分類し、Critical / Safety と Bug Fix の 2 件を今回修正する。Refactoring / Design と Optimization の 4 件は将来 Issue (#22 / #23 / #24 / #25) へ起票する。MyBundle のデッドコード指摘も有用と判断したが、既存 Issue #4 に同名タスクが含まれるため新規起票はしない (重複回避の判断であり、指摘の無用を意味しない)。HQ の訂正に従い、Nitpick を含む全コメントを同一基準で吟味し、採用・見送りの理由を記録する。各タスクは TDD (Red -> Green -> Refactor) で実施する。
+
+- [x] Task RC1: dispose と起動コルーチンの競合でサーバーが管理外に残る (Bug Fix / Severity: High) [PR #21 McpServerService.kt:44] [0f33ebb]
+  - [x] Red: `start()` の実行中に `dispose()` が走っても、起動後にサーバーが必ず停止することを検証する失敗テストを追加する
+  - [x] Green: disposed フラグを率先して立て、起動コルーチンが完了後に停止を保証する
+  - [x] Refactor: App テストを再実行する
+- [ ] Task RC2: spec.md の FR4 と Acceptance Criteria が削除済みツールウィンドウを参照している (Bug Fix / Severity: Low) [PR #21 spec.md:29]
+  - [ ] Red (確認): FR4 (L29) と AC (L48) に旧ツールウィンドウの記述が残ることを確認する
+  - [ ] Green: 起動時アクティビティ登録の維持と、削除クラスの残存参照なし検証へ更新する
+  - [ ] Refactor: spec と実装の整合を再確認する
+- [ ] Task: Pre-Commit Formatting
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功することを確認する
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
