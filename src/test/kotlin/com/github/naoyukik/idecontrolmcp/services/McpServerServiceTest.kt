@@ -131,6 +131,44 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
     }
 
+    fun testDisposeMarksStoppedEvenWhenStopThrows() {
+        var throwOnce = true
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start() = Unit
+
+                    override fun stop() {
+                        if (throwOnce) {
+                            throwOnce = false
+                            throw IllegalStateException("stop failed")
+                        }
+                    }
+                },
+                testRootDisposable,
+            )
+
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        try {
+            service.dispose()
+        } catch (_: IllegalStateException) {
+            // stop 自体の例外は呼び出し元へ伝播してよい。状態遷移が保証されることを検証する。
+        }
+
+        assertEquals(McpServerState.NOT_STARTED, service.serverState)
+    }
+
     private fun waitForState(expected: McpServerState) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {

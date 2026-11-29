@@ -46,7 +46,10 @@ class McpServerService(
     }
 
     override fun dispose() {
-        lifecycle.stop()
-        stateModel.markStopped()
+        try {
+            lifecycle.stop()
+        } finally {
+            stateModel.markStopped()
+        }
     }
 }
