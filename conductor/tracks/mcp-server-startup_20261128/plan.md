@@ -136,10 +136,10 @@
   - [x] Red: `stop()` が例外を投げても NOT_STARTED へ戻ることを検証する失敗テストを追加する
   - [x] Green: `try/finally` で `markStopped()` を保証する
   - [x] Refactor: App テストを再実行する
-- [ ] Task #6: Phase Verification と checkpoint の矛盾 (Severity: Low / non-blocking) [id: f972ae09-cb2a-456f-b7c4-0f1e46a8fdb2]
-  - [ ] Red (確認): Phase 3/4/5 の Verification が未チェックで Green・Refactor に SHA が無いことを確認する
-  - [ ] Green: 3 行を `[x]` にし、Green・Refactor タスクへコミット SHA を追記する
-  - [ ] Refactor: plan の checkpoint との整合を再確認する
+- [x] Task #6: Phase Verification と checkpoint の矛盾 (Severity: Low / non-blocking) [id: f972ae09-cb2a-456f-b7c4-0f1e46a8fdb2] [2f0eb78]
+  - [x] Red (確認): Phase 3/4/5 の Verification が未チェックで Green・Refactor に SHA が無いことを確認する
+  - [x] Green: 3 行を `[x]` にし、Green・Refactor タスクへコミット SHA を追記する
+  - [x] Refactor: plan の checkpoint との整合を再確認する
 - [x] Task #7: product.md の概要文が実装状況と矛盾する (Severity: Low / non-blocking) [id: e3d312f9-6c82-4e29-b8e1-de32fa4588f4] [3c2fcd8]
   - [x] Red (確認): `product.md:5` に古い記述が残っていることを確認する
   - [x] Green: 概要文を実装状況に合わせて更新する
