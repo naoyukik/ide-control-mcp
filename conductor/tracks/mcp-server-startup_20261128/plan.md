@@ -89,16 +89,16 @@
 
 ## Phase 5: 起動統合と既存機能との整合確認
 
-- [ ] Task: `MyProjectActivity` から `McpServerService` への起動依頼を追加する (Red -> Green)
-  - [ ] 起動時アクティビティが `McpServerService` の起動要求を呼ぶことを検証するテストを先に書く
-  - [ ] 既存の `postStartupActivity` 登録 (`plugin.xml:17`) は変更せず、`execute` 内で起動依頼を追加する
-  - [ ] 複数プロジェクトの起動でもサービスの冪等ガードにより 1 サーバーになることを確認する
-- [ ] Task: 既存ツールウィンドウとの整合を確認する
-  - [ ] `MyToolWindowFactory` (`plugin.xml:16`) の登録と動作が壊れていないことを確認する
-  - [ ] `MyPluginTest` の既存テストがすべて通ることを確認する
-- [ ] Task: 品質ゲートを通す
-  - [ ] `./gradlew check verifyPlugin` を実行し、成功を確認する
-  - [ ] Plugin Verifier が IDE バンドルライブラリとの衝突を報告した場合、evidence_report.md の Potential Regressions に従い `resolutionStrategy` で対応する
+- [x] Task: `MyProjectActivity` から `McpServerService` への起動依頼を追加する (Red -> Green) [4512d06]
+  - [x] 起動時アクティビティが `McpServerService` の起動要求を呼ぶことを検証するテストを先に書く
+  - [x] 既存の `postStartupActivity` 登録 (`plugin.xml:17`) は変更せず、`execute` 内で起動依頼を追加する
+  - [x] 複数プロジェクトの起動でもサービスの冪等ガードにより 1 サーバーになることを確認する
+- [x] Task: 既存ツールウィンドウとの整合を確認する
+  - [x] `MyToolWindowFactory` (`plugin.xml:16`) の登録と動作が壊れていないことを確認する
+  - [x] `MyPluginTest` の既存テストがすべて通ることを確認する
+- [x] Task: 品質ゲートを通す
+  - [x] `./gradlew check verifyPlugin` を実行し、成功を確認する
+  - [x] Plugin Verifier が IDE バンドルライブラリとの衝突を報告した場合、evidence_report.md の Potential Regressions に従い `resolutionStrategy` で対応する
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
