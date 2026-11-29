@@ -148,10 +148,10 @@
   - [x] Red (確認): `McpServerLifecycleImplTest.kt:28` にタイムアウト設定が無いことを確認する
   - [x] Green: `connectTimeout` と `readTimeout` を設定する
   - [x] Refactor: Infra テストを再実行する
-- [ ] Task #9: テンプレート由来の My 接頭辞クラスと warn を整理する (Severity: Low / non-blocking) [id: 429687b2-8ec2-4715-ae99-c0f784a4e923]
-  - [ ] Red: テンプレート由来クラスと warn の残存を検証する失敗テストを追加する
-  - [ ] Green: `MyProjectService` / `MyToolWindowFactory` / `MyProjectActivity` の warn と未使用クラスを整理し、`plugin.xml` の登録と関連テストを更新する
-  - [ ] Refactor: 既存テストを再実行し、MCP 起動経路が壊れていないことを確認する
+- [x] Task #9: テンプレート由来の My 接頭辞クラスと warn を整理する (Severity: Low / non-blocking) [id: 429687b2-8ec2-4715-ae99-c0f784a4e923] [4681520]
+  - [x] Red (確認): テンプレート由来クラスと warn の残存 32 箇所を grep で確認する
+  - [x] Green: `MyProjectService` / `MyToolWindowFactory` を削除し、`MyProjectActivity` を `McpServerStartupActivity` へリネームして warn を削除。`plugin.xml` と関連テストを更新する
+  - [x] Refactor: 既存テストを再実行し、MCP 起動経路が壊れていないことを確認する
 - [ ] Task: Pre-Commit Formatting
   - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
   - [ ] `CI=true ./gradlew check` を実行し、テストと書式検証が通ることを確認する
