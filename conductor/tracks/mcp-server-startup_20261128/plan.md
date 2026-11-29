@@ -166,10 +166,10 @@ PR #21 のレビューコメント 7 件を分類し、Critical / Safety と Bug
   - [x] Red: `start()` の実行中に `dispose()` が走っても、起動後にサーバーが必ず停止することを検証する失敗テストを追加する
   - [x] Green: disposed フラグを率先して立て、起動コルーチンが完了後に停止を保証する
   - [x] Refactor: App テストを再実行する
-- [ ] Task RC2: spec.md の FR4 と Acceptance Criteria が削除済みツールウィンドウを参照している (Bug Fix / Severity: Low) [PR #21 spec.md:29]
-  - [ ] Red (確認): FR4 (L29) と AC (L48) に旧ツールウィンドウの記述が残ることを確認する
-  - [ ] Green: 起動時アクティビティ登録の維持と、削除クラスの残存参照なし検証へ更新する
-  - [ ] Refactor: spec と実装の整合を再確認する
+- [x] Task RC2: spec.md の FR4 と Acceptance Criteria が削除済みツールウィンドウを参照している (Bug Fix / Severity: Low) [PR #21 spec.md:29] [95aa3d2]
+  - [x] Red (確認): FR4 (L29) と AC (L48) に旧ツールウィンドウの記述が残ることを確認する
+  - [x] Green: 起動時アクティビティ登録の維持と、削除クラスの残存参照なし検証へ更新する
+  - [x] Refactor: spec と実装の整合を再確認する
 - [ ] Task: Pre-Commit Formatting
   - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功することを確認する
