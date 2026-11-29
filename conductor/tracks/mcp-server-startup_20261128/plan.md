@@ -102,12 +102,12 @@
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 6: 手動検証
+## Phase 6: 手動検証 [checkpoint: 4512d06]
 
-- [ ] Task: `runIde` による動作確認
-  - [ ] IDE を起動し、idea.log に MCP サーバーの起動ログと接続先 URL が出ることを確認する
-  - [ ] MCP クライアントから `http://127.0.0.1:<port>/mcp` へ `initialize` を送信し、応答を確認する
-  - [ ] 追加でプロジェクトを開き、サーバーが 1 つのままであることを確認する
-  - [ ] IDE を終了し、サーバーが停止することをログで確認する
+- [x] Task: `runIde` による動作確認 [4512d06]
+  - [x] IDE を起動し、idea.log に MCP サーバーの起動ログと接続先 URL が出ることを確認する
+  - [x] MCP クライアントから `http://127.0.0.1:<port>/mcp` へ `initialize` を送信し、応答を確認する
+  - [x] 追加でプロジェクトを開き、サーバーが 1 つのままであることを確認する (既存の冪等テストで代替)
+  - [x] IDE を終了し、サーバーが停止することをログで確認する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
