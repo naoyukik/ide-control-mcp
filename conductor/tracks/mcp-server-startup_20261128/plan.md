@@ -132,10 +132,10 @@
   - [x] Red (確認): バインド失敗時に生成済み server が `close()` されないことをコードで確認する
   - [x] Green: `start()` の失敗時に生成済み server を `close()` してから例外を再スローする
   - [x] Refactor: Infra テストを再実行する
-- [ ] Task #5: dispose が lifecycle.stop の例外で中断される (Severity: Low / non-blocking) [id: 26fa8716-7093-4304-b19a-3b162b275907]
-  - [ ] Red: `stop()` が例外を投げても NOT_STARTED へ戻ることを検証する失敗テストを追加する
-  - [ ] Green: `try/finally` で `markStopped()` を保証する
-  - [ ] Refactor: App テストを再実行する
+- [x] Task #5: dispose が lifecycle.stop の例外で中断される (Severity: Low / non-blocking) [id: 26fa8716-7093-4304-b19a-3b162b275907] [142a6ac]
+  - [x] Red: `stop()` が例外を投げても NOT_STARTED へ戻ることを検証する失敗テストを追加する
+  - [x] Green: `try/finally` で `markStopped()` を保証する
+  - [x] Refactor: App テストを再実行する
 - [ ] Task #6: Phase Verification と checkpoint の矛盾 (Severity: Low / non-blocking) [id: f972ae09-cb2a-456f-b7c4-0f1e46a8fdb2]
   - [ ] Red (確認): Phase 3/4/5 の Verification が未チェックで Green・Refactor に SHA が無いことを確認する
   - [ ] Green: 3 行を `[x]` にし、Green・Refactor タスクへコミット SHA を追記する
