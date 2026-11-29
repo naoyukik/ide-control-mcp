@@ -7,6 +7,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
 import java.net.ServerSocket
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -74,6 +75,32 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
         waitForState(McpServerState.FAILED)
         assertEquals(McpServerState.FAILED, service.serverState)
+    }
+
+    fun testCancellationExceptionDoesNotMarkFailed() {
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start() = throw CancellationException("IDE shutdown")
+
+                    override fun stop() = Unit
+                },
+                testRootDisposable,
+            )
+
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+
+        service.requestStart()
+        Thread.sleep(100)
+
+        assertEquals(McpServerState.STARTING, service.serverState)
     }
 
     fun testDisposeStopsServer() {

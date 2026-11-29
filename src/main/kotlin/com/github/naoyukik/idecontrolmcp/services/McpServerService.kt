@@ -8,6 +8,7 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -37,6 +38,7 @@ class McpServerService(
                 stateModel.markRunning()
                 thisLogger().info("MCP server started at ${McpServerEndpoint.url}")
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 stateModel.markFailed()
                 thisLogger().warn("Failed to start MCP server at ${McpServerEndpoint.url}", e)
             }
