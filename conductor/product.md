@@ -2,7 +2,7 @@
 
 ## 概要
 
-`ide-control-mcp` は、IntelliJ IDEA 上で Model Context Protocol（MCP）経由の IDE 制御を提供するプラグインを目指すリポジトリである。これはリポジトリ名から読み取れる意図であり、実装はまだ目標に到達していない。
+`ide-control-mcp` は、IntelliJ IDEA 上で Model Context Protocol（MCP）経由の IDE 制御を提供するプラグインを目指すリポジトリである。MCP サーバーの起動とライフサイクル管理は実装済みだが、IDE 操作ツールの公開など目標のすべてには到達していない。
 
 現状は JetBrains の IntelliJ Platform Plugin Template から生成された雛形である。テンプレートが提供する以下のサンプル実装が残る。
 
