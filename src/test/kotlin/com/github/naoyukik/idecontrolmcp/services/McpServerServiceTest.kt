@@ -1,8 +1,11 @@
 package com.github.naoyukik.idecontrolmcp.services
 
+import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.replaceService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -13,7 +16,6 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
     private lateinit var scope: CoroutineScope
     private lateinit var service: McpServerService
-    private var occupiedPort: ServerSocket? = null
 
     override fun setUp() {
         super.setUp()
@@ -23,7 +25,6 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
     override fun tearDown() {
         try {
-            occupiedPort?.close()
             Disposer.dispose(service)
             scope.cancel()
         } finally {
@@ -49,7 +50,21 @@ class McpServerServiceTest : BasePlatformTestCase() {
     }
 
     fun testFailedStartTransitionsToFailed() {
-        occupiedPort = ServerSocket(3000)
+        ApplicationManager.getApplication().replaceService(
+            McpServerLifecycle::class.java,
+            object : McpServerLifecycle {
+                override val isRunning: Boolean get() = false
+                override fun start() = throw IllegalStateException("Port is occupied")
+                override fun stop() = Unit
+            },
+            testRootDisposable,
+        )
+
+        // McpServerService は生成時に lifecycle を解決するため、差し替え後に作り直す。
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
 
         service.requestStart()
 

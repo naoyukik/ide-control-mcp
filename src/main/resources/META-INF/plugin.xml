@@ -17,6 +17,7 @@
         <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.MyProjectActivity" />
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle"
-                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImpl"/>
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImpl"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.NoOpMcpServerLifecycle"/>
     </extensions>
 </idea-plugin>
