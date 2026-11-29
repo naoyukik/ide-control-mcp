@@ -120,10 +120,10 @@
   - [x] Red: 複数スレッドから起動要求と状態遷移が同時に走ると冪等ガードが破られる失敗テストを追加する
   - [x] Green: `@Synchronized` または `AtomicReference` の CAS で状態遷移を直列化する
   - [x] Refactor: Domain テストを再実行し、単一スレッドの挙動が変わらないことを確認する
-- [ ] Task #1: コルーチンキャンセルを起動失敗として扱う問題 (Severity: Medium / non-blocking) [id: 04529c26-a25a-4fbd-be08-f2559c3882d1]
-  - [ ] Red: 起動コルーチンがキャンセルされたときに FAILED へ遷移してしまう失敗テストを追加する
-  - [ ] Green: `CancellationException` を再スローして起動失敗と区別する
-  - [ ] Refactor: App テストを再実行する
+- [x] Task #1: コルーチンキャンセルを起動失敗として扱う問題 (Severity: Medium / non-blocking) [id: 04529c26-a25a-4fbd-be08-f2559c3882d1] [a96fdd9]
+  - [x] Red: 起動コルーチンがキャンセルされたときに FAILED へ遷移してしまう失敗テストを追加する
+  - [x] Green: `CancellationException` を再スローして起動失敗と区別する
+  - [x] Refactor: App テストを再実行する
 - [ ] Task #2: 停止テストが no-op 実装で停止処理を検証できていない (Severity: Medium / non-blocking) [id: 5be6fce1-8a08-4c00-9803-01e209f7f8f6]
   - [ ] Red: fake の `stop()` 呼び出しを記録して検証する失敗テストを追加する
   - [ ] Green: `dispose()` が lifecycle の `stop()` を呼ぶことを検証するテストへ変更する
