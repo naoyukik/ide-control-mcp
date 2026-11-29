@@ -4,4 +4,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: MCP サーバー起動機能 (Issue #13)** *Link: [./tracks/mcp-server-startup_20261128/index.md](./tracks/mcp-server-startup_20261128/index.md)*
+- [x] **Track: MCP サーバー起動機能 (Issue #13)** *Link: [./tracks/mcp-server-startup_20261128/index.md](./tracks/mcp-server-startup_20261128/index.md)*
