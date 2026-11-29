@@ -49,15 +49,15 @@
   - [x] サーバー停止後にポートが解放されることを検証するテストを作成する
   - [x] 起動失敗時 (ポート占有) に例外が呼び出し元へ伝わることを検証するテストを作成する
   - [x] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: MCP サーバー実装を作成する (Green)
-  - [ ] `com.github.naoyukik.idecontrolmcp.infra` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
-  - [ ] `Domain` に定義したライフサイクルインターフェースを実装するクラスを作成する (`architecture_rules.md:11,23`。命名は `Mcp` 系とし、`My` 接頭辞は使わない)
-  - [ ] SDK `Server` と `embeddedServer(CIO)` の構築・起動・停止を実装する
-  - [ ] `Server` 情報 (`Implementation`) と既定機能 (`ServerCapabilities`) を最小構成で設定する
-  - [ ] Streamable HTTP (`mcpStreamableHttp`) をパス `/mcp` でマウントする
-  - [ ] バインド先を `127.0.0.1`、ポートを定数化して設定する
-  - [ ] 停止処理で SDK サーバーの `close()` と Ktor エンジンの停止を呼ぶ
-  - [ ] テストを実行し、すべて通ることを確認する
+- [x] Task: MCP サーバー実装を作成する (Green)
+  - [x] `com.github.naoyukik.idecontrolmcp.infra` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
+  - [x] `Domain` に定義したライフサイクルインターフェースを実装するクラスを作成する (`architecture_rules.md:11,23`。命名は `Mcp` 系とし、`My` 接頭辞は使わない)
+  - [x] SDK `Server` と `embeddedServer(CIO)` の構築・起動・停止を実装する
+  - [x] `Server` 情報 (`Implementation`) と既定機能 (`ServerCapabilities`) を最小構成で設定する
+  - [x] Streamable HTTP (`mcpStreamableHttp`) をパス `/mcp` でマウントする
+  - [x] バインド先を `127.0.0.1`、ポートを定数化して設定する
+  - [x] 停止処理で SDK サーバーの `close()` と Ktor エンジンの停止を呼ぶ
+  - [x] テストを実行し、すべて通ることを確認する
 - [ ] Task: 実装を整理する (Refactor)
   - [ ] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
   - [ ] `Infra` の実装が `Domain` のインターフェース経由でのみ利用されることを確認する
