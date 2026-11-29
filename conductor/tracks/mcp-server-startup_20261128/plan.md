@@ -49,7 +49,7 @@
   - [x] サーバー停止後にポートが解放されることを検証するテストを作成する
   - [x] 起動失敗時 (ポート占有) に例外が呼び出し元へ伝わることを検証するテストを作成する
   - [x] テストを実行し、期待どおり失敗することを確認する
-- [x] Task: MCP サーバー実装を作成する (Green)
+- [x] Task: MCP サーバー実装を作成する (Green) [497c1b5]
   - [x] `com.github.naoyukik.idecontrolmcp.infra` パッケージを新設する (`architecture_rules.md:45-56` の対応表の範囲内)
   - [x] `Domain` に定義したライフサイクルインターフェースを実装するクラスを作成する (`architecture_rules.md:11,23`。命名は `Mcp` 系とし、`My` 接頭辞は使わない)
   - [x] SDK `Server` と `embeddedServer(CIO)` の構築・起動・停止を実装する
@@ -58,12 +58,12 @@
   - [x] バインド先を `127.0.0.1`、ポートを定数化して設定する
   - [x] 停止処理で SDK サーバーの `close()` と Ktor エンジンの停止を呼ぶ
   - [x] テストを実行し、すべて通ることを確認する
-- [x] Task: 実装を整理する (Refactor)
+- [x] Task: 実装を整理する (Refactor) [1d71e76]
   - [x] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
   - [x] `Infra` の実装が `Domain` のインターフェース経由でのみ利用されることを確認する
   - [x] テストを再実行し、通ることを確認する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [fbd0159]
 
 ## Phase 4: ライフサイクル管理サービス (App) [checkpoint: a9a3255]
 
@@ -73,7 +73,7 @@
   - [x] 状態 (未起動 / 実行中 / 失敗) が `Domain` の状態モデルに従って遷移することを検証するテストを作成する
   - [x] `dispose()` 呼び出し後にサーバーが停止することを検証するテストを作成する
   - [x] テストを実行し、期待どおり失敗することを確認する
-- [x] Task: `McpServerService` を実装する (Green)
+- [x] Task: `McpServerService` を実装する (Green) [a9a3255]
   - [x] `com.github.naoyukik.idecontrolmcp.services` に `@Service(Service.Level.APP)` の `McpServerService` を作成する
   - [x] `CoroutineScope` をコンストラクタ注入し、起動処理をバックグラウンドで実行する (`architecture_rules.md:35`)
   - [x] `Infra` の具象クラスを直接参照せず、`Domain` のライフサイクルインターフェース経由でサーバーを操作する
@@ -81,11 +81,11 @@
   - [x] 起動成功時にポートと接続先 URL を INFO ログに出力する
   - [x] 起動失敗時に WARN または ERROR ログを出力し、状態を失敗に遷移させる
   - [x] テストを実行し、すべて通ることを確認する
-- [x] Task: 実装を整理する (Refactor)
+- [x] Task: 実装を整理する (Refactor) [6ea1b0e]
   - [x] 依存方向 (`App` から `Domain`、`Domain` から `Infra` 実装の解決) を確認する
   - [x] テストを再実行し、通ることを確認する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [df102f3]
 
 ## Phase 5: 起動統合と既存機能との整合確認 [checkpoint: 4512d06]
 
@@ -100,7 +100,7 @@
   - [x] `./gradlew check verifyPlugin` を実行し、成功を確認する
   - [x] Plugin Verifier が IDE バンドルライブラリとの衝突を報告した場合、evidence_report.md の Potential Regressions に従い `resolutionStrategy` で対応する
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [90ed700]
 
 ## Phase 6: 手動検証 [checkpoint: 4512d06]
 
