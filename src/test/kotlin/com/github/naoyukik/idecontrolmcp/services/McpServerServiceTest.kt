@@ -6,6 +6,8 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -166,6 +168,54 @@ class McpServerServiceTest : BasePlatformTestCase() {
             // stop 自体の例外は呼び出し元へ伝播してよい。状態遷移が保証されることを検証する。
         }
 
+        assertEquals(McpServerState.NOT_STARTED, service.serverState)
+    }
+
+    fun testDisposeDuringStartupStopsServerAfterStartCompletes() {
+        var startCallCount = 0
+        var stopCallCount = 0
+        var started = false
+        val startEntered = CountDownLatch(1)
+        val allowStart = CountDownLatch(1)
+
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = started
+
+                    override fun start() {
+                        startCallCount++
+                        startEntered.countDown()
+                        allowStart.await()
+                        started = true
+                    }
+
+                    override fun stop() {
+                        if (started) {
+                            stopCallCount++
+                            started = false
+                        }
+                    }
+                },
+                testRootDisposable,
+            )
+
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+
+        service.requestStart()
+        assertTrue(startEntered.await(5, TimeUnit.SECONDS))
+
+        service.dispose()
+        allowStart.countDown()
+        Thread.sleep(100)
+
+        assertEquals(1, startCallCount)
+        assertEquals(1, stopCallCount)
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
     }
 
