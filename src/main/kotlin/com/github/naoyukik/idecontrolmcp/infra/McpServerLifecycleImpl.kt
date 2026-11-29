@@ -1,5 +1,6 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
+import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
@@ -33,8 +34,12 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             ServerOptions(capabilities = ServerCapabilities()),
         )
 
-        val startedEngine = embeddedServer(CIO, host = HOST, port = PORT) {
-            mcpStreamableHttp(path = PATH) { server }
+        val startedEngine = embeddedServer(
+            CIO,
+            host = McpServerEndpoint.HOST,
+            port = McpServerEndpoint.PORT,
+        ) {
+            mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
         }.start(wait = false)
 
         sdkServer = server
@@ -53,9 +58,6 @@ class McpServerLifecycleImpl : McpServerLifecycle {
     }
 
     private companion object {
-        const val HOST = "127.0.0.1"
-        const val PORT = 3000
-        const val PATH = "/mcp"
         const val SERVER_NAME = "ide-control-mcp"
         const val SERVER_VERSION = "0.0.1"
     }
