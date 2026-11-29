@@ -109,5 +109,5 @@
   - [x] MCP クライアントから `http://127.0.0.1:<port>/mcp` へ `initialize` を送信し、応答を確認する
   - [x] 追加でプロジェクトを開き、サーバーが 1 つのままであることを確認する (既存の冪等テストで代替)
   - [x] IDE を終了し、サーバーが停止することをログで確認する
-
+  
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
