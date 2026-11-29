@@ -124,10 +124,10 @@
   - [x] Red: 起動コルーチンがキャンセルされたときに FAILED へ遷移してしまう失敗テストを追加する
   - [x] Green: `CancellationException` を再スローして起動失敗と区別する
   - [x] Refactor: App テストを再実行する
-- [ ] Task #2: 停止テストが no-op 実装で停止処理を検証できていない (Severity: Medium / non-blocking) [id: 5be6fce1-8a08-4c00-9803-01e209f7f8f6]
-  - [ ] Red: fake の `stop()` 呼び出しを記録して検証する失敗テストを追加する
-  - [ ] Green: `dispose()` が lifecycle の `stop()` を呼ぶことを検証するテストへ変更する
-  - [ ] Refactor: App テストを再実行する
+- [x] Task #2: 停止テストが no-op 実装で停止処理を検証できていない (Severity: Medium / non-blocking) [id: 5be6fce1-8a08-4c00-9803-01e209f7f8f6] [8dc8930]
+  - [x] Red: 旧テストが no-op で false positive であることを確認し、fake の `stop()` 記録方式のテストを追加する
+  - [x] Green: `dispose()` が lifecycle の `stop()` を呼ぶことを検証するテストへ変更する
+  - [x] Refactor: App テストを再実行する
 - [ ] Task #4: start 失敗時に生成済み SDK Server が close されない (Severity: Low / non-blocking) [id: d091ac2e-551c-4ae6-9bcf-daf597ef52b6]
   - [ ] Red: バインド失敗時に生成済み server の `close()` が呼ばれることを検証する失敗テストを追加する
   - [ ] Green: `start()` の失敗時に生成済み server を `close()` してから例外を再スローする
