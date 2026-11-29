@@ -144,10 +144,10 @@
   - [x] Red (確認): `product.md:5` に古い記述が残っていることを確認する
   - [x] Green: 概要文を実装状況に合わせて更新する
   - [x] Refactor: product-guidelines.md:24 との整合を再確認する
-- [ ] Task #8: HttpURLConnection にタイムアウトが無い (Severity: Low / non-blocking) [id: 7f53ad71-569a-4a3d-b408-82d065dbed03]
-  - [ ] Red (確認): `McpServerLifecycleImplTest.kt:28` にタイムアウト設定が無いことを確認する
-  - [ ] Green: `connectTimeout` と `readTimeout` を設定する
-  - [ ] Refactor: Infra テストを再実行する
+- [x] Task #8: HttpURLConnection にタイムアウトが無い (Severity: Low / non-blocking) [id: 7f53ad71-569a-4a3d-b408-82d065dbed03] [1894e62]
+  - [x] Red (確認): `McpServerLifecycleImplTest.kt:28` にタイムアウト設定が無いことを確認する
+  - [x] Green: `connectTimeout` と `readTimeout` を設定する
+  - [x] Refactor: Infra テストを再実行する
 - [ ] Task #9: テンプレート由来の My 接頭辞クラスと warn を整理する (Severity: Low / non-blocking) [id: 429687b2-8ec2-4715-ae99-c0f784a4e923]
   - [ ] Red: テンプレート由来クラスと warn の残存を検証する失敗テストを追加する
   - [ ] Green: `MyProjectService` / `MyToolWindowFactory` / `MyProjectActivity` の warn と未使用クラスを整理し、`plugin.xml` の登録と関連テストを更新する
