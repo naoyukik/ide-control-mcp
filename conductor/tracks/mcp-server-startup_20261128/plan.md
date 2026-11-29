@@ -65,7 +65,7 @@
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 4: ライフサイクル管理サービス (App)
+## Phase 4: ライフサイクル管理サービス (App) [checkpoint: a9a3255]
 
 - [x] Task: `McpServerService` の失敗テストを書く (Red) [a9a3255]
   - [x] サービス取得後、初回の起動要求でサーバーが起動することを検証するテストを作成する
