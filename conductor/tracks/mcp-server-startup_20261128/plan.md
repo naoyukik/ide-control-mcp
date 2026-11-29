@@ -140,10 +140,10 @@
   - [ ] Red (確認): Phase 3/4/5 の Verification が未チェックで Green・Refactor に SHA が無いことを確認する
   - [ ] Green: 3 行を `[x]` にし、Green・Refactor タスクへコミット SHA を追記する
   - [ ] Refactor: plan の checkpoint との整合を再確認する
-- [ ] Task #7: product.md の概要文が実装状況と矛盾する (Severity: Low / non-blocking) [id: e3d312f9-6c82-4e29-b8e1-de32fa4588f4]
-  - [ ] Red (確認): `product.md:5` に古い記述が残っていることを確認する
-  - [ ] Green: 概要文を実装状況に合わせて更新する
-  - [ ] Refactor: product-guidelines.md:24 との整合を再確認する
+- [x] Task #7: product.md の概要文が実装状況と矛盾する (Severity: Low / non-blocking) [id: e3d312f9-6c82-4e29-b8e1-de32fa4588f4] [3c2fcd8]
+  - [x] Red (確認): `product.md:5` に古い記述が残っていることを確認する
+  - [x] Green: 概要文を実装状況に合わせて更新する
+  - [x] Refactor: product-guidelines.md:24 との整合を再確認する
 - [ ] Task #8: HttpURLConnection にタイムアウトが無い (Severity: Low / non-blocking) [id: 7f53ad71-569a-4a3d-b408-82d065dbed03]
   - [ ] Red (確認): `McpServerLifecycleImplTest.kt:28` にタイムアウト設定が無いことを確認する
   - [ ] Green: `connectTimeout` と `readTimeout` を設定する
