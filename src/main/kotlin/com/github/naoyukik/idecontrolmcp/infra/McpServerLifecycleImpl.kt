@@ -36,14 +36,19 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             )
 
         val startedEngine =
-            embeddedServer(
-                    CIO,
-                    host = McpServerEndpoint.HOST,
-                    port = McpServerEndpoint.PORT,
-                ) {
-                    mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
-                }
-                .start(wait = false)
+            try {
+                embeddedServer(
+                        CIO,
+                        host = McpServerEndpoint.HOST,
+                        port = McpServerEndpoint.PORT,
+                    ) {
+                        mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
+                    }
+                    .start(wait = false)
+            } catch (e: Exception) {
+                runBlocking { server.close() }
+                throw e
+            }
 
         sdkServer = server
         engine = startedEngine
