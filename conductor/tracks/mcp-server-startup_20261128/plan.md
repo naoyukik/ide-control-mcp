@@ -112,7 +112,7 @@
   
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase: Review Fixes
+## Phase: Review Fixes [checkpoint: 4681520]
 
 `conductor-review` と `labeling-review-comments` で記録した 9 件の指摘 (`.inline-review-notes/default.json` の新規 9 件) に対応する。各タスクは TDD (Red -> Green -> Refactor) で実施し、コミット前に Pre-Commit Formatting を実行する。blocking の #3 を最優先で処理する。
 
@@ -152,8 +152,8 @@
   - [x] Red (確認): テンプレート由来クラスと warn の残存 32 箇所を grep で確認する
   - [x] Green: `MyProjectService` / `MyToolWindowFactory` を削除し、`MyProjectActivity` を `McpServerStartupActivity` へリネームして warn を削除。`plugin.xml` と関連テストを更新する
   - [x] Refactor: 既存テストを再実行し、MCP 起動経路が壊れていないことを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
-  - [ ] `CI=true ./gradlew check` を実行し、テストと書式検証が通ることを確認する
+- [x] Task: Pre-Commit Formatting
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行し、未整形ファイルがないことを確認した ( ktfmtFormat は不要 )
+  - [x] `CI=true ./gradlew check` を実行し、テストと書式検証が通ることを確認した
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4681520]
