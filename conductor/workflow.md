@@ -11,6 +11,11 @@
 5.  **User Experience First:** Every decision should prioritize user experience
 6.  **Non-Interactive & CI-Aware:** Prefer non-interactive commands. Use
     `CI=true` for watch-mode tools (tests, linters) to ensure single execution.
+7.  **Pre-Commit Formatting:** When `plan.md` is generated, include a formatting
+    task in every Phase immediately before its commit. Run `CI=true ./gradlew
+    ktfmtCheck`; if unformatted files are found, run `CI=true ./gradlew
+    ktfmtFormat` and confirm `CI=true ./gradlew ktfmtCheck` succeeds again
+    before committing.
 
 ## Task Workflow
 
