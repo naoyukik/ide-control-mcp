@@ -158,7 +158,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4681520]
 
-## Phase: Review Comments
+## Phase: Review Comments [checkpoint: 0f33ebb]
 
 PR #21 のレビューコメント 7 件を分類し、Critical / Safety と Bug Fix の 2 件を今回修正する。Refactoring / Design と Optimization の 4 件は将来 Issue (#22 / #23 / #24 / #25) へ起票する。MyBundle のデッドコード指摘も有用と判断したが、既存 Issue #4 に同名タスクが含まれるため新規起票はしない (重複回避の判断であり、指摘の無用を意味しない)。HQ の訂正に従い、Nitpick を含む全コメントを同一基準で吟味し、採用・見送りの理由を記録する。各タスクは TDD (Red -> Green -> Refactor) で実施する。
 
@@ -170,8 +170,8 @@ PR #21 のレビューコメント 7 件を分類し、Critical / Safety と Bug
   - [x] Red (確認): FR4 (L29) と AC (L48) に旧ツールウィンドウの記述が残ることを確認する
   - [x] Green: 起動時アクティビティ登録の維持と、削除クラスの残存参照なし検証へ更新する
   - [x] Refactor: spec と実装の整合を再確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功することを確認する
+- [x] Task: Pre-Commit Formatting
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行し、未整形ファイルがないことを確認した ( ktfmtFormat は不要 )
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功することを確認した
 
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [0f33ebb]
