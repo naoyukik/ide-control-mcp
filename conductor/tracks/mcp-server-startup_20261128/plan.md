@@ -42,7 +42,7 @@
 
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [6572992]
 
-## Phase 3: MCP サーバー実装 (Infra)
+## Phase 3: MCP サーバー実装 (Infra) [checkpoint: 497c1b5]
 
 - [x] Task: `infra` パッケージに MCP サーバー実装の失敗テストを書く (Red) [1d5bf52]
   - [x] サーバー起動後に `127.0.0.1` の固定ポートで MCP エンドポイントが応答することを検証するテストを作成する
