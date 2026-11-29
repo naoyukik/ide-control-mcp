@@ -67,23 +67,23 @@
 
 ## Phase 4: ライフサイクル管理サービス (App)
 
-- [ ] Task: `McpServerService` の失敗テストを書く (Red)
-  - [ ] サービス取得後、初回の起動要求でサーバーが起動することを検証するテストを作成する
-  - [ ] 2 回目以降の起動要求でサーバーが 1 つのまま (冪等) であることを検証するテストを作成する
-  - [ ] 状態 (未起動 / 実行中 / 失敗) が `Domain` の状態モデルに従って遷移することを検証するテストを作成する
-  - [ ] `dispose()` 呼び出し後にサーバーが停止することを検証するテストを作成する
-  - [ ] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: `McpServerService` を実装する (Green)
-  - [ ] `com.github.naoyukik.idecontrolmcp.services` に `@Service(Service.Level.APP)` の `McpServerService` を作成する
-  - [ ] `CoroutineScope` をコンストラクタ注入し、起動処理をバックグラウンドで実行する (`architecture_rules.md:35`)
-  - [ ] `Infra` の具象クラスを直接参照せず、`Domain` のライフサイクルインターフェース経由でサーバーを操作する
-  - [ ] `Disposable` を実装し、`dispose()` で `Domain` のインターフェース経由でサーバー停止を呼ぶ
-  - [ ] 起動成功時にポートと接続先 URL を INFO ログに出力する
-  - [ ] 起動失敗時に WARN または ERROR ログを出力し、状態を失敗に遷移させる
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] 依存方向 (`App` から `Domain`、`Domain` から `Infra` 実装の解決) を確認する
-  - [ ] テストを再実行し、通ることを確認する
+- [x] Task: `McpServerService` の失敗テストを書く (Red) [a9a3255]
+  - [x] サービス取得後、初回の起動要求でサーバーが起動することを検証するテストを作成する
+  - [x] 2 回目以降の起動要求でサーバーが 1 つのまま (冪等) であることを検証するテストを作成する
+  - [x] 状態 (未起動 / 実行中 / 失敗) が `Domain` の状態モデルに従って遷移することを検証するテストを作成する
+  - [x] `dispose()` 呼び出し後にサーバーが停止することを検証するテストを作成する
+  - [x] テストを実行し、期待どおり失敗することを確認する
+- [x] Task: `McpServerService` を実装する (Green)
+  - [x] `com.github.naoyukik.idecontrolmcp.services` に `@Service(Service.Level.APP)` の `McpServerService` を作成する
+  - [x] `CoroutineScope` をコンストラクタ注入し、起動処理をバックグラウンドで実行する (`architecture_rules.md:35`)
+  - [x] `Infra` の具象クラスを直接参照せず、`Domain` のライフサイクルインターフェース経由でサーバーを操作する
+  - [x] `Disposable` を実装し、`dispose()` で `Domain` のインターフェース経由でサーバー停止を呼ぶ
+  - [x] 起動成功時にポートと接続先 URL を INFO ログに出力する
+  - [x] 起動失敗時に WARN または ERROR ログを出力し、状態を失敗に遷移させる
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor)
+  - [x] 依存方向 (`App` から `Domain`、`Domain` から `Infra` 実装の解決) を確認する
+  - [x] テストを再実行し、通ることを確認する
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
