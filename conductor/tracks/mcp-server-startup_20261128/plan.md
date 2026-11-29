@@ -111,3 +111,49 @@
   - [x] IDE を終了し、サーバーが停止することをログで確認する
   
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase: Review Fixes
+
+`conductor-review` と `labeling-review-comments` で記録した 9 件の指摘 (`.inline-review-notes/default.json` の新規 9 件) に対応する。各タスクは TDD (Red -> Green -> Refactor) で実施し、コミット前に Pre-Commit Formatting を実行する。blocking の #3 を最優先で処理する。
+
+- [x] Task #3: 状態モデルの並行アクセス制御 (Severity: Medium / blocking) [id: be662512-1a79-43e1-a552-3b5a3d74fe9e] [70c0abe]
+  - [x] Red: 複数スレッドから起動要求と状態遷移が同時に走ると冪等ガードが破られる失敗テストを追加する
+  - [x] Green: `@Synchronized` または `AtomicReference` の CAS で状態遷移を直列化する
+  - [x] Refactor: Domain テストを再実行し、単一スレッドの挙動が変わらないことを確認する
+- [ ] Task #1: コルーチンキャンセルを起動失敗として扱う問題 (Severity: Medium / non-blocking) [id: 04529c26-a25a-4fbd-be08-f2559c3882d1]
+  - [ ] Red: 起動コルーチンがキャンセルされたときに FAILED へ遷移してしまう失敗テストを追加する
+  - [ ] Green: `CancellationException` を再スローして起動失敗と区別する
+  - [ ] Refactor: App テストを再実行する
+- [ ] Task #2: 停止テストが no-op 実装で停止処理を検証できていない (Severity: Medium / non-blocking) [id: 5be6fce1-8a08-4c00-9803-01e209f7f8f6]
+  - [ ] Red: fake の `stop()` 呼び出しを記録して検証する失敗テストを追加する
+  - [ ] Green: `dispose()` が lifecycle の `stop()` を呼ぶことを検証するテストへ変更する
+  - [ ] Refactor: App テストを再実行する
+- [ ] Task #4: start 失敗時に生成済み SDK Server が close されない (Severity: Low / non-blocking) [id: d091ac2e-551c-4ae6-9bcf-daf597ef52b6]
+  - [ ] Red: バインド失敗時に生成済み server の `close()` が呼ばれることを検証する失敗テストを追加する
+  - [ ] Green: `start()` の失敗時に生成済み server を `close()` してから例外を再スローする
+  - [ ] Refactor: Infra テストを再実行する
+- [ ] Task #5: dispose が lifecycle.stop の例外で中断される (Severity: Low / non-blocking) [id: 26fa8716-7093-4304-b19a-3b162b275907]
+  - [ ] Red: `stop()` が例外を投げても NOT_STARTED へ戻ることを検証する失敗テストを追加する
+  - [ ] Green: `try/finally` で `markStopped()` を保証する
+  - [ ] Refactor: App テストを再実行する
+- [ ] Task #6: Phase Verification と checkpoint の矛盾 (Severity: Low / non-blocking) [id: f972ae09-cb2a-456f-b7c4-0f1e46a8fdb2]
+  - [ ] Red (確認): Phase 3/4/5 の Verification が未チェックで Green・Refactor に SHA が無いことを確認する
+  - [ ] Green: 3 行を `[x]` にし、Green・Refactor タスクへコミット SHA を追記する
+  - [ ] Refactor: plan の checkpoint との整合を再確認する
+- [ ] Task #7: product.md の概要文が実装状況と矛盾する (Severity: Low / non-blocking) [id: e3d312f9-6c82-4e29-b8e1-de32fa4588f4]
+  - [ ] Red (確認): `product.md:5` に古い記述が残っていることを確認する
+  - [ ] Green: 概要文を実装状況に合わせて更新する
+  - [ ] Refactor: product-guidelines.md:24 との整合を再確認する
+- [ ] Task #8: HttpURLConnection にタイムアウトが無い (Severity: Low / non-blocking) [id: 7f53ad71-569a-4a3d-b408-82d065dbed03]
+  - [ ] Red (確認): `McpServerLifecycleImplTest.kt:28` にタイムアウト設定が無いことを確認する
+  - [ ] Green: `connectTimeout` と `readTimeout` を設定する
+  - [ ] Refactor: Infra テストを再実行する
+- [ ] Task #9: テンプレート由来の My 接頭辞クラスと warn を整理する (Severity: Low / non-blocking) [id: 429687b2-8ec2-4715-ae99-c0f784a4e923]
+  - [ ] Red: テンプレート由来クラスと warn の残存を検証する失敗テストを追加する
+  - [ ] Green: `MyProjectService` / `MyToolWindowFactory` / `MyProjectActivity` の warn と未使用クラスを整理し、`plugin.xml` の登録と関連テストを更新する
+  - [ ] Refactor: 既存テストを再実行し、MCP 起動経路が壊れていないことを確認する
+- [ ] Task: Pre-Commit Formatting
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` の後に再 `ktfmtCheck` が成功することを確認する
+  - [ ] `CI=true ./gradlew check` を実行し、テストと書式検証が通ることを確認する
+
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
