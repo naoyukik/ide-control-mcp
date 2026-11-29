@@ -58,10 +58,10 @@
   - [x] バインド先を `127.0.0.1`、ポートを定数化して設定する
   - [x] 停止処理で SDK サーバーの `close()` と Ktor エンジンの停止を呼ぶ
   - [x] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
-  - [ ] `Infra` の実装が `Domain` のインターフェース経由でのみ利用されることを確認する
-  - [ ] テストを再実行し、通ることを確認する
+- [x] Task: 実装を整理する (Refactor)
+  - [x] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
+  - [x] `Infra` の実装が `Domain` のインターフェース経由でのみ利用されることを確認する
+  - [x] テストを再実行し、通ることを確認する
 
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
