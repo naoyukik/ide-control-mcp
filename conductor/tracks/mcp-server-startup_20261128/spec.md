@@ -52,6 +52,6 @@ IntelliJ IDEA プラグイン `ide-control-mcp` に MCP サーバーの起動と
 - MCP ツール (IDE 操作 API) の公開
 - プロジェクトコンテキストの提供
 - ポート等のユーザー設定 UI、ツールウィンドウからの手動制御
-- サンプル由来 `My` 接頭辞クラスの削除・置換 (`architecture_rules.md:43` は製品コードへの置換時に置換する方針のため)
+- サンプル由来 `My` 接頭辞クラスの削除・置換は Review Fixes #9 で対応済み (2026-11-30)。`McpServerStartupActivity` が起動を依頼する
 - Marketplace 公開、署名、デプロイ
 - IDE バンドルライブラリとの衝突が `verifyPlugin` で検出された場合の `resolutionStrategy` 調整は、検出を前提に本トラック内で対応する。ただし調整方針は evidence_report.md の Potential Regressions に従う

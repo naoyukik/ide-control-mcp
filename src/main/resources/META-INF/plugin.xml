@@ -13,8 +13,7 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.naoyukik.idecontrolmcp.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.MyProjectActivity" />
+        <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivity" />
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImpl"

@@ -8,10 +8,10 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import kotlinx.coroutines.runBlocking
 
-class MyProjectActivityTest : BasePlatformTestCase() {
+class McpServerStartupActivityTest : BasePlatformTestCase() {
 
     fun testStartupRequestsServerStartOnce() {
-        val activity = MyProjectActivity()
+        val activity = McpServerStartupActivity()
         val service = ApplicationManager.getApplication().service<McpServerService>()
         try {
             runBlocking { activity.execute(project) }

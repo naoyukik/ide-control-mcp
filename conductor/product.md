@@ -4,11 +4,7 @@
 
 `ide-control-mcp` は、IntelliJ IDEA 上で Model Context Protocol（MCP）経由の IDE 制御を提供するプラグインを目指すリポジトリである。MCP サーバーの起動とライフサイクル管理は実装済みだが、IDE 操作ツールの公開など目標のすべてには到達していない。
 
-現状は JetBrains の IntelliJ Platform Plugin Template から生成された雛形である。テンプレートが提供する以下のサンプル実装が残る。
-
-- ツールウィンドウ（`MyToolWindowFactory`）
-- 起動時アクティビティ（`MyProjectActivity`）
-- プロジェクトレベルのサービス（`MyProjectService`）
+テンプレート由来のサンプル実装は整理済みである。起動時アクティビティ（`McpServerStartupActivity`）が MCP サーバーの起動を依頼する。
 
 MCP サーバーの起動・停止とライフサイクル管理は実装済みである。IDE 操作ツールの公開とクライアント通信手順の詳細は未実装である。プラグインの説明文と README もテンプレートのままである。
 
