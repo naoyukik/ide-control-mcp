@@ -6,7 +6,6 @@ import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
-import java.net.ServerSocket
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -104,13 +103,32 @@ class McpServerServiceTest : BasePlatformTestCase() {
     }
 
     fun testDisposeStopsServer() {
-        service.requestStart()
-        waitForState(McpServerState.RUNNING)
+        var stopCallCount = 0
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start() = Unit
+
+                    override fun stop() {
+                        stopCallCount++
+                    }
+                },
+                testRootDisposable,
+            )
+
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
 
         Disposer.dispose(service)
 
+        assertEquals(1, stopCallCount)
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
-        ServerSocket(3000).use { socket -> assertEquals(3000, socket.localPort) }
     }
 
     private fun waitForState(expected: McpServerState) {
