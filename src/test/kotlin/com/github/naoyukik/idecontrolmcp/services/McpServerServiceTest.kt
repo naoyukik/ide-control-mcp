@@ -18,9 +18,13 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
     private lateinit var scope: CoroutineScope
     private lateinit var service: McpServerService
+    private lateinit var settings: McpServerSettingsService
 
     override fun setUp() {
         super.setUp()
+        settings = McpServerSettingsService()
+        ApplicationManager.getApplication()
+            .replaceService(McpServerSettingsService::class.java, settings, testRootDisposable)
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         service = McpServerService(scope)
     }
@@ -49,6 +53,38 @@ class McpServerServiceTest : BasePlatformTestCase() {
         waitForState(McpServerState.RUNNING)
 
         assertEquals(McpServerState.RUNNING, service.serverState)
+    }
+
+    fun testRequestStartUsesSavedPortFromSettings() {
+        settings.port = 45678
+        val startedPorts = mutableListOf<Int>()
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start(port: Int) {
+                        startedPorts.add(port)
+                    }
+
+                    override fun stop() = Unit
+                },
+                testRootDisposable,
+            )
+
+        // McpServerService は生成時にライフサイクルを解決するため、差し替え後に作り直す。
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(listOf(45678), startedPorts)
+        assertEquals(45678, service.currentPort)
     }
 
     fun testFailedStartTransitionsToFailed() {
