@@ -12,33 +12,33 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
 各フェーズのコミット直前に Pre-Commit Formatting を必須手順として実行する (`workflow.md:14-18`)。
 各フェーズの末尾に Phase Verification & Checkpoint を配置する。
 
-## Phase 1: 規約更新とドメインモデル (Domain)
+## Phase 1: 規約更新とドメインモデル (Domain) [checkpoint: aef2efe]
 
-- [ ] Task: `conductor/code_styleguides/architecture_rules.md` の層とパッケージ対応表へ UI `settings` を追記する
-  - [ ] UI 層のパッケージ列に「`settings` (設定画面。追加時に新設)」を追記する (`architecture_rules.md:45-56` の規則により表の先行更新が必須)
-- [ ] Task: ポート値オブジェクトの失敗テストを書く (Red)
-  - [ ] `com.github.naoyukik.idecontrolmcp.domain` に `McpServerPortTest` を作成する
-  - [ ] `1` と `65535` が有効であることを検証する
-  - [ ] `0`、`65536`、負数が無効であることを検証する
-  - [ ] 既定値が `3000` であることを検証する
-  - [ ] テストは IntelliJ Platform を起動せずに実行する (`architecture_rules.md:68`)
-  - [ ] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: `McpServerPort` を実装する (Green)
-  - [ ] 範囲 `1..65535` と既定値 `3000` を持つ値オブジェクトを純粋 Kotlin で定義する
-  - [ ] `com.intellij.*` を import しない (`architecture_rules.md:27`)
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: `McpServerEndpoint` の URL 合成をポート引数化する (Red -> Green)
-  - [ ] `url(port)` が host・port・path を正しく合成する失敗テストを先に追加する
-  - [ ] `url` を `val` からポート引数の関数へ変更し、`PORT` 定数を `DEFAULT_PORT = 3000` へ改称する
-  - [ ] 呼び出し側 (`McpServerLifecycleImpl`、`McpServerService`) は既定値を渡す最小変更にとどめる
-  - [ ] 関連テストを再実行する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `Domain` から `com.intellij.*`、`App`、`UI`、`Infra` への参照がないことを確認する
-  - [ ] テストを再実行し、通ることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: `conductor/code_styleguides/architecture_rules.md` の層とパッケージ対応表へ UI `settings` を追記する [aef2efe]
+  - [x] UI 層のパッケージ列に「`settings` (設定画面。追加時に新設)」を追記する (`architecture_rules.md:45-56` の規則により表の先行更新が必須)
+- [x] Task: ポート値オブジェクトの失敗テストを書く (Red) [aef2efe]
+  - [x] `com.github.naoyukik.idecontrolmcp.domain` に `McpServerPortTest` を作成する
+  - [x] `1` と `65535` が有効であることを検証する
+  - [x] `0`、`65536`、負数が無効であることを検証する
+  - [x] 既定値が `3000` であることを検証する
+  - [x] テストは IntelliJ Platform を起動せずに実行する (`architecture_rules.md:68`)
+  - [x] テストを実行し、期待どおり失敗することを確認する
+- [x] Task: `McpServerPort` を実装する (Green) [aef2efe]
+  - [x] 範囲 `1..65535` と既定値 `3000` を持つ値オブジェクトを純粋 Kotlin で定義する
+  - [x] `com.intellij.*` を import しない (`architecture_rules.md:27`)
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: `McpServerEndpoint` の URL 合成をポート引数化する (Red -> Green) [aef2efe]
+  - [x] `url(port)` が host・port・path を正しく合成する失敗テストを先に追加する
+  - [x] `url` を `val` からポート引数の関数へ変更し、`PORT` 定数を `DEFAULT_PORT = 3000` へ改称する
+  - [x] 呼び出し側 (`McpServerLifecycleImpl`、`McpServerService`) は既定値を渡す最小変更にとどめる
+  - [x] 関連テストを再実行する
+- [x] Task: 実装を整理する (Refactor) [aef2efe]
+  - [x] `Domain` から `com.intellij.*`、`App`、`UI`、`Infra` への参照がないことを確認する
+  - [x] テストを再実行し、通ることを確認する
+- [x] Task: Pre-Commit Formatting [aef2efe]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [aef2efe]
 
 ## Phase 2: ライフサイクルのポート引数化 (Domain / Infra)
 
