@@ -62,32 +62,32 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [aa97918]
 
-## Phase 3: 設定の永続化と起動への反映 (App)
+## Phase 3: 設定の永続化と起動への反映 (App) [checkpoint: b2d5e59]
 
-- [ ] Task: `McpServerSettingsService` の失敗テストを書く (Red)
-  - [ ] 未設定時のポートが既定値 `3000` であることを検証する
-  - [ ] 変更したポートが `getState()` へ反映されることを検証する
-  - [ ] `loadState()` で保存済みポートが復元されることを検証する
-  - [ ] `loadState()` が範囲外の値を受け取った場合に既定値へ戻ることを検証する (防御的処理)
-  - [ ] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: `McpServerSettingsService` を実装する (Green)
-  - [ ] `services` パッケージに `@Service(Service.Level.APP)` の永続化サービスを作成する
-  - [ ] `PersistentStateComponent<State>` を実装し、`@State` と `@Storage("mcpServerSettings.xml")` を付与する (App レベルはカスタム xml 推奨、`other.xml` 非推奨の一次情報に基づく)
-  - [ ] 内部 `State` クラスのポートは `var port: Int = 3000` とし、`loadState` で範囲外値を既定値へ戻す
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: `McpServerService` が保存ポートを起動時に読み込む (Red -> Green)
-  - [ ] 保存済みポートが `lifecycle.start` へ渡ることを `replaceService` 差し替えで検証する失敗テストを `McpServerServiceTest` に追加する (`McpServerServiceTest.kt:54-67` のパターン)
-  - [ ] `requestStart()` のタイミングで `McpServerSettingsService` からポートを読み、`start(port)` へ渡す
-  - [ ] 起動に使用したポートを `currentPort` として公開する (重複検証での自ポート除外に使用)
-  - [ ] 起動ログが `url(port)` を出力するよう更新する (`McpServerService.kt:47,55`)
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] 依存方向 (`App` -> `Domain`、`App` -> `App`) を確認し、`Infra` から `App` (設定サービス) への参照が生じていないことを確認する
-  - [ ] テストを再実行し、通ることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: `McpServerSettingsService` の失敗テストを書く (Red) [b2d5e59]
+  - [x] 未設定時のポートが既定値 `3000` であることを検証する
+  - [x] 変更したポートが `getState()` へ反映されることを検証する
+  - [x] `loadState()` で保存済みポートが復元されることを検証する
+  - [x] `loadState()` が範囲外の値を受け取った場合に既定値へ戻ることを検証する (防御的処理)
+  - [x] テストを実行し、期待どおり失敗することを確認する
+- [x] Task: `McpServerSettingsService` を実装する (Green) [b2d5e59]
+  - [x] `services` パッケージに `@Service(Service.Level.APP)` の永続化サービスを作成する
+  - [x] `PersistentStateComponent<State>` を実装し、`@State` と `@Storage("mcpServerSettings.xml")` を付与する (App レベルはカスタム xml 推奨、`other.xml` 非推奨の一次情報に基づく)
+  - [x] 内部 `State` クラスのポートは `var port: Int = 3000` とし、`loadState` で範囲外値を既定値へ戻す
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: `McpServerService` が保存ポートを起動時に読み込む (Red -> Green) [b2d5e59]
+  - [x] 保存済みポートが `lifecycle.start` へ渡ることを `replaceService` 差し替えで検証する失敗テストを `McpServerServiceTest` に追加する (`McpServerServiceTest.kt:54-67` のパターン)
+  - [x] `requestStart()` のタイミングで `McpServerSettingsService` からポートを読み、`start(port)` へ渡す
+  - [x] 起動に使用したポートを `currentPort` として公開する (重複検証での自ポート除外に使用)
+  - [x] 起動ログが `url(port)` を出力するよう更新する (`McpServerService.kt:47,55`)
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor) [b2d5e59]
+  - [x] 依存方向 (`App` -> `Domain`、`App` -> `App`) を確認し、`Infra` から `App` (設定サービス) への参照が生じていないことを確認する
+  - [x] テストを再実行し、通ることを確認する
+- [x] Task: Pre-Commit Formatting [b2d5e59]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [b2d5e59]
 
 ## Phase 4: ポート利用可否の判定 (Domain / Infra)
 
