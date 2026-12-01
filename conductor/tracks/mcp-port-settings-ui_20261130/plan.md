@@ -40,27 +40,27 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [aef2efe]
 
-## Phase 2: ライフサイクルのポート引数化 (Domain / Infra)
+## Phase 2: ライフサイクルのポート引数化 (Domain / Infra) [checkpoint: aa97918]
 
-- [ ] Task: カスタムポートでの起動・停止・占有失敗の失敗テストを書く (Red)
-  - [ ] `McpServerLifecycleImplTest` を引数ポートへ更新する。空きポートは `ServerSocket(0)` で探索する
-  - [ ] カスタムポートで起動後に `initialize` に応答することを検証する
-  - [ ] 停止後にポートが解放されることを検証する
-  - [ ] 占有ポートで起動が例外を伝えることを検証する
-  - [ ] テストを実行し、期待どおり失敗 (コンパイルエラーを含む) することを確認する
-- [ ] Task: `McpServerLifecycle.start(port)` へ変更する (Green)
-  - [ ] `McpServerLifecycle.start` にポート引数を追加する (`McpServerLifecycle.kt:13`)
-  - [ ] `McpServerLifecycleImpl` が引数ポートへバインドする (`McpServerLifecycleImpl.kt:42-43`)
-  - [ ] `NoOpMcpServerLifecycle` とテスト内 Fake を新シグネチャへ更新する
-  - [ ] `McpServerService` の呼び出しは `McpServerEndpoint.DEFAULT_PORT` を渡す最小変更にとどめる
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
-  - [ ] テストを再実行し、通ることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: カスタムポートでの起動・停止・占有失敗の失敗テストを書く (Red) [aa97918]
+  - [x] `McpServerLifecycleImplTest` を引数ポートへ更新する。空きポートは `ServerSocket(0)` で探索する
+  - [x] カスタムポートで起動後に `initialize` に応答することを検証する
+  - [x] 停止後にポートが解放されることを検証する
+  - [x] 占有ポートで起動が例外を伝えることを検証する
+  - [x] テストを実行し、期待どおり失敗 (コンパイルエラーを含む) することを確認する
+- [x] Task: `McpServerLifecycle.start(port)` へ変更する (Green) [aa97918]
+  - [x] `McpServerLifecycle.start` にポート引数を追加する (`McpServerLifecycle.kt:13`)
+  - [x] `McpServerLifecycleImpl` が引数ポートへバインドする (`McpServerLifecycleImpl.kt:42-43`)
+  - [x] `NoOpMcpServerLifecycle` とテスト内 Fake を新シグネチャへ更新する
+  - [x] `McpServerService` の呼び出しは `McpServerEndpoint.DEFAULT_PORT` を渡す最小変更にとどめる
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor) [aa97918]
+  - [x] `Infra` から `App`・`UI` への参照がないことを確認する (`architecture_rules.md:30`)
+  - [x] テストを再実行し、通ることを確認する
+- [x] Task: Pre-Commit Formatting [aa97918]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [aa97918]
 
 ## Phase 3: 設定の永続化と起動への反映 (App)
 
