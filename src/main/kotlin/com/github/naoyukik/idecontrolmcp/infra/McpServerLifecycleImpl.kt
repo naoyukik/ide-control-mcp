@@ -40,7 +40,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
                 embeddedServer(
                         CIO,
                         host = McpServerEndpoint.HOST,
-                        port = McpServerEndpoint.PORT,
+                        port = McpServerEndpoint.DEFAULT_PORT,
                     ) {
                         mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
                     }

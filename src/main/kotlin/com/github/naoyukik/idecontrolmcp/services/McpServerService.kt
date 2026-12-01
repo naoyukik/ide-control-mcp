@@ -44,7 +44,10 @@ class McpServerService(
                     return@launch
                 }
                 stateModel.markRunning()
-                thisLogger().info("MCP server started at ${McpServerEndpoint.url}")
+                thisLogger()
+                    .info(
+                        "MCP server started at ${McpServerEndpoint.url(McpServerEndpoint.DEFAULT_PORT)}",
+                    )
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 if (disposed.get()) {
@@ -52,7 +55,11 @@ class McpServerService(
                     return@launch
                 }
                 stateModel.markFailed()
-                thisLogger().warn("Failed to start MCP server at ${McpServerEndpoint.url}", e)
+                thisLogger()
+                    .warn(
+                        "Failed to start MCP server at ${McpServerEndpoint.url(McpServerEndpoint.DEFAULT_PORT)}",
+                        e,
+                    )
             }
         }
     }
