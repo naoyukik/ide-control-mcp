@@ -1,5 +1,6 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
+import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.net.HttpURLConnection
 import java.net.ServerSocket
@@ -19,13 +20,16 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         }
     }
 
-    fun testStartedServerRespondsToInitialize() {
+    fun testStartedServerRespondsToInitializeOnCustomPort() {
+        val port = findFreePort()
         val server = McpServerLifecycleImpl()
         lifecycle = server
 
-        server.start()
+        server.start(port)
 
-        val request = URL("http://127.0.0.1:3000/mcp").openConnection() as HttpURLConnection
+        val request =
+            URL("http://${McpServerEndpoint.HOST}:$port${McpServerEndpoint.PATH}").openConnection()
+                as HttpURLConnection
         request.requestMethod = "POST"
         request.connectTimeout = 5_000
         request.readTimeout = 5_000
@@ -42,29 +46,33 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         assertTrue(server.isRunning)
     }
 
-    fun testStopReleasesPort() {
+    fun testStopReleasesCustomPort() {
+        val port = findFreePort()
         val server = McpServerLifecycleImpl()
         lifecycle = server
-        server.start()
+        server.start(port)
 
         server.stop()
         lifecycle = null
 
-        ServerSocket(3000).use { socket -> assertEquals(3000, socket.localPort) }
+        ServerSocket(port).use { socket -> assertEquals(port, socket.localPort) }
     }
 
     fun testStartFailurePropagatesWhenPortIsOccupied() {
-        occupiedPort = ServerSocket(3000)
+        val occupied = ServerSocket(0)
+        occupiedPort = occupied
         val server = McpServerLifecycleImpl()
         lifecycle = server
 
         try {
-            server.start()
+            server.start(occupied.localPort)
             fail("Expected start() to fail when the port is occupied")
         } catch (expected: Exception) {
             assertNotNull(expected)
         }
     }
+
+    private fun findFreePort(): Int = ServerSocket(0).use { it.localPort }
 
     private companion object {
         const val INITIALIZE_REQUEST =

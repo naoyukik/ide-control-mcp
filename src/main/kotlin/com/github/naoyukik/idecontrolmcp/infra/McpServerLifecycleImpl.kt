@@ -26,7 +26,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
         get() = engine != null
 
     @Synchronized
-    override fun start() {
+    override fun start(port: Int) {
         if (engine != null) return
 
         val server =
@@ -40,7 +40,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
                 embeddedServer(
                         CIO,
                         host = McpServerEndpoint.HOST,
-                        port = McpServerEndpoint.DEFAULT_PORT,
+                        port = port,
                     ) {
                         mcpStreamableHttp(path = McpServerEndpoint.PATH) { server }
                     }

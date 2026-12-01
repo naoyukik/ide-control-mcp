@@ -59,7 +59,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = throw IllegalStateException("Port is occupied")
+                    override fun start(port: Int) = throw IllegalStateException("Port is occupied")
 
                     override fun stop() = Unit
                 },
@@ -86,7 +86,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = throw CancellationException("IDE shutdown")
+                    override fun start(port: Int) = throw CancellationException("IDE shutdown")
 
                     override fun stop() = Unit
                 },
@@ -113,7 +113,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = Unit
+                    override fun start(port: Int) = Unit
 
                     override fun stop() {
                         stopCallCount++
@@ -142,7 +142,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = Unit
+                    override fun start(port: Int) = Unit
 
                     override fun stop() {
                         if (throwOnce) {
@@ -185,7 +185,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = started
 
-                    override fun start() {
+                    override fun start(port: Int) {
                         startCallCount++
                         startEntered.countDown()
                         allowStart.await()

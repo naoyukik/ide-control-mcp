@@ -37,7 +37,7 @@ class McpServerService(
 
         coroutineScope.launch {
             try {
-                lifecycle.start()
+                lifecycle.start(McpServerEndpoint.DEFAULT_PORT)
                 // dispose が start の実行中に完了した場合、ここで必ず停止して管理外のサーバーを残さない。
                 if (disposed.get()) {
                     lifecycle.stop()

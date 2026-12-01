@@ -12,7 +12,7 @@ class NoOpMcpServerLifecycle : McpServerLifecycle {
     override val isRunning: Boolean
         get() = false
 
-    override fun start() = Unit
+    override fun start(port: Int) = Unit
 
     override fun stop() = Unit
 }
