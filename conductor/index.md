@@ -15,6 +15,7 @@
 ## Tracking
 
 -   [Tracks Registry](./tracks.md)
+-   [Tracks Directory](./tracks/)
 
 ## Archive
 
