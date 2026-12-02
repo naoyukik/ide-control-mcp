@@ -1,0 +1,122 @@
+# 実装計画: MCP サーバーの ON/OFF 切り替え
+
+Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各タスクは `conductor/workflow.md` の Standard Task Workflow（red / green / refactor の TDD）に従う。
+
+## アーキテクチャ設計
+
+既存の 4 層（`UI -> App -> Domain <- Infra`）を維持し、レイヤーごとの変更点は次のとおり。
+
+- `Domain`（変更のみ、新規ファイルなし）: `McpServerStateModel` に停止要求の判定 `requestStop()` を追加する。起動の冪等ガードと同じ場所へ停止の冪等ガードも集約し、`App` 層へ状態遷移の重複判定を分散させない。`NOT_STARTED` での停止要求は何もしない（冪等）。`STARTING` / `RUNNING` / `FAILED` の停止要求は `NOT_STARTED` へ戻すことを許可する。
+- `App`（`services`、`startup`）:
+  - `McpServerSettingsService` に `enabled: Boolean`（既定 `true`）を追加し、`State` へ保存して永続化する。
+  - `McpServerService` に `requestStop()` と `applyEnabled(enabled)` を追加する。`requestStop()` は既存の `disposed` フラグと同じ AtomicBoolean ベースの停止要求フラグで制御し、`coroutineScope.launch` で `lifecycle.stop()` と `stateModel.markStopped()` を実行して EDT をブロックしない。`STARTING` 中の停止要求は既存の `dispose` 競合処理と同じ位置でフラグを検出し、起動完了後に停止する。`applyEnabled(enabled)` は `requestStart()` / `requestStop()` への分岐と切替ログの記録を担うユースケースである。
+  - `McpServerStartupActivity` は `McpServerSettingsService.enabled` が `true` のときのみ `requestStart()` を呼ぶ。
+- `UI`（`settings`）: `McpServerSettingsConfigurable` にチェックボックスを追加し、`bindSelected(settings::enabled)` で永続化へ束縛する。適用（OK / Apply）時に `applyEnabled` へサーバーの起動・停止を依頼する。チェックボックスの初期値と `isModified()` / `reset()` は `bindSelected` の標準動作に任せる。
+- `Infra`: 変更なし。`McpServerLifecycleImpl` の `@Synchronized` な `start` / `stop` をそのまま利用する。
+- リソース: `MyBundle.properties` に ON/OFF のラベル文言を英語で追加する。
+
+## Phase 1: 有効状態の永続化
+
+担当レイヤーは `App`（`McpServerSettingsService`）。FR-2 を実装する。
+
+- [ ] Task: 有効状態のテストを red で追加する
+  - [ ] `McpServerSettingsServiceTest` に `enabled` の初期値が `true` であるテストを追加する
+  - [ ] `getState()` が `enabled` を状態へ書き出すテストを追加する
+  - [ ] `loadState()` が保存済みの `enabled` を復元するテストを追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: 有効状態の永続化を実装する（green）
+  - [ ] `McpServerSettingsService` に `enabled: Boolean = true` を追加する
+  - [ ] `State` クラスに `enabled` フィールドを追加し、`getState()` / `loadState()` を更新する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが通ることを確認する
+- [ ] Task: リファクタリングを行う
+  - [ ] 永続化の処理がポートの既存処理と重複なく整えられているか確認し、必要なら整理する
+  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [ ] Task: コミット前の書式検証を行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `feat(settings): Persist MCP server enabled state` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示してユーザーの確認を得る
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 2: ON/OFF によるライフサイクル制御とログ
+
+担当レイヤーは `Domain`（`McpServerStateModel`）と `App`（`McpServerService`、`McpServerStartupActivity`）。FR-3、FR-4、FR-5 を実装する。
+
+- [ ] Task: 停止要求のドメインテストを red で追加する
+  - [ ] `McpServerStateModelTest` に `requestStop()` のテストを追加する。`NOT_STARTED` では停止せず `false` を返すこと、`RUNNING` / `FAILED` では停止を受け入れ `NOT_STARTED` へ戻すことを検証する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: 停止要求のドメインモデルを実装する（green）
+  - [ ] `McpServerStateModel` に `requestStop()` を追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが通ることを確認する
+- [ ] Task: サービスの停止・切替テストを red で追加する
+  - [ ] `McpServerServiceTest` に `requestStop()` のテストを追加する。`RUNNING` で停止すると `lifecycle.stop()` が呼ばれ `NOT_STARTED` へ戻ることを検証する
+  - [ ] `NOT_STARTED` での `requestStop()` が停止処理を呼ばないテストを追加する
+  - [ ] `FAILED` で `requestStop()` を呼ぶと `NOT_STARTED` へ戻るテストを追加する
+  - [ ] `STARTING` 中の `requestStop()` が起動完了後に停止することを検証するテストを、既存の `testDisposeDuringStartupStopsServerAfterStartCompletes` と同じラッチ方式で追加する
+  - [ ] `applyEnabled(true)` が起動し、`applyEnabled(false)` が停止することを検証するテストを追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: サービスの停止・切替を実装する（green）
+  - [ ] `McpServerService` に停止要求フラグを追加し、`requestStart()` のコルーチン内で既存の `disposed` チェックと同じ位置に停止要求の判定を加える
+  - [ ] `requestStop()` を実装する。停止は `coroutineScope.launch` で `lifecycle.stop()` と `stateModel.markStopped()` を実行し、EDT をブロックしない
+  - [ ] `applyEnabled(enabled)` を実装する。`true` で `requestStart()`、`false` で `requestStop()` へ分岐し、切替を INFO ログへ記録する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが通ることを確認する
+- [ ] Task: 起動ガードのテストを red で追加する
+  - [ ] `McpServerStartupActivityTest` に、`enabled = false` で `execute` を呼んでもサーバーが起動しない（`NOT_STARTED` のまま）テストを追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: 起動ガードを実装する（green）
+  - [ ] `McpServerStartupActivity` で `McpServerSettingsService.enabled` を確認してから `requestStart()` を呼ぶ
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが通ることを確認する
+- [ ] Task: リファクタリングを行う
+  - [ ] 停止要求フラグと `disposed` の判定が重複なく整理されているか確認し、必要なら共通化する
+  - [ ] ログメッセージが既存の `MCP server started at ...` と同じ書式に揃っているか確認する
+  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [ ] Task: コミット前の書式検証を行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `feat(server): Stop and start MCP server on enabled toggle` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示してユーザーの確認を得る
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 3: トグル UI とドキュメント整備
+
+担当レイヤーは `UI`（`settings`）。FR-1 を実装し、仕様変更を Conductor ドキュメントへ反映する。
+
+- [ ] Task: トグル UI のテストを red で追加する
+  - [ ] `McpServerSettingsConfigurableTest` に、保存済みの `enabled = false` でチェックボックスが未選択として表示されるテストを追加する
+  - [ ] チェックボックスの切替で `isModified()` が `true` を返すテストを追加する
+  - [ ] `panel.apply()` で `enabled` が設定へ保存され、`applyEnabled` へ切替が依頼されるテストを追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: トグル UI を実装する（green）
+  - [ ] `McpServerSettingsConfigurable` に `checkBox(...).bindSelected(settings::enabled)` の行をポート行より前に追加する
+  - [ ] 適用時に `McpServerService.applyEnabled(settings.enabled)` を呼ぶ。`bindSelected` の反映後にサーバー操作が走る順序を保証するため、パネル生成時に `onApply` コールバックで登録する。テストで反映順序が保証できない場合は `BoundConfigurable.apply()` のオーバーライドへ切り替える
+  - [ ] `MyBundle.properties` に ON/OFF のラベル文言を英語で追加する
+  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが通ることを確認する
+- [ ] Task: Conductor ドキュメントを更新する
+  - [ ] `conductor/product.md` の現状記述へ ON/OFF 切替と永続化を反映する
+- [ ] Task: リファクタリングを行う
+  - [ ] 既存のポート行と新しいチェックボックス行で文言キーと検証の構造が一貫しているか確認する
+  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [ ] Task: コミット前の書式検証を行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `feat(settings): Add MCP server on/off toggle to settings page` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示してユーザーの確認を得る
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
