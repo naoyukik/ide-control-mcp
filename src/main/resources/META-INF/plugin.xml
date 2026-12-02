@@ -18,5 +18,9 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImpl"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.NoOpMcpServerLifecycle"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerPortAvailabilityImpl"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeMcpServerPortAvailability"/>
     </extensions>
 </idea-plugin>
