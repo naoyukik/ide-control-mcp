@@ -14,6 +14,12 @@
 
     <extensions defaultExtensionNs="com.intellij">
         <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivity" />
+        <applicationConfigurable
+                parentId="ai"
+                id="com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurable"
+                instance="com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurable"
+                key="mcp.settings.displayName"
+                bundle="messages.MyBundle"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImpl"
