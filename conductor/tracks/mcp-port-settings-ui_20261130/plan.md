@@ -135,20 +135,20 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [33d1fe3]
 
-## Phase 6: 統合検証と手動確認
+## Phase 6: 統合検証と手動確認 [部分完了: UI 目視確認は HQ 待ち]
 
-- [ ] Task: 品質ゲートを通す
-  - [ ] `CI=true ./gradlew check verifyPlugin` を実行し、成功を確認する
-  - [ ] 依存方向の最終確認 (`architecture_rules.md:74`)。`Domain` への `com.intellij.*` import なし、`Infra` から `App`・`UI` 参照なし、`UI` から `Infra` 参照なし
-- [ ] Task: `runIde` による手動検証
-  - [ ] Settings | AI に設定ページが表示され、既定値 3000 が入力欄にあることを確認する
-  - [ ] ポートを有効値へ変更し OK を押すと、実行中のサーバーが再起動しないことを idea.log で確認する
-  - [ ] IDE を再起動し、idea.log の起動ログが保存ポートの URL を出力することを確認する
-  - [ ] MCP クライアントから保存ポートの URL へ `initialize` を送信し、応答を確認する
-  - [ ] 範囲外の値 (`0`、`65536`) を入力し、インラインエラーが表示されて適用できないことを確認する
-  - [ ] 他プロセスが占有するポートへ変更しようとし、インラインエラーが表示されることを確認する
-  - [ ] IDE を再起動し、永続化ファイル (`mcpServerSettings.xml`) に保存値が維持されていることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 品質ゲートを通す
+  - [x] `CI=true ./gradlew check verifyPlugin` を実行し、成功を確認する
+  - [x] 依存方向の最終確認 (`architecture_rules.md:74`)。`Domain` への `com.intellij.*` import なし、`Infra` から `App`・`UI` 参照なし、`UI` から `Infra` 参照なし
+- [~] Task: `runIde` による手動検証
+  - [ ] Settings | AI に設定ページが表示され、既定値 3000 が入力欄にあることを確認する (UI 目視未実施。`plugin.xml` の `parentId="ai"` 登録は確認済み)
+  - [ ] ポートを有効値へ変更し OK を押すと、実行中のサーバーが再起動しないことを idea.log で確認する (UI 操作未実施。設定画面にライフサイクル呼び出しがないことはコード確認済み)
+  - [x] IDE を再起動し、idea.log の起動ログが保存ポートの URL を出力することを確認する (`http://127.0.0.1:4321/mcp`)
+  - [x] MCP クライアントから保存ポートの URL へ `initialize` を送信し、応答を確認する (HTTP 200 とプロトコルバージョンを確認)
+  - [~] 範囲外の値 (`0`、`65536`) を入力し、インラインエラーが表示されて適用できないことを確認する (パネルテストで検証済み。UI 目視は未実施)
+  - [~] 他プロセスが占有するポートへ変更しようとし、インラインエラーが表示されることを確認する (パネルテストで検証済み。UI 目視は未実施)
+  - [x] IDE を再起動し、永続化ファイル (`mcpServerSettings.xml`) に保存値が維持されていることを確認する (`config_runIde` に 4321 を設定し再起動で反映)
+- [x] Task: Pre-Commit Formatting
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [~] Task: Phase Verification & Checkpoint (Refer to workflow.md) — HQ の手動確認結果待ち
