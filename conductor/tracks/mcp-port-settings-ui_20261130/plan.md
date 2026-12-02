@@ -152,3 +152,6 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [754c6c5]
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions b0edebf
