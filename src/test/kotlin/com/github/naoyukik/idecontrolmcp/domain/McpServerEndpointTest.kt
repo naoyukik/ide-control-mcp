@@ -17,4 +17,9 @@ class McpServerEndpointTest {
             McpServerEndpoint.url(McpServerPort.DEFAULT.value),
         )
     }
+
+    @Test
+    fun `既定ポートはポート値オブジェクトの既定値と一致する`() {
+        assertEquals(McpServerPort.DEFAULT.value, McpServerEndpoint.DEFAULT_PORT)
+    }
 }

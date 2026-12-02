@@ -55,7 +55,7 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         server.stop()
         lifecycle = null
 
-        ServerSocket(port).use { socket -> assertEquals(port, socket.localPort) }
+        ServerSocket(port).use {}
     }
 
     fun testStartFailurePropagatesWhenPortIsOccupied() {

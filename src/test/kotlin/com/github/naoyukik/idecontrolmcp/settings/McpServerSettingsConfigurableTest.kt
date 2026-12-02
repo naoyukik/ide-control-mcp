@@ -1,6 +1,8 @@
 package com.github.naoyukik.idecontrolmcp.settings
 
+import com.github.naoyukik.idecontrolmcp.MyBundle
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPort
 import com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability
 import com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService
 import com.intellij.openapi.application.ApplicationManager
@@ -59,6 +61,27 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
 
         assertTrue(panel.validateAll().isNotEmpty())
         assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+    }
+
+    fun testNonNumericInputUsesRangeErrorOnApply() {
+        setUpPanel()
+        val rangeMessage =
+            MyBundle.message("mcp.settings.port.error.range", McpServerPort.MIN, McpServerPort.MAX)
+        val inUseMessage = MyBundle.message("mcp.settings.port.error.inUse")
+
+        for (input in listOf("", "abc")) {
+            portField().text = input
+
+            val errors = panel.validateAll()
+            assertTrue(
+                "Expected range error for '$input'",
+                errors.any { it.message == rangeMessage },
+            )
+            assertTrue(
+                "Unexpected in-use error for '$input'",
+                errors.none { it.message == inUseMessage },
+            )
+        }
     }
 
     fun testOccupiedPortIsBlocked() {

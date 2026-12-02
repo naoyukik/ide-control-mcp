@@ -39,14 +39,21 @@ class McpServerSettingsConfigurable :
                 }
                 .validationOnApply { field ->
                     val port = field.text.toIntOrNull()
-                    if (
-                        port != null &&
-                            McpServerPortValidation.canApply(
-                                port,
-                                server.currentPort,
-                                server.serverState == McpServerState.RUNNING,
-                                availability,
-                            )
+                    if (port == null) {
+                        error(
+                            MyBundle.message(
+                                "mcp.settings.port.error.range",
+                                McpServerPort.MIN,
+                                McpServerPort.MAX,
+                            ),
+                        )
+                    } else if (
+                        McpServerPortValidation.canApply(
+                            port,
+                            server.currentPort,
+                            server.serverState == McpServerState.RUNNING,
+                            availability,
+                        )
                     ) {
                         null
                     } else {
