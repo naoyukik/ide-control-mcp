@@ -108,32 +108,32 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [55b092e]
 
-## Phase 5: 設定画面 (UI)
+## Phase 5: 設定画面 (UI) [checkpoint: 33d1fe3]
 
-- [ ] Task: 設定画面の検証ロジックの失敗テストを書く (Red)
-  - [ ] 検証判定 (範囲チェックは Domain ルール、重複チェックは Fake `McpServerPortAvailability`) を純粋関数として切り出し、単体テストする
-  - [ ] 実行中の自サーバーのポートが重複判定から除外されることを検証する
-  - [ ] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: `McpServerSettingsConfigurable` を実装する (Green)
-  - [ ] `settings` パッケージ (UI 層) に Kotlin UI DSL v2 の `BoundConfigurable` を作成する
-  - [ ] ポート入力欄 (`intTextField`。提供 API の範囲指定が不確かな場合は `textField` で代替) を配置し、保存値へバインドする
-  - [ ] `validationOnInput` で範囲外・非数値をインラインエラー表示する (公式サンプルのポート検証パターンに準拠)
-  - [ ] `validationOnApply` で重複ポートを判定する。判定は Domain ルールと `McpServerPortAvailability` を使い、UI から直接ソケット通信を行わない (`architecture_rules.md:29`)
-  - [ ] 「変更は次回のサーバー起動時に反映される」旨のコメント行を表示する (FR6)
-  - [ ] `messages/MyBundle.properties` へ文言キーを追加する (英語、`product-guidelines.md:5`)
-  - [ ] `plugin.xml` へ `applicationConfigurable` を登録する (`parentId="ai"`、id / instance 指定)
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: パネルの動作テストを書く (Red -> Green)
-  - [ ] 初期表示が保存値であること、`isModified` が変更検知すること、`apply` が設定サービスへ保存することを検証する (`BasePlatformTestCase`)
-  - [ ] 範囲外値で適用がブロックされることを検証する
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `UI` から `Domain`・`App` への参照のみであり、`Infra` 参照と直接の外部通信がないことを確認する
-  - [ ] テストを再実行し、通ることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 設定画面の検証ロジックの失敗テストを書く (Red) [33d1fe3]
+  - [x] 検証判定 (範囲チェックは Domain ルール、重複チェックは Fake `McpServerPortAvailability`) を純粋関数として切り出し、単体テストする
+  - [x] 実行中の自サーバーのポートが重複判定から除外されることを検証する
+  - [x] テストを実行し、期待どおり失敗することを確認する
+- [x] Task: `McpServerSettingsConfigurable` を実装する (Green) [33d1fe3]
+  - [x] `settings` パッケージ (UI 層) に Kotlin UI DSL v2 の `BoundConfigurable` を作成する
+  - [x] ポート入力欄 (`intTextField`。提供 API の範囲指定が不確かな場合は `textField` で代替) を配置し、保存値へバインドする
+  - [x] `validationOnInput` で範囲外・非数値をインラインエラー表示する (公式サンプルのポート検証パターンに準拠)
+  - [x] `validationOnApply` で重複ポートを判定する。判定は Domain ルールと `McpServerPortAvailability` を使い、UI から直接ソケット通信を行わない (`architecture_rules.md:29`)
+  - [x] 「変更は次回のサーバー起動時に反映される」旨のコメント行を表示する (FR6)
+  - [x] `messages/MyBundle.properties` へ文言キーを追加する (英語、`product-guidelines.md:5`)
+  - [x] `plugin.xml` へ `applicationConfigurable` を登録する (`parentId="ai"`、id / instance 指定)
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: パネルの動作テストを書く (Red -> Green) [33d1fe3]
+  - [x] 初期表示が保存値であること、`isModified` が変更検知すること、`apply` が設定サービスへ保存することを検証する (`BasePlatformTestCase`)
+  - [x] 範囲外値で適用がブロックされることを検証する
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor) [33d1fe3]
+  - [x] `UI` から `Domain`・`App` への参照のみであり、`Infra` 参照と直接の外部通信がないことを確認する
+  - [x] テストを再実行し、通ることを確認する
+- [x] Task: Pre-Commit Formatting [33d1fe3]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [33d1fe3]
 
 ## Phase 6: 統合検証と手動確認
 
