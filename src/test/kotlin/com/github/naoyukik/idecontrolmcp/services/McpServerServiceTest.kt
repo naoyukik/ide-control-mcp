@@ -18,9 +18,13 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
     private lateinit var scope: CoroutineScope
     private lateinit var service: McpServerService
+    private lateinit var settings: McpServerSettingsService
 
     override fun setUp() {
         super.setUp()
+        settings = McpServerSettingsService()
+        ApplicationManager.getApplication()
+            .replaceService(McpServerSettingsService::class.java, settings, testRootDisposable)
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         service = McpServerService(scope)
     }
@@ -51,6 +55,38 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(McpServerState.RUNNING, service.serverState)
     }
 
+    fun testRequestStartUsesSavedPortFromSettings() {
+        settings.port = 45678
+        val startedPorts = mutableListOf<Int>()
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerLifecycle::class.java,
+                object : McpServerLifecycle {
+                    override val isRunning: Boolean
+                        get() = false
+
+                    override fun start(port: Int) {
+                        startedPorts.add(port)
+                    }
+
+                    override fun stop() = Unit
+                },
+                testRootDisposable,
+            )
+
+        // McpServerService は生成時にライフサイクルを解決するため、差し替え後に作り直す。
+        Disposer.dispose(service)
+        scope.cancel()
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(listOf(45678), startedPorts)
+        assertEquals(45678, service.currentPort)
+    }
+
     fun testFailedStartTransitionsToFailed() {
         ApplicationManager.getApplication()
             .replaceService(
@@ -59,7 +95,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = throw IllegalStateException("Port is occupied")
+                    override fun start(port: Int) = throw IllegalStateException("Port is occupied")
 
                     override fun stop() = Unit
                 },
@@ -86,7 +122,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = throw CancellationException("IDE shutdown")
+                    override fun start(port: Int) = throw CancellationException("IDE shutdown")
 
                     override fun stop() = Unit
                 },
@@ -113,7 +149,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = Unit
+                    override fun start(port: Int) = Unit
 
                     override fun stop() {
                         stopCallCount++
@@ -142,7 +178,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = false
 
-                    override fun start() = Unit
+                    override fun start(port: Int) = Unit
 
                     override fun stop() {
                         if (throwOnce) {
@@ -185,7 +221,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     override val isRunning: Boolean
                         get() = started
 
-                    override fun start() {
+                    override fun start(port: Int) {
                         startCallCount++
                         startEntered.countDown()
                         allowStart.await()

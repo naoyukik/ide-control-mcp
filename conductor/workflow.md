@@ -115,6 +115,23 @@ When an implemented task or phase requires corrections, amendments, or additions
     commits and resets the task state in `plan.md` back to pending `[ ]` to
     allow a clean restart.
 
+### Track Archival
+
+When a track is complete, archive it with the following procedure.
+
+1.  Move the track directory with
+    `git mv conductor/tracks/<track_id>/ conductor/archive/<track_id>/`.
+    Do not overwrite an existing archive.
+2.  Remove the track's line from `conductor/tracks.md`. Keep the header,
+    description, and `---` so the registry remains well-formed when empty.
+3.  Verify that the links in `conductor/index.md` point to existing paths.
+    Keep the Tracking and Archive sections as they are unless a link is broken.
+4.  Stage every change under `conductor/` with `git add conductor/`. Do not
+    stage files individually.
+5.  Confirm the staged set with `git diff --cached --stat` and make sure
+    nothing outside `conductor/` is included.
+6.  Commit with `chore(conductor): archive completed tracks`.
+
 ### Phase Completion Verification and Checkpointing Protocol
 
 **Trigger:** This protocol is executed immediately after a task is completed

@@ -48,7 +48,7 @@ UI (toolWindow, actions)
 
 | 層 | パッケージ | 状態 |
 | --- | --- | --- |
-| UI | `toolWindow`、`actions` | `toolWindow` は既存。`actions` は追加時に新設する |
+| UI | `toolWindow`、`actions`、`settings` | `toolWindow` は既存。`actions` と `settings` は追加時に新設する |
 | App | `services`、`startup` | 既存 |
 | Domain | `domain` | 新設時に作成する |
 | Infra | `infra` | 新設時に作成する |

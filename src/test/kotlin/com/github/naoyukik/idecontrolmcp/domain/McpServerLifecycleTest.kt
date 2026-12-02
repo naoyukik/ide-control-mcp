@@ -11,7 +11,7 @@ class McpServerLifecycleTest {
         val lifecycle = FakeMcpServerLifecycle()
 
         assertFalse(lifecycle.isRunning)
-        lifecycle.start()
+        lifecycle.start(3000)
         assertTrue(lifecycle.isRunning)
         lifecycle.stop()
         assertFalse(lifecycle.isRunning)
@@ -21,7 +21,7 @@ class McpServerLifecycleTest {
         override var isRunning: Boolean = false
             private set
 
-        override fun start() {
+        override fun start(port: Int) {
             isRunning = true
         }
 

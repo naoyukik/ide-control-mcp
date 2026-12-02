@@ -8,9 +8,11 @@ package com.github.naoyukik.idecontrolmcp.domain
 object McpServerEndpoint {
 
     const val HOST = "127.0.0.1"
-    const val PORT = 3000
+
+    /** 既定ポートの定義源は `McpServerPort.DEFAULT` に置く。 */
+    val DEFAULT_PORT: Int = McpServerPort.DEFAULT.value
     const val PATH = "/mcp"
 
-    val url: String
-        get() = "http://$HOST:$PORT$PATH"
+    /** 指定したポートの MCP エンドポイント URL を合成する。 */
+    fun url(port: Int): String = "http://$HOST:$port$PATH"
 }

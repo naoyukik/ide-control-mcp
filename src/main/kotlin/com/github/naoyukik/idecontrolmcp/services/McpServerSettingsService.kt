@@ -1,0 +1,43 @@
+package com.github.naoyukik.idecontrolmcp.services
+
+import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPort
+import com.intellij.openapi.components.PersistentStateComponent
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.State
+import com.intellij.openapi.components.Storage
+
+/**
+ * MCP サーバーの設定をアプリケーションレベルで永続化するサービス。
+ *
+ * IntelliJ Platform の推奨に従い、App レベルの状態は専用 XML ファイルへ保存する。
+ */
+@Service(Service.Level.APP)
+@State(
+    name = "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService",
+    storages = [Storage("mcpServerSettings.xml")],
+)
+class McpServerSettingsService : PersistentStateComponent<McpServerSettingsService.State> {
+
+    /** MCP サーバーが次回起動時に使用するポート。 */
+    var port: Int = McpServerEndpoint.DEFAULT_PORT
+        set(value) {
+            require(McpServerPort.isValid(value)) {
+                "Port must be between ${McpServerPort.MIN} and ${McpServerPort.MAX} but was $value"
+            }
+            field = value
+        }
+
+    /** 現在の設定値を永続化用の状態へ変換する。 */
+    override fun getState(): State = State().apply { port = this@McpServerSettingsService.port }
+
+    /** 保存済みの状態を復元する。範囲外の値は既定値へ戻す。 */
+    override fun loadState(state: State) {
+        port = if (McpServerPort.isValid(state.port)) state.port else McpServerEndpoint.DEFAULT_PORT
+    }
+
+    /** XML に記録される状態。 */
+    class State {
+        var port: Int = McpServerEndpoint.DEFAULT_PORT
+    }
+}
