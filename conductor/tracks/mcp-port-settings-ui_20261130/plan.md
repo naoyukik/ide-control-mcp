@@ -89,24 +89,24 @@ UI -> App -> Domain <- Infra を遵守する (`architecture_rules.md:11`)。
   - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [b2d5e59]
 
-## Phase 4: ポート利用可否の判定 (Domain / Infra)
+## Phase 4: ポート利用可否の判定 (Domain / Infra) [checkpoint: 55b092e]
 
-- [ ] Task: `McpServerPortAvailabilityImpl` の失敗テストを書く (Red)
-  - [ ] 空きポートが「利用可能」と判定されることを検証する
-  - [ ] `ServerSocket` で占有したポートが「利用不可」と判定されることを検証する
-  - [ ] テストを実行し、期待どおり失敗することを確認する
-- [ ] Task: 可否判定の境界と実装を作成する (Green)
-  - [ ] `Domain` に `McpServerPortAvailability` インターフェースを定義する
-  - [ ] `Infra` に `McpServerPortAvailabilityImpl` を作成し、localhost の `ServerSocket` bind 試行 (try-with-resources) で判定する
-  - [ ] `plugin.xml` へ `applicationService` として登録し、テスト差し替え用の Fake を `testServiceImplementation` に指定する (`plugin.xml:17-20` の既存パターン)
-  - [ ] テストを実行し、すべて通ることを確認する
-- [ ] Task: 実装を整理する (Refactor)
-  - [ ] `Infra` が `Domain` の境界のみを実装していることを確認する
-  - [ ] テストを再実行し、通ることを確認する
-- [ ] Task: Pre-Commit Formatting
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: `McpServerPortAvailabilityImpl` の失敗テストを書く (Red) [55b092e]
+  - [x] 空きポートが「利用可能」と判定されることを検証する
+  - [x] `ServerSocket` で占有したポートが「利用不可」と判定されることを検証する
+  - [x] テストを実行し、期待どおり失敗することを確認する
+- [x] Task: 可否判定の境界と実装を作成する (Green) [55b092e]
+  - [x] `Domain` に `McpServerPortAvailability` インターフェースを定義する
+  - [x] `Infra` に `McpServerPortAvailabilityImpl` を作成し、localhost の `ServerSocket` bind 試行 (try-with-resources) で判定する
+  - [x] `plugin.xml` へ `applicationService` として登録し、テスト差し替え用の Fake を `testServiceImplementation` に指定する (`plugin.xml:17-20` の既存パターン)
+  - [x] テストを実行し、すべて通ることを確認する
+- [x] Task: 実装を整理する (Refactor) [55b092e]
+  - [x] `Infra` が `Domain` の境界のみを実装していることを確認する
+  - [x] テストを再実行し、通ることを確認する
+- [x] Task: Pre-Commit Formatting [55b092e]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形ファイルがある場合は `CI=true ./gradlew ktfmtFormat` を実行し、再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [55b092e]
 
 ## Phase 5: 設定画面 (UI)
 
