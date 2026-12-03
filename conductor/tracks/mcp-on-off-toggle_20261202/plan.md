@@ -46,50 +46,50 @@ Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 9e92b38]` を記録する
 
-## Phase 2: ON/OFF によるライフサイクル制御とログ
+## Phase 2: ON/OFF によるライフサイクル制御とログ [checkpoint: 4a24461]
 
 担当レイヤーは `Domain`（`McpServerStateModel`）と `App`（`McpServerService`、`McpServerStartupActivity`）。FR-3、FR-4、FR-5 を実装する。
 
-- [ ] Task: 停止要求のドメインテストを red で追加する
-  - [ ] `McpServerStateModelTest` に `requestStop()` のテストを追加する。`NOT_STARTED` では停止せず `false` を返すこと、`RUNNING` / `FAILED` では停止を受け入れ `NOT_STARTED` へ戻すことを検証する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: 停止要求のドメインモデルを実装する（green）
-  - [ ] `McpServerStateModel` に `requestStop()` を追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが通ることを確認する
-- [ ] Task: サービスの停止・切替テストを red で追加する
-  - [ ] `McpServerServiceTest` に `requestStop()` のテストを追加する。`RUNNING` で停止すると `lifecycle.stop()` が呼ばれ `NOT_STARTED` へ戻ることを検証する
-  - [ ] `NOT_STARTED` での `requestStop()` が停止処理を呼ばないテストを追加する
-  - [ ] `FAILED` で `requestStop()` を呼ぶと `NOT_STARTED` へ戻るテストを追加する
-  - [ ] `STARTING` 中の `requestStop()` が起動完了後に停止することを検証するテストを、既存の `testDisposeDuringStartupStopsServerAfterStartCompletes` と同じラッチ方式で追加する
-  - [ ] `applyEnabled(true)` が起動し、`applyEnabled(false)` が停止することを検証するテストを追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: サービスの停止・切替を実装する（green）
-  - [ ] `McpServerService` に停止要求フラグを追加し、`requestStart()` のコルーチン内で既存の `disposed` チェックと同じ位置に停止要求の判定を加える
-  - [ ] `requestStop()` を実装する。停止は `coroutineScope.launch` で `lifecycle.stop()` と `stateModel.markStopped()` を実行し、EDT をブロックしない
-  - [ ] `applyEnabled(enabled)` を実装する。`true` で `requestStart()`、`false` で `requestStop()` へ分岐し、切替を INFO ログへ記録する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが通ることを確認する
-- [ ] Task: 起動ガードのテストを red で追加する
-  - [ ] `McpServerStartupActivityTest` に、`enabled = false` で `execute` を呼んでもサーバーが起動しない（`NOT_STARTED` のまま）テストを追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: 起動ガードを実装する（green）
-  - [ ] `McpServerStartupActivity` で `McpServerSettingsService.enabled` を確認してから `requestStart()` を呼ぶ
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] 停止要求フラグと `disposed` の判定が重複なく整理されているか確認し、必要なら共通化する
-  - [ ] ログメッセージが既存の `MCP server started at ...` と同じ書式に揃っているか確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(server): Stop and start MCP server on enabled toggle` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示してユーザーの確認を得る
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: 停止要求のドメインテストを red で追加する (4a24461)
+  - [x] `McpServerStateModelTest` に `requestStop()` のテストを追加する。`NOT_STARTED` では停止せず `false` を返すこと、`RUNNING` / `FAILED` では停止を受け入れ `NOT_STARTED` へ戻すことを検証する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが失敗することを確認する
+- [x] Task: 停止要求のドメインモデルを実装する（green） (4a24461)
+  - [x] `McpServerStateModel` に `requestStop()` を追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.McpServerStateModelTest"` を実行し、テストが通ることを確認する
+- [x] Task: サービスの停止・切替テストを red で追加する (4a24461)
+  - [x] `McpServerServiceTest` に `requestStop()` のテストを追加する。`RUNNING` で停止すると `lifecycle.stop()` が呼ばれ `NOT_STARTED` へ戻ることを検証する
+  - [x] `NOT_STARTED` での `requestStop()` が停止処理を呼ばないテストを追加する
+  - [x] `FAILED` で `requestStop()` を呼ぶと `NOT_STARTED` へ戻るテストを追加する
+  - [x] `STARTING` 中の `requestStop()` が起動完了後に停止することを検証するテストを、既存の `testDisposeDuringStartupStopsServerAfterStartCompletes` と同じラッチ方式で追加する
+  - [x] `applyEnabled(true)` が起動し、`applyEnabled(false)` が停止することを検証するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが失敗することを確認する
+- [x] Task: サービスの停止・切替を実装する（green） (4a24461)
+  - [x] `McpServerService` に停止要求フラグを追加し、`requestStart()` のコルーチン内で既存の `disposed` チェックと同じ位置に停止要求の判定を加える
+  - [x] `requestStop()` を実装する。停止は `coroutineScope.launch` で `lifecycle.stop()` と `stateModel.markStopped()` を実行し、EDT をブロックしない
+  - [x] `applyEnabled(enabled)` を実装する。`true` で `requestStart()`、`false` で `requestStop()` へ分岐し、切替を INFO ログへ記録する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerServiceTest"` を実行し、テストが通ることを確認する
+- [x] Task: 起動ガードのテストを red で追加する (4a24461)
+  - [x] `McpServerStartupActivityTest` に、`enabled = false` で `execute` を呼んでもサーバーが起動しない（`NOT_STARTED` のまま）テストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが失敗することを確認する
+- [x] Task: 起動ガードを実装する（green） (4a24461)
+  - [x] `McpServerStartupActivity` で `McpServerSettingsService.enabled` を確認してから `requestStart()` を呼ぶ
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivityTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う (4a24461)
+  - [x] 停止要求フラグと `disposed` の判定が重複なく整理されているか確認し、必要なら共通化する（`shouldAbortStart()` に集約）
+  - [x] ログメッセージが既存の `MCP server started at ...` と同じ書式に揃っているか確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (4a24461)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出されたため `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: 変更をコミットする (4a24461)
+  - [x] ステージして `feat(server): Stop and start MCP server on enabled toggle` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (4a24461)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 4a24461]` を記録する
 
 ## Phase 3: トグル UI とドキュメント整備
 
