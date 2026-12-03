@@ -122,3 +122,12 @@ Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 6096756]` を記録する
+
+## Phase: Review Fixes
+
+- [x] Task: Apply review suggestions a3365dc
+  - High: ポート検証失敗時に `onApply` が発火してサーバーが起動する問題を修正。`BoundConfigurable.apply()` オーバーライドへ移し、検証成功時のみ設定とサーバー状態を変更する
+  - Medium: 起動中の OFF 直後に ON すると停止要求が失われる問題を修正。トークンと `CompletableDeferred` で起動・停止を直列化し、古い停止が新しい起動の状態を上書きしないようにした
+  - Low: 状態変更が実際に起きた場合のみ切替ログを記録し、有効化ログへ実際の設定ポートを使用する
+  - 回帰テスト: `testApplyDoesNotToggleServerWhenPortValidationFails`、`testStopThenStartDuringStartupKeepsNewServerRunning`
+  - 検証: `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功。ktfmtFormat 後に ktfmtCheck 成功
