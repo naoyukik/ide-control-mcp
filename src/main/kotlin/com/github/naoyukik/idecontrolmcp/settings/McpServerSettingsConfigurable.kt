@@ -10,6 +10,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.options.BoundConfigurable
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.dsl.builder.bindIntText
+import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 
 /** Settings | AI に表示する MCP サーバーのポート設定画面。 */
@@ -21,6 +22,10 @@ class McpServerSettingsConfigurable :
     private val availability: McpServerPortAvailability = service()
 
     override fun createPanel(): DialogPanel = panel {
+        row {
+            checkBox(MyBundle.message("mcp.settings.enabled.label")).bindSelected(settings::enabled)
+        }
+        onApply { server.applyEnabled(settings.enabled) }
         row(MyBundle.message("mcp.settings.port.label")) {
             intTextField(McpServerPort.MIN..McpServerPort.MAX)
                 .bindIntText(settings::port)
