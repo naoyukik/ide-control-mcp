@@ -91,34 +91,34 @@ Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 4a24461]` を記録する
 
-## Phase 3: トグル UI とドキュメント整備
+## Phase 3: トグル UI とドキュメント整備 [checkpoint: 6096756]
 
 担当レイヤーは `UI`（`settings`）。FR-1 を実装し、仕様変更を Conductor ドキュメントへ反映する。
 
-- [ ] Task: トグル UI のテストを red で追加する
-  - [ ] `McpServerSettingsConfigurableTest` に、保存済みの `enabled = false` でチェックボックスが未選択として表示されるテストを追加する
-  - [ ] チェックボックスの切替で `isModified()` が `true` を返すテストを追加する
-  - [ ] `panel.apply()` で `enabled` が設定へ保存され、`applyEnabled` へ切替が依頼されるテストを追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: トグル UI を実装する（green）
-  - [ ] `McpServerSettingsConfigurable` に `checkBox(...).bindSelected(settings::enabled)` の行をポート行より前に追加する
-  - [ ] 適用時に `McpServerService.applyEnabled(settings.enabled)` を呼ぶ。`bindSelected` の反映後にサーバー操作が走る順序を保証するため、パネル生成時に `onApply` コールバックで登録する。テストで反映順序が保証できない場合は `BoundConfigurable.apply()` のオーバーライドへ切り替える
-  - [ ] `MyBundle.properties` に ON/OFF のラベル文言を英語で追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが通ることを確認する
-- [ ] Task: Conductor ドキュメントを更新する
-  - [ ] `conductor/product.md` の現状記述へ ON/OFF 切替と永続化を反映する
-- [ ] Task: リファクタリングを行う
-  - [ ] 既存のポート行と新しいチェックボックス行で文言キーと検証の構造が一貫しているか確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(settings): Add MCP server on/off toggle to settings page` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示してユーザーの確認を得る
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: トグル UI のテストを red で追加する (6096756)
+  - [x] `McpServerSettingsConfigurableTest` に、保存済みの `enabled = false` でチェックボックスが未選択として表示されるテストを追加する
+  - [x] チェックボックスの切替で `isModified()` が `true` を返すテストを追加する
+  - [x] `panel.apply()` で `enabled` が設定へ保存され、`applyEnabled` へ切替が依頼されるテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが失敗することを確認する
+- [x] Task: トグル UI を実装する（green） (6096756)
+  - [x] `McpServerSettingsConfigurable` に `checkBox(...).bindSelected(settings::enabled)` の行をポート行より前に追加する
+  - [x] 適用時に `McpServerService.applyEnabled(settings.enabled)` を呼ぶ。パネル生成時に `onApply` コールバックで登録する。テストで `bindSelected` の反映が `onApply` より先であることを確認できたため、`BoundConfigurable.apply()` のオーバーライドは不要と判断する
+  - [x] `MyBundle.properties` に ON/OFF のラベル文言を英語で追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.settings.McpServerSettingsConfigurableTest"` を実行し、テストが通ることを確認する
+- [x] Task: Conductor ドキュメントを更新する (6096756)
+  - [x] `conductor/product.md` の現状記述へ ON/OFF 切替と永続化を反映する
+- [x] Task: リファクタリングを行う (6096756)
+  - [x] 既存のポート行と新しいチェックボックス行で文言キーと検証の構造が一貫しているか確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (6096756)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出されたため `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: 変更をコミットする (6096756)
+  - [x] ステージして `feat(settings): Add MCP server on/off toggle to settings page` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (6096756)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 6096756]` を記録する
