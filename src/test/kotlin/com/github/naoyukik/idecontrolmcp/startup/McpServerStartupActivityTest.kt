@@ -2,17 +2,21 @@ package com.github.naoyukik.idecontrolmcp.startup
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
 import com.github.naoyukik.idecontrolmcp.services.McpServerService
+import com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.components.service
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import com.intellij.testFramework.replaceService
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 
 class McpServerStartupActivityTest : BasePlatformTestCase() {
 
     fun testStartupRequestsServerStartOnce() {
+        val service = setUpService(enabled = true)
         val activity = McpServerStartupActivity()
-        val service = ApplicationManager.getApplication().service<McpServerService>()
         try {
             runBlocking { activity.execute(project) }
             waitForState(service, McpServerState.RUNNING)
@@ -25,6 +29,32 @@ class McpServerStartupActivityTest : BasePlatformTestCase() {
         } finally {
             Disposer.dispose(service)
         }
+    }
+
+    fun testStartupDoesNotStartServerWhenDisabled() {
+        val service = setUpService(enabled = false)
+        val activity = McpServerStartupActivity()
+        try {
+            runBlocking { activity.execute(project) }
+            Thread.sleep(100)
+
+            assertEquals(McpServerState.NOT_STARTED, service.serverState)
+        } finally {
+            Disposer.dispose(service)
+        }
+    }
+
+    private fun setUpService(enabled: Boolean): McpServerService {
+        val settings = McpServerSettingsService()
+        settings.enabled = enabled
+        ApplicationManager.getApplication()
+            .replaceService(McpServerSettingsService::class.java, settings, testRootDisposable)
+
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val service = McpServerService(scope)
+        ApplicationManager.getApplication()
+            .replaceService(McpServerService::class.java, service, testRootDisposable)
+        return service
     }
 
     private fun waitForState(service: McpServerService, expected: McpServerState) {

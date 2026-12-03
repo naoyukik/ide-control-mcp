@@ -8,6 +8,8 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -255,6 +257,159 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
     }
 
+    fun testRequestStopStopsRunningServer() {
+        val stopCalls = AtomicInteger()
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = false
+
+                override fun start(port: Int) = Unit
+
+                override fun stop() {
+                    stopCalls.incrementAndGet()
+                }
+            },
+        )
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        service.requestStop()
+
+        waitForState(McpServerState.NOT_STARTED)
+        waitUntil { stopCalls.get() == 1 }
+        assertEquals(1, stopCalls.get())
+    }
+
+    fun testRequestStopWhenNotStartedDoesNotStop() {
+        val stopCalls = AtomicInteger()
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = false
+
+                override fun start(port: Int) = Unit
+
+                override fun stop() {
+                    stopCalls.incrementAndGet()
+                }
+            },
+        )
+
+        service.requestStop()
+        Thread.sleep(100)
+
+        assertEquals(0, stopCalls.get())
+        assertEquals(McpServerState.NOT_STARTED, service.serverState)
+    }
+
+    fun testRequestStopFromFailedResetsToNotStarted() {
+        val stopCalls = AtomicInteger()
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = false
+
+                override fun start(port: Int) = throw IllegalStateException("Port is occupied")
+
+                override fun stop() {
+                    stopCalls.incrementAndGet()
+                }
+            },
+        )
+
+        service.requestStart()
+        waitForState(McpServerState.FAILED)
+
+        service.requestStop()
+
+        waitForState(McpServerState.NOT_STARTED)
+        waitUntil { stopCalls.get() == 1 }
+        assertEquals(1, stopCalls.get())
+    }
+
+    fun testRequestStopDuringStartupStopsServerAfterStartCompletes() {
+        val startCalls = AtomicInteger()
+        val stopCalls = AtomicInteger()
+        val started = AtomicBoolean(false)
+        val startEntered = CountDownLatch(1)
+        val allowStart = CountDownLatch(1)
+
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = started.get()
+
+                override fun start(port: Int) {
+                    startCalls.incrementAndGet()
+                    startEntered.countDown()
+                    allowStart.await()
+                    started.set(true)
+                }
+
+                override fun stop() {
+                    if (started.compareAndSet(true, false)) {
+                        stopCalls.incrementAndGet()
+                    }
+                }
+            },
+        )
+
+        service.requestStart()
+        assertTrue(startEntered.await(5, TimeUnit.SECONDS))
+
+        service.requestStop()
+        allowStart.countDown()
+
+        waitForState(McpServerState.NOT_STARTED)
+        waitUntil { stopCalls.get() == 1 }
+        assertEquals(1, startCalls.get())
+        assertEquals(1, stopCalls.get())
+        assertEquals(McpServerState.NOT_STARTED, service.serverState)
+    }
+
+    fun testApplyEnabledStartsAndStopsServer() {
+        val startCalls = AtomicInteger()
+        val stopCalls = AtomicInteger()
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = false
+
+                override fun start(port: Int) {
+                    startCalls.incrementAndGet()
+                }
+
+                override fun stop() {
+                    stopCalls.incrementAndGet()
+                }
+            },
+        )
+
+        service.applyEnabled(true)
+        waitForState(McpServerState.RUNNING)
+
+        service.applyEnabled(false)
+        waitForState(McpServerState.NOT_STARTED)
+        waitUntil { stopCalls.get() == 1 }
+
+        service.applyEnabled(true)
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(2, startCalls.get())
+        assertEquals(1, stopCalls.get())
+    }
+
+    private fun replaceServiceWithLifecycle(lifecycle: McpServerLifecycle) {
+        Disposer.dispose(service)
+        scope.cancel()
+        ApplicationManager.getApplication()
+            .replaceService(McpServerLifecycle::class.java, lifecycle, testRootDisposable)
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        service = McpServerService(scope)
+    }
+
     private fun waitForState(expected: McpServerState) {
         val deadline = System.currentTimeMillis() + 10_000
         while (System.currentTimeMillis() < deadline) {
@@ -262,5 +417,14 @@ class McpServerServiceTest : BasePlatformTestCase() {
             Thread.sleep(20)
         }
         fail("State did not become $expected but was ${service.serverState}")
+    }
+
+    private fun waitUntil(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while (System.currentTimeMillis() < deadline) {
+            if (condition()) return
+            Thread.sleep(20)
+        }
+        fail("Condition was not met within 10 seconds")
     }
 }

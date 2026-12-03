@@ -38,6 +38,18 @@ class McpServerStateModel {
         state = McpServerState.FAILED
     }
 
+    /**
+     * 停止要求を受け入れて未起動へ戻す。既に未起動なら何もしない。
+     *
+     * 起動の冪等ガードと同じ場所へ停止の冪等ガードを集約し、 App 層へ状態判定を分散させない。 起動中と失敗からの停止も受け入れる。実際のサーバー停止は App 層が非同期で行う。
+     */
+    @Synchronized
+    fun requestStop(): Boolean {
+        if (state == McpServerState.NOT_STARTED) return false
+        state = McpServerState.NOT_STARTED
+        return true
+    }
+
     /** 停止処理の完了を受けて未起動へ戻す。 */
     @Synchronized
     fun markStopped() {
