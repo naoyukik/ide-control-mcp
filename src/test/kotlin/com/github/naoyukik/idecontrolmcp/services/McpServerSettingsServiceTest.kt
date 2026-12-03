@@ -2,6 +2,8 @@ package com.github.naoyukik.idecontrolmcp.services
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class McpServerSettingsServiceTest {
@@ -44,5 +46,41 @@ class McpServerSettingsServiceTest {
 
             assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
         }
+    }
+
+    @Test
+    fun `未設定時の有効状態は true である`() {
+        val settings = McpServerSettingsService()
+
+        assertTrue(settings.enabled)
+    }
+
+    @Test
+    fun `変更した有効状態が状態へ反映される`() {
+        val settings = McpServerSettingsService()
+        settings.enabled = false
+
+        assertFalse(settings.getState().enabled)
+    }
+
+    @Test
+    fun `保存済み有効状態が復元される`() {
+        val settings = McpServerSettingsService()
+        val state = McpServerSettingsService.State()
+        state.enabled = false
+
+        settings.loadState(state)
+
+        assertFalse(settings.enabled)
+    }
+
+    @Test
+    fun `有効状態の保存値がない場合は既定値が維持される`() {
+        val settings = McpServerSettingsService()
+        settings.enabled = false
+
+        settings.loadState(McpServerSettingsService.State())
+
+        assertTrue(settings.enabled)
     }
 }
