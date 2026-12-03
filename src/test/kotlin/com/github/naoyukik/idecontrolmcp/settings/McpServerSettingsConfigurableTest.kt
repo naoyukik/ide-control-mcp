@@ -80,7 +80,7 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
         setUpPanel()
         portField().text = "4321"
 
-        panel.apply()
+        configurable.apply()
 
         assertEquals(4321, settings.port)
     }
@@ -145,7 +145,7 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
         setUpPanel()
         enabledCheckBox().isSelected = true
 
-        panel.apply()
+        configurable.apply()
 
         assertTrue(settings.enabled)
         waitForState(McpServerState.RUNNING)
@@ -159,11 +159,23 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
         waitForState(McpServerState.RUNNING)
         enabledCheckBox().isSelected = false
 
-        panel.apply()
+        configurable.apply()
 
         assertFalse(settings.enabled)
         waitForState(McpServerState.NOT_STARTED)
         waitUntil { lifecycle.stopCalls.get() == 1 }
+    }
+
+    fun testApplyDoesNotToggleServerWhenPortValidationFails() {
+        settings.enabled = false
+        setUpPanel()
+        portField().text = "0"
+        enabledCheckBox().isSelected = true
+
+        configurable.apply()
+
+        assertEquals(McpServerState.NOT_STARTED, server.serverState)
+        assertEquals(0, lifecycle.startCalls.get())
     }
 
     private fun setUpPanel() {

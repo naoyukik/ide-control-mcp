@@ -10,6 +10,7 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.thisLogger
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -27,7 +28,14 @@ class McpServerService(
     private val lifecycle: McpServerLifecycle = service()
     private val settings: McpServerSettingsService = service()
     private val disposed = AtomicBoolean(false)
-    private val stopRequested = AtomicBoolean(false)
+    private val lock = Any()
+
+    // 起動と停止を同じ要求キューへ載せるため、進行中の処理をトークンと Deferred で追跡する。
+    @Volatile private var activeToken = Any()
+
+    @Volatile private var activeStartDone: CompletableDeferred<Unit>? = null
+
+    @Volatile private var activeStopDone: CompletableDeferred<Unit>? = null
 
     val serverState: McpServerState
         get() = stateModel.state
@@ -37,72 +45,106 @@ class McpServerService(
     var currentPort: Int = McpServerEndpoint.DEFAULT_PORT
         private set
 
-    /** 起動を要求する。既に起動中または起動済みの場合は何もしない。 */
-    fun requestStart() {
-        if (disposed.get()) return
-        if (!stateModel.requestStart()) return
-        // 新しい起動要求で以前の OFF 要求を打ち消す。
-        stopRequested.set(false)
+    /** 起動を要求する。状態を実際に変更した場合のみ true を返す。 */
+    fun requestStart(): Boolean {
+        if (disposed.get()) return false
+        val token = Any()
+        val startDone = CompletableDeferred<Unit>()
+        val waitForStop: CompletableDeferred<Unit>?
+        synchronized(lock) {
+            if (!stateModel.requestStart()) return false
+            activeToken = token
+            activeStartDone = startDone
+            waitForStop = activeStopDone
+        }
         val port = settings.port
         currentPort = port
 
         coroutineScope.launch {
+            // 直前の停止が完了するまで待ち、起動と停止の順序を保証する。
+            waitForStop?.await()
             try {
                 lifecycle.start(port)
-                // 起動中に停止が要求された場合は、起動完了後に必ず停止して管理外のサーバーを残さない。
-                if (shouldAbortStart()) {
+                // dispose は起動コルーチン自身が停止を完了させる。停止要求は別コルーチンが処理する。
+                if (disposed.get()) {
                     lifecycle.stop()
                     return@launch
                 }
+                if (isSuperseded(token)) return@launch
                 stateModel.markRunning()
                 thisLogger().info("MCP server started at ${McpServerEndpoint.url(port)}")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                if (e is CancellationException) throw e
-                if (shouldAbortStart()) {
+                if (disposed.get()) {
                     lifecycle.stop()
                     return@launch
                 }
+                if (isSuperseded(token)) return@launch
                 stateModel.markFailed()
                 thisLogger()
                     .warn(
                         "Failed to start MCP server at ${McpServerEndpoint.url(port)}",
                         e,
                     )
+            } finally {
+                startDone.complete(Unit)
             }
         }
+        return true
     }
 
-    /** 停止を要求する。未起動なら何もしない。実際の停止は EDT をブロックしないようコルーチンで行う。 */
-    fun requestStop() {
-        if (disposed.get()) return
-        if (!stateModel.requestStop()) return
-        stopRequested.set(true)
+    /**
+     * 停止を要求する。未起動なら何もしない。状態を実際に変更した場合のみ true を返す。
+     *
+     * 起動中に要求された場合は、その起動が完了するのを待ってから停止する。
+     */
+    fun requestStop(): Boolean {
+        val stopDone = CompletableDeferred<Unit>()
+        val waitForStart: CompletableDeferred<Unit>?
+        // 古い起動コルーチンを無効化した印としても使い、新しい起動が来たか判定する。
+        val invalidationToken = Any()
+        synchronized(lock) {
+            if (disposed.get()) return false
+            if (!stateModel.requestStop()) return false
+            activeToken = invalidationToken
+            waitForStart = activeStartDone
+            activeStopDone = stopDone
+        }
 
         coroutineScope.launch {
+            waitForStart?.await()
             try {
-                // 新しい起動要求が先に来た場合は停止しない。
-                if (!stopRequested.get()) return@launch
+                if (disposed.get()) return@launch
                 lifecycle.stop()
             } finally {
-                if (stopRequested.get()) stateModel.markStopped()
+                synchronized(lock) {
+                    // 新しい起動が来ていたら、その状態を markStopped で上書きしない。
+                    if (activeToken === invalidationToken) stateModel.markStopped()
+                    if (activeStopDone === stopDone) activeStopDone = null
+                }
+                stopDone.complete(Unit)
             }
         }
+        return true
     }
 
-    /** 有効・無効の切替をサーバーの起動・停止へ反映し、状態変更をログへ記録する。 */
+    /** 有効・無効の切替をサーバーの起動・停止へ反映し、実際に状態が変わった場合のみログへ記録する。 */
     fun applyEnabled(enabled: Boolean) {
         if (disposed.get()) return
         if (enabled) {
-            requestStart()
-            thisLogger().info("MCP server enabled at ${McpServerEndpoint.url(settings.port)}")
+            if (requestStart()) {
+                thisLogger().info("MCP server enabled at ${McpServerEndpoint.url(currentPort)}")
+            }
         } else {
             val port = currentPort
-            requestStop()
-            thisLogger().info("MCP server disabled at ${McpServerEndpoint.url(port)}")
+            if (requestStop()) {
+                thisLogger().info("MCP server disabled at ${McpServerEndpoint.url(port)}")
+            }
         }
     }
 
-    private fun shouldAbortStart(): Boolean = disposed.get() || stopRequested.get()
+    private fun isSuperseded(token: Any): Boolean = activeToken !== token
 
     override fun dispose() {
         if (!disposed.compareAndSet(false, true)) return

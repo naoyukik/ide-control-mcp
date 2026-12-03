@@ -20,12 +20,12 @@ class McpServerSettingsConfigurable :
     private val settings: McpServerSettingsService = service()
     private val server: McpServerService = service()
     private val availability: McpServerPortAvailability = service()
+    private lateinit var dialogPanel: DialogPanel
 
     override fun createPanel(): DialogPanel = panel {
         row {
             checkBox(MyBundle.message("mcp.settings.enabled.label")).bindSelected(settings::enabled)
         }
-        onApply { server.applyEnabled(settings.enabled) }
         row(MyBundle.message("mcp.settings.port.label")) {
             intTextField(McpServerPort.MIN..McpServerPort.MAX)
                 .bindIntText(settings::port)
@@ -67,5 +67,17 @@ class McpServerSettingsConfigurable :
                 }
         }
         row { comment(MyBundle.message("mcp.settings.restart.note")) }
+    }
+        .also { dialogPanel = it }
+
+    /**
+     * 検証エラーがある場合は設定もサーバー状態も変更しない。
+     *
+     * DialogPanel のバインディング適用とサーバー操作の順序を保証するため、 onApply ではなく Configurable.apply() をオーバーライドする。
+     */
+    override fun apply() {
+        if (dialogPanel.validateAll().isNotEmpty()) return
+        super.apply()
+        server.applyEnabled(settings.enabled)
     }
 }

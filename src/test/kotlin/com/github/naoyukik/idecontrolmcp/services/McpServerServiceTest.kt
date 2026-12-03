@@ -3,6 +3,7 @@ package com.github.naoyukik.idecontrolmcp.services
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.service
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
@@ -367,6 +368,60 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(1, startCalls.get())
         assertEquals(1, stopCalls.get())
         assertEquals(McpServerState.NOT_STARTED, service.serverState)
+    }
+
+    fun testStopThenStartDuringStartupKeepsNewServerRunning() {
+        // postStartupActivity の自動起動を先に完了させ、フェイクへの干渉を防ぐ。
+        val appService = ApplicationManager.getApplication().service<McpServerService>()
+        val startupDeadline = System.currentTimeMillis() + 10_000
+        while (
+            appService.serverState != McpServerState.RUNNING &&
+                System.currentTimeMillis() < startupDeadline
+        ) {
+            Thread.sleep(20)
+        }
+        assertEquals(McpServerState.RUNNING, appService.serverState)
+
+        val startCalls = AtomicInteger()
+        val stopCalls = AtomicInteger()
+        val started = AtomicBoolean(false)
+        val startEntered = CountDownLatch(1)
+        val allowStart = CountDownLatch(1)
+
+        replaceServiceWithLifecycle(
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = started.get()
+
+                override fun start(port: Int) {
+                    startCalls.incrementAndGet()
+                    startEntered.countDown()
+                    allowStart.await()
+                    started.set(true)
+                }
+
+                override fun stop() {
+                    if (started.compareAndSet(true, false)) {
+                        stopCalls.incrementAndGet()
+                    }
+                }
+            },
+        )
+
+        service.requestStart()
+        assertTrue(startEntered.await(5, TimeUnit.SECONDS))
+
+        service.requestStop()
+        service.requestStart()
+        allowStart.countDown()
+
+        waitForState(McpServerState.RUNNING)
+        waitUntil { stopCalls.get() == 1 }
+        Thread.sleep(100)
+
+        assertEquals(2, startCalls.get())
+        assertEquals(1, stopCalls.get())
+        assertEquals(McpServerState.RUNNING, service.serverState)
     }
 
     fun testApplyEnabledStartsAndStopsServer() {
