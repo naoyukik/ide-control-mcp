@@ -15,34 +15,36 @@ Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各
 - `Infra`: 変更なし。`McpServerLifecycleImpl` の `@Synchronized` な `start` / `stop` をそのまま利用する。
 - リソース: `MyBundle.properties` に ON/OFF のラベル文言を英語で追加する。
 
-## Phase 1: 有効状態の永続化
+## Phase 1: 有効状態の永続化 [checkpoint: 9e92b38]
 
 担当レイヤーは `App`（`McpServerSettingsService`）。FR-2 を実装する。
 
-- [ ] Task: 有効状態のテストを red で追加する
-  - [ ] `McpServerSettingsServiceTest` に `enabled` の初期値が `true` であるテストを追加する
-  - [ ] `getState()` が `enabled` を状態へ書き出すテストを追加する
-  - [ ] `loadState()` が保存済みの `enabled` を復元するテストを追加する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: 有効状態の永続化を実装する（green）
-  - [ ] `McpServerSettingsService` に `enabled: Boolean = true` を追加する
-  - [ ] `State` クラスに `enabled` フィールドを追加し、`getState()` / `loadState()` を更新する
-  - [ ] `CI=true ./gradlew check --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] 永続化の処理がポートの既存処理と重複なく整えられているか確認し、必要なら整理する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(settings): Persist MCP server enabled state` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示してユーザーの確認を得る
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替えた。
+
+- [x] Task: 有効状態のテストを red で追加する (9e92b38)
+  - [x] `McpServerSettingsServiceTest` に `enabled` の初期値が `true` であるテストを追加する
+  - [x] `getState()` が `enabled` を状態へ書き出すテストを追加する
+  - [x] `loadState()` が保存済みの `enabled` を復元するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが失敗することを確認する
+- [x] Task: 有効状態の永続化を実装する（green） (9e92b38)
+  - [x] `McpServerSettingsService` に `enabled: Boolean = true` を追加する
+  - [x] `State` クラスに `enabled` フィールドを追加し、`getState()` / `loadState()` を更新する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う (9e92b38)
+  - [x] 永続化の処理がポートの既存処理と重複なく整えられているか確認し、必要なら整理する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (9e92b38)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する（未整形なし）
+- [x] Task: 変更をコミットする (9e92b38)
+  - [x] ステージして `feat(settings): Persist MCP server enabled state` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (9e92b38)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 9e92b38]` を記録する
 
 ## Phase 2: ON/OFF によるライフサイクル制御とログ
 
