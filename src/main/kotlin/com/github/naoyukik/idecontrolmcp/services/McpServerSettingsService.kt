@@ -28,16 +28,25 @@ class McpServerSettingsService : PersistentStateComponent<McpServerSettingsServi
             field = value
         }
 
+    /** MCP サーバーを有効にするかどうか。既定値は有効で、既存ユーザーの起動動作を変えない。 */
+    var enabled: Boolean = true
+
     /** 現在の設定値を永続化用の状態へ変換する。 */
-    override fun getState(): State = State().apply { port = this@McpServerSettingsService.port }
+    override fun getState(): State =
+        State().apply {
+            port = this@McpServerSettingsService.port
+            enabled = this@McpServerSettingsService.enabled
+        }
 
     /** 保存済みの状態を復元する。範囲外の値は既定値へ戻す。 */
     override fun loadState(state: State) {
         port = if (McpServerPort.isValid(state.port)) state.port else McpServerEndpoint.DEFAULT_PORT
+        enabled = state.enabled
     }
 
-    /** XML に記録される状態。 */
+    /** XML に記録される状態。既定値は新規インストール時と古い XML の両方に適用される。 */
     class State {
         var port: Int = McpServerEndpoint.DEFAULT_PORT
+        var enabled: Boolean = true
     }
 }

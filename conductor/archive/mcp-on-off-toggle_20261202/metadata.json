@@ -1,0 +1,14 @@
+{
+  "trackId": "mcp-on-off-toggle_20261202",
+  "type": "feature",
+  "issue": 15,
+  "status": "completed",
+  "createdAt": "2026-12-02",
+  "updatedAt": "2026-12-02",
+  "description": "MCP サーバーの ON/OFF を切り替えるトグル UI、有効・無効状態の永続化、OFF 時のサーバー停止と ON 時の起動、状態変更のログ記録を実装する。",
+  "documents": {
+    "evidenceReport": "evidence_report.md",
+    "spec": "spec.md",
+    "plan": "plan.md"
+  }
+}

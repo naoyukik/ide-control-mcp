@@ -82,4 +82,42 @@ class McpServerStateModelTest {
         assertEquals(McpServerState.NOT_STARTED, model.state)
         assertTrue(model.requestStart())
     }
+
+    @Test
+    fun `未起動での停止要求は冪等である`() {
+        val model = McpServerStateModel()
+
+        assertFalse(model.requestStop())
+        assertEquals(McpServerState.NOT_STARTED, model.state)
+    }
+
+    @Test
+    fun `起動中の停止要求で未起動へ戻る`() {
+        val model = McpServerStateModel()
+        model.requestStart()
+
+        assertTrue(model.requestStop())
+        assertEquals(McpServerState.NOT_STARTED, model.state)
+        assertTrue(model.requestStart())
+    }
+
+    @Test
+    fun `実行中の停止要求で未起動へ戻る`() {
+        val model = McpServerStateModel()
+        model.requestStart()
+        model.markRunning()
+
+        assertTrue(model.requestStop())
+        assertEquals(McpServerState.NOT_STARTED, model.state)
+    }
+
+    @Test
+    fun `失敗からの停止要求で未起動へ戻る`() {
+        val model = McpServerStateModel()
+        model.requestStart()
+        model.markFailed()
+
+        assertTrue(model.requestStop())
+        assertEquals(McpServerState.NOT_STARTED, model.state)
+    }
 }
