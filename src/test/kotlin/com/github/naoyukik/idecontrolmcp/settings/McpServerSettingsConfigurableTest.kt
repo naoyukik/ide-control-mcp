@@ -9,6 +9,7 @@ import com.github.naoyukik.idecontrolmcp.domain.McpServerState
 import com.github.naoyukik.idecontrolmcp.services.McpServerService
 import com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -166,14 +167,24 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
         waitUntil { lifecycle.stopCalls.get() == 1 }
     }
 
-    fun testApplyDoesNotToggleServerWhenPortValidationFails() {
+    fun testApplyReportsValidationErrorAndDoesNotToggleServer() {
         settings.enabled = false
         setUpPanel()
+        val rangeMessage =
+            MyBundle.message("mcp.settings.port.error.range", McpServerPort.MIN, McpServerPort.MAX)
+        val inUseMessage = MyBundle.message("mcp.settings.port.error.inUse")
         portField().text = "0"
         enabledCheckBox().isSelected = true
 
-        configurable.apply()
+        var exception: ConfigurationException? = null
+        try {
+            configurable.apply()
+        } catch (e: ConfigurationException) {
+            exception = e
+        }
 
+        assertNotNull(exception)
+        assertTrue(exception!!.message in listOf(rangeMessage, inUseMessage))
         assertEquals(McpServerState.NOT_STARTED, server.serverState)
         assertEquals(0, lifecycle.startCalls.get())
     }

@@ -131,3 +131,22 @@ Issue #15 および [spec.md](./spec.md) に基づく実装計画である。各
   - Low: 状態変更が実際に起きた場合のみ切替ログを記録し、有効化ログへ実際の設定ポートを使用する
   - 回帰テスト: `testApplyDoesNotToggleServerWhenPortValidationFails`、`testStopThenStartDuringStartupKeepsNewServerRunning`
   - 検証: `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功。ktfmtFormat 後に ktfmtCheck 成功
+
+## Phase: PR Review Fixes (独立レビュー / PR #33)
+
+PR #33 に投稿された 3 件の non-blocking 所見を吟味した。全体レビュー（REST ID 6182705730）は Critical / High なし、マージ阻害要件なしという結論だった。
+
+- [x] Task: todo (Medium) FR-5 の切替ログを検証する自動テストを追加する
+  - `Logger.Factory` を差し替えて INFO ログを捕捉する `RecordingLogger` をテストへ追加した
+  - `testApplyEnabledLogsStateChanges` で `MCP server started at ...`、`MCP server enabled at ...`、`MCP server disabled at ...` を検証する
+  - 既存実装でログは出力されており、本テストは回帰防止のための検証追加である（追加前に red は生じない）
+- [x] Task: suggestion (Low) 検証失敗時に `ConfigurationException` を投げる
+  - `BoundConfigurable.apply()` で `validateAll()` の最初のエラーメッセージを付けて例外を投げるよう変更した
+  - IDE がエラーを表示しダイアログを維持するため、無言で変更が破棄される問題を解消する
+  - `testApplyReportsValidationErrorAndDoesNotToggleServer` で例外メッセージとサーバー状態の未変更を検証する
+- [x] Task: note (範囲外) テストフィクスチャの `postStartupActivity` 依存は将来課題として記録する
+  - 先行トラック由来のテスト基盤で本 PR の差分ではないため、今回は対応しない
+  - 並列ビルド時のポート衝突リスクは、将来のテスト基盤整理時に検討する
+- [x] Task: 検証とコミット
+  - `CI=true ./gradlew ktfmtCheck`、`CI=true ./gradlew check`、`CI=true ./gradlew verifyPlugin` を実行して成功を確認する
+  - 差分を監査してから `fix:` コミットを作成し、push する

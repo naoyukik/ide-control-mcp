@@ -1,12 +1,16 @@
 package com.github.naoyukik.idecontrolmcp.services
 
+import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
+import com.intellij.openapi.diagnostic.DefaultLogger
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.util.Disposer
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.intellij.testFramework.replaceService
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -456,6 +460,34 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(1, stopCalls.get())
     }
 
+    fun testApplyEnabledLogsStateChanges() {
+        val logger = RecordingLogger()
+        val previousFactory = Logger.getFactory()
+        Logger.setFactory(RecordingLoggerFactory(logger))
+        try {
+            service.applyEnabled(true)
+            waitForState(McpServerState.RUNNING)
+
+            service.applyEnabled(false)
+            waitForState(McpServerState.NOT_STARTED)
+            waitUntil { logger.messages.any { it.startsWith("MCP server disabled at ") } }
+
+            assertTrue(
+                logger.messages.any {
+                    it == "MCP server started at ${McpServerEndpoint.url(settings.port)}"
+                },
+            )
+            assertTrue(
+                logger.messages.any {
+                    it == "MCP server enabled at ${McpServerEndpoint.url(settings.port)}"
+                },
+            )
+            assertTrue(logger.messages.any { it.startsWith("MCP server disabled at ") })
+        } finally {
+            Logger.setFactory(previousFactory)
+        }
+    }
+
     private fun replaceServiceWithLifecycle(lifecycle: McpServerLifecycle) {
         Disposer.dispose(service)
         scope.cancel()
@@ -481,5 +513,17 @@ class McpServerServiceTest : BasePlatformTestCase() {
             Thread.sleep(20)
         }
         fail("Condition was not met within 10 seconds")
+    }
+
+    private class RecordingLogger : DefaultLogger("test") {
+        val messages = Collections.synchronizedList(mutableListOf<String>())
+
+        override fun info(message: String) {
+            messages.add(message)
+        }
+    }
+
+    private class RecordingLoggerFactory(private val logger: RecordingLogger) : Logger.Factory {
+        override fun getLoggerInstance(category: String): Logger = logger
     }
 }

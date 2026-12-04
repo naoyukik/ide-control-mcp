@@ -8,6 +8,7 @@ import com.github.naoyukik.idecontrolmcp.services.McpServerService
 import com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.BoundConfigurable
+import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.ui.DialogPanel
 import com.intellij.ui.dsl.builder.bindIntText
 import com.intellij.ui.dsl.builder.bindSelected
@@ -75,8 +76,13 @@ class McpServerSettingsConfigurable :
      *
      * DialogPanel のバインディング適用とサーバー操作の順序を保証するため、 onApply ではなく Configurable.apply() をオーバーライドする。
      */
+    @Throws(ConfigurationException::class)
     override fun apply() {
-        if (dialogPanel.validateAll().isNotEmpty()) return
+        val errors = dialogPanel.validateAll()
+        if (errors.isNotEmpty()) {
+            // Configurable の慣例に従い、エラーを IDE へ渡してダイアログを維持させる。
+            throw ConfigurationException(errors.first().message ?: "Invalid MCP server settings")
+        }
         super.apply()
         server.applyEnabled(settings.enabled)
     }
