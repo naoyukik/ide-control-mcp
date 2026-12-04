@@ -58,12 +58,12 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [ ] 既存の `infra` 層テスト（`McpServerLifecycleImplTest` など）で使用している IntelliJ Platform Test Framework の構成を確認し、同じ方式で `IntelliJProjectCloserTest` を作成する
   - [ ] 開いているプロジェクトの `basePath` を指定して `close` を呼ぶと `Closed` が返るテストを追加する。閉じた結果は `ProjectManager.openProjects` から当該プロジェクトが消えることで検証する
   - [ ] 一致しないパスを指定すると `ProjectNotFound` が返り、開いているプロジェクトのパス一覧を保持するテストを追加する
-  - [ ] 終了が拒否された場合に `Rejected` が返るテストを追加する。拒否のシミュレート手段（`ProjectManagerListener` / `VetoableProjectManagerListener` の購読）は実装時に一次情報で確認する
+  - [ ] 終了が拒否された場合に `Rejected` が返るテストを追加する。拒否は `ProjectManager.getInstance().addProjectManagerListener(...)` へ `canClose` が `false` を返す `VetoableProjectManagerListener` を登録してシミュレートする。同リスナーは message bus では登録できないため専用 API を使う（Javadoc による）。`tearDown` で `removeProjectManagerListener` を呼んで後続テストへの影響を防ぐ
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する
 - [ ] Task: IntelliJProjectCloser を実装する（green）
-  - [ ] `ProjectManager.getInstance().openProjects` を `basePath` の正規化比較で走査し、対象を解決する
+  - [ ] `ProjectManager.getInstance().openProjects` を `basePath` の正規化比較で走査し、対象を解決する。`getOpenProjects()` の Javadoc が各プロジェクトの `isDisposed` 確認を求めるため、走査時は `project.isDisposed` を除外条件へ含める
   - [ ] 一致なしの場合 `ProjectNotFound`（開いているパス一覧付き）を返す
-  - [ ] EDT へディスパッチして `ProjectManager.closeAndDispose(project)` を呼び、`true` / `false` を `Closed` / `Rejected` へ変換する。EDT ディスパッチの手段（`invokeAndWait` または IDE バンドル coroutines の `Dispatchers.EDT`）は実装時に一次情報で確認する
+  - [ ] `withContext(Dispatchers.EDT)` + `writeIntentReadAction` で `ProjectManager.closeAndDispose(project)` を呼び、`true` / `false` を `Closed` / `Rejected` へ変換する。Platform 自身の `ProjectManagerImpl.forceCloseProjectAsync` と同じ手段を採用する
   - [ ] `plugin.xml` へ `IdeProjectCloser` の `applicationService` 登録とテスト用実装の登録を追加する
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
 - [ ] Task: リファクタリングを行う
@@ -96,13 +96,13 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが失敗することを確認する
 - [ ] Task: CloseProjectTool を実装する（green）
   - [ ] ツール名 `close_project`、説明文（操作内容、`projectPath` の意味、未保存の変更は保存される旨の副作用）を定義する
-  - [ ] `ToolSchema` で `projectPath`（string、必須）を宣言する
-  - [ ] 引数のパース、`IdeProjectCloser` の呼び出し、outcome から `CallToolResult` への変換を実装する
+  - [ ] `ToolSchema(properties = buildJsonObject { ... }, required = listOf("projectPath"))` で `projectPath`（string、必須）を宣言する
+  - [ ] 引数のパース、`IdeProjectCloser` の呼び出し、outcome から `CallToolResult` への変換を実装する。ハンドラーの引数型は `CallToolRequest` であり、`request.arguments`（`params.arguments` へのデリゲート）から値を取得する
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが通ることを確認する
 - [ ] Task: MCP サーバーへツールを登録する
-  - [ ] `McpServerLifecycleImpl` の `ServerCapabilities` に `tools = ServerCapabilities.Tools(listChanged = false)` を宣言する
+  - [ ] `McpServerLifecycleImpl` の `ServerCapabilities` に `tools = ServerCapabilities.Tools(listChanged = false)` を宣言する。SDK の `addTool` は `capabilities.tools` が null だと `IllegalStateException` を投げるため、宣言は登録に先行させる
   - [ ] サーバー生成時に `addTool` で `close_project` を登録し、ハンドラーを `CloseProjectTool` へ委譲する
-  - [ ] `McpServerLifecycleImplTest` へ、起動時にツールが登録されることを検証するテストを追加する。検証手段（`Server` のツール一覧参照可否）は実装時に SDK の一次情報で確認する
+  - [ ] `McpServerLifecycleImplTest` へ、起動時にツールが登録されることを検証するテストを追加する。検証はマウント済みエンドポイントへの実 HTTP `tools/list` リクエストを基本とし、Streamable HTTP セッション管理が不安定な場合は `Server.tools`（public な `Map<String, RegisteredTool>`）を参照する internal なシームへ切り替える
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
 - [ ] Task: リファクタリングを行う
   - [ ] ハンドラーの変換ロジックに SDK 型の漏れがないか、`CloseProjectTool` への集約を確認する

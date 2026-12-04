@@ -19,6 +19,8 @@
 
 調査手段の記録: JetBrains MCP / IDE Index MCP を第一歩として活用を試みたが、当該 worktree（`Z:\projects\ide-control-mcp-worktree\16-close-intellij-project`）は IntelliJ で開かれておらず（IDE 側の `ide_project_status` はメインリポジトリ `Z:/projects/ide-control-mcp` のみを検出）、worktree を IDE で開く操作は禁止事項「他ワーカーへの操作」に抵触しかねないため、シンボル調査は worktree の実ファイル実読（read / grep / glob）で実施した。Context7 は SDK 調査で使用した（後述）。
 
+追記（2026-12-04 追調査）: 作業対象 worktree が IntelliJ IDEA Ultimate で開かれたため、IDE Index MCP（`ide_index_status` / `ide_find_class` / `ide_find_definition` の fullElementPreview）による追調査を実施した。Platform と SDK の sources.jar（Gradle キャッシュ `Z:/.gradle/caches/modules-2/...` 配下）から一次ソースを直接読み、未確定事項 Q1 / Q2 / Q5 / Q6 を解消し Q3 のフォールバック先を確定した。結果は各節へ反映済みである。
+
 - **[Similar Implementations]**（実装経路: 入口から終端まで）:
   - `src/main/kotlin/com/github/naoyukik/idecontrolmcp/startup/McpServerStartupActivity.kt:12-16`: IDE 起動時の入口。`service<McpServerSettingsService>().enabled` を確認し `service<McpServerService>().requestStart()` へ依頼する。
   - `src/main/kotlin/com/github/naoyukik/idecontrolmcp/services/McpServerService.kt:49-95`: `requestStart()` は状態モデルの冪等ガードを通した後、`coroutineScope.launch` 内で `lifecycle.start(port)` を呼ぶ。EDT をブロックしない既存パターン。
@@ -51,13 +53,13 @@
   5. **Q5 SDK ハンドラー引数の表記**: SDK 公式サンプルに `request.params.arguments` と `request.arguments` の 2 表記がある。どちらが 0.16.0 の正か。
   6. **Q6 `ToolSchema` の required 指定**: `projectPath` を必須と宣言する `required` フィールドが `ToolSchema` に存在するか。
 - **[User Answers / Delegations]**:
-  1. Q1: 委任につき仮採用。IntelliJ 自身の `ProjectManagerImpl.forceCloseProjectAsync` が `withContext(Dispatchers.EDT)` + `writeIntentReadAction` を使用していること、本プロジェクトが IDE バンドル coroutines 方針（`tech-stack.md:45`）であることから、**`withContext(Dispatchers.EDT)` + `writeIntentReadAction` を採用**する。Phase 2 の red で headless 環境の EDT 挙動を確認する。
-  2. Q2: 委任につき仮採用。`ProjectManagerImpl.canClose` が `CLOSE_HANDLER_EP` と `VetoableProjectManagerListener.canClose` を問い合わせる実装（一次情報参照）から、**テストで `VetoableProjectManagerListener` を拒否側で購読する**。購読 API の詳細は Phase 2 red で一次情報により確定する。headless で不可の場合は NotFound/正常系のみ自動検証とし、拒否系は HQ 手動検証に切り替える（残余リスクとして記録）。
-  3. Q3: 委任につき仮採用。`McpServerLifecycleImplTest.kt:23-47` の実 HTTP パターンを延長し、**同じエンドポイントで `tools/list` を検証**する。Streamable HTTP セッション管理が不安定な場合はテスト用のシーム（登録ツール名の参照など）へ段階的に切り替える。Phase 3 red で最終判断する。
+  1. Q1: 委任につき採用（追調査で裏付け取得）。IntelliJ 自身の `ProjectManagerImpl.forceCloseProjectAsync`（idea-2026.3-sources.jar 内 `com/intellij/openapi/project/impl/ProjectManagerImpl.kt`、IDE Index MCP で直接読了）が `withContext(Dispatchers.EDT)` + `writeIntentReadAction` を使用している。本プロジェクトが IDE バンドル coroutines 方針（`tech-stack.md:45`）であることとも適合するため、**`withContext(Dispatchers.EDT)` + `writeIntentReadAction` を採用**する。headless テスト環境での EDT 挙動は Phase 2 の red で実証する。
+  2. Q2: 委任につき採用（追調査で確定、当初の message bus 案を訂正）。`VetoableProjectManagerListener` の Javadoc（idea-2026.3-sources.jar 内 `com/intellij/openapi/project/VetoableProjectManagerListener.java:23`）は「Must be added only using `ProjectManager#addProjectManagerListener(VetoableProjectManagerListener)`, not message bus.」と明記する。message bus では登録できないため、**テストで `ProjectManager.getInstance().addProjectManagerListener(...)` へ `canClose` が `false` を返す `VetoableProjectManagerListener` を登録**して拒否をシミュレートする。`ProjectManagerImpl.canClose` がリスナーの `canClose(project)` を問い合わせて veto を反映すること、`removeProjectManagerListener(VetoableProjectManagerListener)` で解除できることを同じソースで確認した。解除は `tearDown` で行い、後続テストへの影響を防ぐ。
+  3. Q3: 委任につき採用（追調査でフォールバック先を確定）。SDK の `Server`（kotlin-sdk-server-jvm-0.16.0-sources.jar 内 `Server.kt:110`）が **public な `tools: Map<String, RegisteredTool>` プロパティ**を持つ。検証はマウント済みエンドポイントへの実 HTTP `tools/list` を基本とし、Streamable HTTP セッション管理が不安定な場合は `Server.tools` を参照する internal シーム（登録ツール名の参照関数など）へ切り替える。`addTool` は `capabilities.tools` が null だと `IllegalStateException` を投げ、tools/list ハンドラーは `capabilities.tools != null` のときのみセッションへ登録されることも確認した。最終判断は Phase 3 red で行う。
   4. Q4: 委任につき仮採用。`java.nio.file.Path.normalize()` による正規化比較を基本とし、**Windows の大文字小文字差は正規化後に `equals(ignoreCase = true)` で許容**する。末尾スラッシュは正規化で吸収する。確定規則は Phase 1 red の単体テストで固定する。
-  5. Q5: 委任につき仮採用。README より詳細な `kotlin-sdk-server/Module.md` / `docs/moduledoc.md` が **`request.params.arguments`** を使用しているため Module.md 側を正とし、Phase 3 green でコンパイルにより確定する。
-  6. Q6: 未確認。Phase 3 で SDK の `ToolSchema` 定義を直接確認する。存在しない場合、ツール説明文で必須である旨を明記する方式へ切り替える。
-- **[Unresolved Items]**: Q2 の headless 再現可否、Q3 のセッション安定性、Q6 の `required` フィールド有無。いずれも実装フェーズの red で一次情報により確定し、推測では実装しない。
+  5. Q5: 解消。SDK 一次ソース（kotlin-sdk-core-jvm-0.16.0-sources.jar 内 `types/tools.kt:189`）で `CallToolRequest` は `params: CallToolRequestParams` と、`get() = params.arguments` を返すデリゲートプロパティ `arguments` の**両方**を持つことを確認した。README の `request.arguments` と Module.md の `request.params.arguments` はどちらも有効であり、表記ゆれではなかった。ハンドラーの引数型は `suspend ClientConnection.(CallToolRequest) -> CallToolResult`（`Server.kt:110` 内 `addTool` のシグネチャ）で確定する。
+  6. Q6: 解消。`ToolSchema`（tools.kt:92）は `required: List<String>?` フィールドを持つ。`ToolSchema(properties = ..., required = listOf("projectPath"))` で必須宣言できる。
+- **[Unresolved Items]** (2026-12-04 追調査後の残項目): Q3 の Streamable HTTP セッション安定性（Phase 3 red で方式確定。フォールバック先は `Server.tools` 参照シームで確定済み）。headless テスト環境での `withContext(Dispatchers.EDT)` + `writeIntentReadAction` の実挙動（`BasePlatformTestCase` では EDT が有効なため問題ない見込みだが、Phase 2 red で実証する）。`getOpenProjects()` の Javadoc が各プロジェクトの `Project#isDisposed()` 確認を求めるため、`IntelliJProjectCloser` の走査に `isDisposed` チェックを含める（Phase 2 で実装）。実機での `ensureCouldCloseIfUnableToSave` のダイアログ挙動は実装後の手動検証（HQ）領域として残る。
 
 ## 4. 将来の修正で期待される挙動 (Expected Behavior)
 
@@ -108,6 +110,7 @@
 3. **Step 2 中間**: ローカル発見（capabilities 空・applicationService パターン・domain 純粋性検証済み・実 HTTP テスト型）を統合し、残る外部調査論点 (a)-(e)（ハンドラー引数型・ToolSchema・isError・EDT・拒否再現）を特定して Context7 / 一次情報へ向けた。
 4. **Step 3 開始前**: Q1〜Q6 を仮採用値つきで棚卸しした。委任の適用条件（仮採用値と残余リスクの記録）を確認した。
 5. **Step 4 開始前**: 評価軸 4 つで A / B / C を比較し、Option B を推奨と確定した。spec / plan との整合（plan.md は Option B 構成）を確認した。
+6. **追調査（IDE Index MCP 利用後、2026-12-04）**: Q1〜Q6 を Platform と SDK の sources.jar 一次ソースで解消した。Q2 の message bus 案は Javadoc により訂正（専用登録 API へ）、Q3 のフォールバック先を `Server.tools` 参照シームとして確定、`getOpenProjects()` の `isDisposed` 要件を特定した。plan.md の Phase 2 / Phase 3 の「実装時に確認する」箇所を解消済みの事実へ精密化する更新範囲を確定した。
 
 ## 8. Evidence and Alignment
 
@@ -120,23 +123,34 @@
   - URL: https://www.jetbrains.com/help/idea/mcp-server.html （JetBrains MCP の全ツール共通 `projectPath` 引数の規約と説明文の書式）
   - URL: https://github.com/JetBrains/intellij-community/tree/master/plugins/mcp-server （JetBrains 製 MCP ツールフレームワーク。エージェント向け説明文の規約、`McpExpectedError` による構造化エラーの設計。本プラグインはこのフレームワークを使わないが、規約の参考として参照）
   - URL: https://github.com/JetBrains/mcp-jetbrains （非推奨の NPM プロキシであり、ツール実装は IDE 内蔵側にあることの確認）
+  - 一次ソース（IDE Index MCP 経由、2026-12-04 追調査。いずれも Gradle キャッシュ内 sources.jar）:
+    - idea-2026.3-sources.jar 内 `com/intellij/openapi/project/VetoableProjectManagerListener.java:23` — リスナー登録は `ProjectManager#addProjectManagerListener` 専用（message bus 不可）と明記
+    - 同 `com/intellij/openapi/project/ProjectManager.java` — `addProjectManagerListener(VetoableProjectManagerListener)` / `removeProjectManagerListener` のオーバーロード、`getOpenProjects()` の `isDisposed` 確認要件、`closeAndDispose` の Javadoc
+    - 同 `com/intellij/openapi/project/impl/ProjectManagerImpl.kt`（クラス定義 173 行目）— `forceCloseProjectAsync` の `withContext(Dispatchers.EDT)` + `writeIntentReadAction`、`closeAndDispose` = `closeProject(checkCanClose = true)`、`canClose` の veto 経路、vetoable リスナーの CopyOnWriteList 登録
+    - kotlin-sdk-core-jvm-0.16.0-sources.jar 内 `commonMain/io/modelcontextprotocol/kotlin/sdk/types/tools.kt:92` — `ToolSchema`（`required: List<String>?` を含む）、同 `:189` — `CallToolRequest`（`params` と `arguments` デリゲートの両方）、同 `:231` — `CallToolRequestParams`
+    - kotlin-sdk-server-jvm-0.16.0-sources.jar 内 `commonMain/io/modelcontextprotocol/kotlin/sdk/server/Server.kt:110` — `addTool` のシグネチャ（`suspend ClientConnection.(CallToolRequest) -> CallToolResult`）、capabilities チェック（null なら `IllegalStateException`）、public な `tools` プロパティ、tools/list ハンドラー登録条件
 - **[Research Date]**: 2026-12-04
 - **[Key Findings]**:
   - `ProjectManager.closeProject` は非推奨で、`closeAndDispose(project)` が正規 API である。同 API は保存（`saveAllDocuments` + `saveSettingsUnderModalProgress`）を伴い、CloseHandler / `VetoableProjectManagerListener` が拒否すれば `false` を返す。この挙動が Issue の「未保存の変更がある場合の扱い」の答えであり、破棄オプションなしでもデータ保護が成立する。
   - `closeAndDispose` は EDT 上の write intent read action が前提で、write action の内側から呼んではならない。Platform 自身の async 実装は `withContext(Dispatchers.EDT)` + `writeIntentReadAction` を使用する。
   - MCP Kotlin SDK 0.16.0 は `Server.addTool(name, description, inputSchema)` と suspend ハンドラーを提供し、`ServerCapabilities(tools = ServerCapabilities.Tools(listChanged = false))` の宣言でツール機能を公開する。エラー応答は `CallToolResult(content, isError = true)` で表現する。
   - JetBrains MCP の規約では全ツールが `projectPath` を取り、パスが不明な呼び出し元に向けてエラーへ開いているプロジェクト一覧を含める。spec.md FR-7 はこれに倣っている。
+  - （2026-12-04 追調査）`VetoableProjectManagerListener` は `ProjectManager#addProjectManagerListener` 専用 API でのみ登録できる（message bus 不可）。headless テストでの終了拒否のシミュレートはこの API で実現できる。
+  - （2026-12-04 追調査）`CallToolRequest` は `params` と `arguments` デリゲートの両方を持ち、SDK ドキュメントの 2 表記（`request.params.arguments` / `request.arguments`）はいずれも有効だった。
+  - （2026-12-04 追調査）`ToolSchema` は `required: List<String>?` を持つため、`required = listOf("projectPath")` で必須宣言ができる。
+  - （2026-12-04 追調査）SDK の `addTool` は `capabilities.tools` が null だと `IllegalStateException` を投げる。capabilities 宣言はツール登録に先行する必須要件である。
+  - （2026-12-04 追調査）`Server.tools` は public な `Map<String, RegisteredTool>` であり、テスト用 internal シーム経由の登録検証に利用できる。tools/list ハンドラーは `capabilities.tools != null` のときのみセッションへ登録される。
+  - （2026-12-04 追調査）`getOpenProjects()` の Javadoc は各プロジェクトの `Project#isDisposed()` 確認を求める（read action の外で使う場合）。`IntelliJProjectCloser` の走査には `isDisposed` チェックを含める。
 - **[Local Constraint Alignment]**:
   - `conductor/code_styleguides/architecture_rules.md` との整合: 依存方向（`Infra` → `Domain` のみ）、`Domain` の IntelliJ 非依存（grep 検証済み）、`plugin.xml` の `applicationService` パターン（`architecture_rules.md:49-56` のパッケージ表において新規ファイルは既存の `domain` / `infra` パッケージへ収まるため表の更新不要）、命名（`IdeProjectCloser` は境界インターフェースとして `〜Closer` を採用。サービスではなく境界であるため `〜Service` 規約の対象外）。
   - `conductor/tech-stack.md:45` との整合: EDT ディスパッチに IDE バンドル coroutines を使用するため、依存の追加・変更なし。`tech-stack.md` の更新は不要。
   - `conductor/product-guidelines.md` との整合: ツール説明文はエージェント向けの英語（JetBrains MCP と同じ方針）。UI 文言（`MyBundle.properties`）を追加しないため、UI 文言規約の対象外。
+  - （2026-12-04 追調査）`architecture_rules.md` との追加整合: `getOpenProjects()` の `isDisposed` 確認要件を plan.md Phase 2 の実装タスクへ反映した。テスト用の internal シーム（`Server.tools` 参照）は `Infra` 実装の可視性変更のみであり、依存方向 (`Infra` -> `Domain` / SDK) への影響はない。
 - **[Potential Regressions]**:
   - `McpServerLifecycleImpl` の `ServerCapabilities()` 空 → `Tools(listChanged = false)` への変更は `initialize` 応答の capabilities に影響するが、既存テスト `McpServerLifecycleImplTest.testStartedServerRespondsToInitializeOnCustomPort`（`:23-47`）は `protocolVersion` の含有のみ検証しており破綻しない見込み。Phase 3 の回帰確認で `check` を通す。
   - `plugin.xml` への `applicationService` 追加は新規キーであり、既存の `McpServerLifecycle` / `McpServerPortAvailability` 解決に影響しない。
   - ハンドラーは suspend コンテキストで動作し、EDT へのディスパッチは短時間の同期処理（保存と終了処理は Platform 既定の動作）であるため、既存の起動・停止直列化（`McpServerService` のトークンと `CompletableDeferred`）に干渉しない。
-- **[Residual Risks / Unknowns]**:
-  - Q2: headless テストで `VetoableProjectManagerListener` による拒否を再現できるかは Phase 2 red で確認するまで未確定。不可の場合は拒否系の自動検証を諦め、手動検証（HQ）へ移す。この場合 `Rejected` 変換の単体検証は Fake 経由（Phase 3）で担保する。
-  - Q3: Streamable HTTP セッションでの `tools/list` 検証は、`initialize` と同一 POST ストリームでの継続が必要な場合があり、`McpServerLifecycleImplTest` の単発 POST 方式では不十分な可能性がある。Phase 3 red で方式を確定する。
-  - Q5: SDK ドキュメント間の表記ゆれ（`request.params.arguments` vs `request.arguments`）。Module.md 優先で進め、コンパイル時に確定する。
-  - Q6: `ToolSchema` の `required` フィールドの有無は未確認。Phase 3 で SDK 定義を直接読む。
+- **[Residual Risks / Unknowns]** (2026-12-04 追調査後の残項目):
+  - Q3: Streamable HTTP セッションでの `tools/list` 検証は、`initialize` と同一 POST ストリーム（または `Mcp-Session-Id` の継続）が必要な場合があり、`McpServerLifecycleImplTest` の単発 POST 方式では不十分な可能性がある。Phase 3 red で方式を確定する。フォールバック先（`Server.tools` を参照する internal シーム）は確定済みであり、検証不能には落ちない。
+  - headless テスト環境での `withContext(Dispatchers.EDT)` + `writeIntentReadAction` の実挙動。`BasePlatformTestCase` では EDT が有効なため問題ない見込みだが、Phase 2 red で実証するまで未確定とする。
   - `ProjectManagerImpl` の内部構造（`ensureCouldCloseIfUnableToSave` が表示する確認ダイアログ等）は IDE の標準動作に委ねるため、実機での手動検証（HQ）なしには全容を保証できない。
