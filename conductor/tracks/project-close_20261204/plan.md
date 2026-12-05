@@ -120,21 +120,20 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: c6b9457]` を記録する
 
-## Phase 4: Conductor ドキュメントの更新 [checkpoint: ]
+## Phase 4: Conductor ドキュメントの更新 [checkpoint: 08cf57b]
 
 担当は `conductor/product.md`。spec の変更をコア文書へ反映する（`product-guidelines.md` のドキュメント規約に従う）。
 
-- [ ] Task: Conductor ドキュメントを更新する
-  - [ ] `conductor/product.md` の現状記述へ `close_project` ツールの公開を反映する
-  - [ ] `conductor/tech-stack.md` は依存変更がないため更新しない旨を確認する（SDK・Ktor のバージョン変更なし）
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行して Kotlin コードに未整形がないことを確認する（本フェーズはドキュメント変更のみ）
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `docs(conductor): Record close_project tool availability` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] `conductor/product.md` の記述が実装と一致することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Conductor ドキュメントを更新する (08cf57b)
+  - [x] `conductor/product.md` の現状記述へ `close_project` ツールの公開を反映する
+  - [x] `conductor/tech-stack.md` は依存変更がないため更新しない旨を確認する（SDK・Ktor のバージョン変更なし）
+- [x] Task: コミット前の書式検証を行う (08cf57b)
+- [x] Task: 変更をコミットする (08cf57b)
+  - [x] ステージして `docs(conductor): Record close_project tool availability` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (08cf57b)
+  - [x] `conductor/product.md` の記述が実装と一致することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 08cf57b]` を記録する
