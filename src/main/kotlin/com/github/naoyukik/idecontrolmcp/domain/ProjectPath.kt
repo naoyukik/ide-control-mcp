@@ -10,6 +10,10 @@ import java.nio.file.Path
  */
 class ProjectPath(val rawValue: String) {
 
+    /** 大小文字を区別しないのは Windows だけ。大小写区分の OS で別プロジェクトを誤って閉じないようにする。 */
+    private val isCaseInsensitive: Boolean =
+        System.getProperty("os.name").lowercase().contains("windows")
+
     init {
         require(rawValue.isNotBlank()) { "ProjectPath must not be blank but was '$rawValue'" }
     }
@@ -20,10 +24,14 @@ class ProjectPath(val rawValue: String) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is ProjectPath) return false
-        return normalized.toString().equals(other.normalized.toString(), ignoreCase = true)
+        val left = normalized.toString()
+        val right = other.normalized.toString()
+        return if (isCaseInsensitive) left.equals(right, ignoreCase = true) else left == right
     }
 
-    override fun hashCode(): Int = normalized.toString().lowercase().hashCode()
+    override fun hashCode(): Int =
+        if (isCaseInsensitive) normalized.toString().lowercase().hashCode()
+        else normalized.toString().hashCode()
 
     override fun toString(): String = normalized.toString()
 }

@@ -20,8 +20,27 @@ class ProjectPathTest {
     }
 
     @Test
-    fun `大文字小文字の差は等価と判定する`() {
-        assertEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
+    fun `大文字小文字の差は Windows のみ等価と判定する`() {
+        val lower = ProjectPath("/a/b")
+        val upper = ProjectPath("/A/B")
+        if (isWindows()) {
+            assertEquals(lower, upper)
+        } else {
+            assertNotEquals(lower, upper)
+        }
+    }
+
+    @Test
+    fun `os name の切り替えで大小文字の扱いが変わる`() {
+        val original = System.getProperty("os.name")
+        try {
+            System.setProperty("os.name", "Linux")
+            assertNotEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
+            System.setProperty("os.name", "Windows 11")
+            assertEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
+        } finally {
+            System.setProperty("os.name", original)
+        }
     }
 
     @Test

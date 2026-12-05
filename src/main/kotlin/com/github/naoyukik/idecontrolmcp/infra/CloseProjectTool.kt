@@ -19,7 +19,9 @@ class CloseProjectTool(private val closer: IdeProjectCloser) {
 
     /** 引数をパースしてプロジェクト終了を依頼し、outcome を MCP のツール応答へ変換する。 */
     fun handle(request: CallToolRequest): CallToolResult {
-        val rawPath = request.arguments?.get(PARAM_PROJECT_PATH) as? JsonPrimitive
+        // SDK は inputSchema に対する引数検証を行わないため、文字列以外は欠落と同じ扱いにする。
+        val rawPath =
+            (request.arguments?.get(PARAM_PROJECT_PATH) as? JsonPrimitive)?.takeIf { it.isString }
         val projectPath =
             rawPath
                 ?.content

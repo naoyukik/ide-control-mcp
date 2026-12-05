@@ -14,6 +14,7 @@ import java.nio.file.Files
 class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     private var extraProject: Project? = null
+    private var projectDir: java.nio.file.Path? = null
     private var vetoListener: VetoableProjectManagerListener? = null
 
     override fun tearDown() {
@@ -24,9 +25,18 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
                     ProjectManagerEx.getInstanceEx().forceCloseProject(project)
                 }
             }
+            projectDir?.let { com.intellij.openapi.util.io.NioFiles.deleteRecursively(it) }
         } finally {
             super.tearDown()
         }
+    }
+
+    fun testCreatedProjectDirectoryIsTrackedForCleanup() {
+        createAndOpenExtraProject()
+
+        val dir = projectDir
+        assertNotNull(dir)
+        assertTrue(Files.exists(dir!!))
     }
 
     fun testCloseByBasePathReturnsClosedAndRemovesProject() {
@@ -90,9 +100,10 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
      * `TestProjectManager.openProject` の手順で 追加プロジェクトを開く。パスに `light_temp` を含めないことで heavy 扱いとなる。
      */
     private fun createAndOpenExtraProject(): Project {
-        val projectDir = Files.createTempDirectory("ide-control-mcp-close-test")
+        val dir = Files.createTempDirectory("ide-control-mcp-close-test")
+        projectDir = dir
         val manager = ProjectManagerEx.getInstanceEx()
-        val project = requireNotNull(manager.newProject(projectDir, OpenProjectTask()))
+        val project = requireNotNull(manager.newProject(dir, OpenProjectTask()))
         assertTrue(
             "TestProjectManager.openProject must register the extra project",
             (manager as TestProjectManager).openProject(project),

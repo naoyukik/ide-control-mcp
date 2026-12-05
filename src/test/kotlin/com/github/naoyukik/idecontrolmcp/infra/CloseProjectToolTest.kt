@@ -69,6 +69,28 @@ class CloseProjectToolTest {
     }
 
     @Test
+    fun `projectPath が文字列以外の場合はエラー応答へ変換される`() {
+        val tool = CloseProjectTool(FakeIdeProjectCloser(ProjectCloseOutcome.Closed))
+        val numeric =
+            CallToolRequest(
+                CallToolRequestParams(
+                    name = CloseProjectTool.TOOL_NAME,
+                    arguments = buildJsonObject { put("projectPath", JsonPrimitive(123)) },
+                ),
+            )
+        val boolean =
+            CallToolRequest(
+                CallToolRequestParams(
+                    name = CloseProjectTool.TOOL_NAME,
+                    arguments = buildJsonObject { put("projectPath", JsonPrimitive(true)) },
+                ),
+            )
+
+        assertEquals(true, tool.handle(numeric).isError)
+        assertEquals(true, tool.handle(boolean).isError)
+    }
+
+    @Test
     fun `ツール定義は projectPath を必須の文字列として宣言する`() {
         assertEquals("close_project", CloseProjectTool.TOOL_NAME)
         val schema = CloseProjectTool.INPUT_SCHEMA
