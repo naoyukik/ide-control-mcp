@@ -28,5 +28,9 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerPortAvailabilityImpl"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeMcpServerPortAvailability"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
     </extensions>
 </idea-plugin>

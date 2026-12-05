@@ -1,7 +1,9 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
+import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
+import com.intellij.openapi.components.service
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
 import io.ktor.server.engine.embeddedServer
@@ -32,8 +34,22 @@ class McpServerLifecycleImpl : McpServerLifecycle {
         val server =
             Server(
                 Implementation(name = SERVER_NAME, version = SERVER_VERSION),
-                ServerOptions(capabilities = ServerCapabilities()),
+                ServerOptions(
+                    capabilities =
+                        ServerCapabilities(tools = ServerCapabilities.Tools(listChanged = false)),
+                ),
             )
+
+        // addTool は capabilities.tools が null だと IllegalStateException を投げるため、
+        // 上の capabilities 宣言を登録より先行させる。
+        val closeProjectTool = CloseProjectTool(service<IdeProjectCloser>())
+        server.addTool(
+            name = CloseProjectTool.TOOL_NAME,
+            description = CloseProjectTool.TOOL_DESCRIPTION,
+            inputSchema = CloseProjectTool.INPUT_SCHEMA,
+        ) { request ->
+            closeProjectTool.handle(request)
+        }
 
         val startedEngine =
             try {
