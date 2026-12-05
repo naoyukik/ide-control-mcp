@@ -137,3 +137,11 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 08cf57b]` を記録する
+
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions a2f8d56
+  - [x] [Medium] `ProjectPath` の大文字小文字無視を Windows のみに限定し、`hashCode` も同じ分岐にした。`equals` は大小文字区別 OS で厳密比較する
+  - [x] [Medium] `ProjectPathTest` の大文字小文字テストを OS 条件で切り替え、`os.name` を切り替えて両方の分岐を検証するテストを追加した
+  - [x] [Low] `CloseProjectTool` で `JsonPrimitive.isString` を確認し、数値・真偽値の `projectPath` を引数異常として扱うテストを追加した
+  - [x] [Low] `IntelliJProjectCloserTest` の一時ディレクトリをフィールドで保持し、`tearDown` で `NioFiles.deleteRecursively` により削除するテストを追加した
+  - [x] red 確認（3 件の新規テストが失敗）→ green → `CI=true ./gradlew ktfmtCheck` / `test --rerun-tasks` / `check` / `verifyPlugin` がすべて成功（15 suites / 86 tests / 0 failures / 0 errors）
