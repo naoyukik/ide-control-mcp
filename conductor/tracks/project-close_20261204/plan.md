@@ -18,37 +18,37 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
 - `App`: 変更なし。ツールの調整は `Infra` と `Domain` で完結する。
 - リソース: UI 文言の追加はなし。ツールの説明文はハンドラー内に英語で直接記述する（`product-guidelines.md` の UI 文言規約の対象外、JetBrains MCP と同じくエージェント向けの英語とする）。
 
-## Phase 1: プロジェクト終了のドメインモデル [checkpoint: ]
+## Phase 1: プロジェクト終了のドメインモデル [checkpoint: ef99f6b]
 
 担当レイヤーは `Domain`。FR-2 のパス検証と FR-7 / FR-8 の結果モデルの基盤を実装する。
 
 実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替える（先行トラックと同じ）。
 
-- [ ] Task: ProjectPath のテストを red で追加する
-  - [ ] `ProjectPathTest` に、空文字列と空白文字列の拒否（例外）を検証するテストを追加する
-  - [ ] 同一パス（区切り・末尾スラッシュ・大文字小文字の差を含む）が等価と判定されるテストを追加する
-  - [ ] 異なるパスが非等価と判定されるテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: ドメインモデルを実装する（green）
-  - [ ] `ProjectPath` を実装する。生文字列を保持し、`normalize()` 済みパスでの等価比較を提供する
-  - [ ] `ProjectCloseOutcome`（`Closed` / `ProjectNotFound` / `Rejected`）を実装する
-  - [ ] `IdeProjectCloser` インターフェースを定義する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] 既存の `McpServerPort` 等の値オブジェクトと構造が一貫しているか確認し、必要なら整理する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(domain): Add project close request model` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: ProjectPath のテストを red で追加する (ef99f6b)
+  - [x] `ProjectPathTest` に、空文字列と空白文字列の拒否（例外）を検証するテストを追加する
+  - [x] 同一パス（区切り・末尾スラッシュ・大文字小文字の差を含む）が等価と判定されるテストを追加する
+  - [x] 異なるパスが非等価と判定されるテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが失敗することを確認する（UNRESOLVED_REFERENCE による red を確認）
+- [x] Task: ドメインモデルを実装する（green） (ef99f6b)
+  - [x] `ProjectPath` を実装する。生文字列を保持し、`normalize()` 済みパスでの等価比較を提供する
+  - [x] `ProjectCloseOutcome`（`Closed` / `ProjectNotFound` / `Rejected`）を実装する
+  - [x] `IdeProjectCloser` インターフェースを定義する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う (ef99f6b)
+  - [x] 既存の `McpServerPort` 等の値オブジェクトと構造が一貫しているか確認し、必要なら整理する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (ef99f6b)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する（ProjectPath.kt / ProjectPathTest.kt を整形後に通過）
+- [x] Task: 変更をコミットする (ef99f6b)
+  - [x] ステージして `feat(domain): Add project close request model` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (ef99f6b)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: ef99f6b]` を記録する
 
 ## Phase 2: IntelliJ によるプロジェクト終了の実装 [checkpoint: ]
 
