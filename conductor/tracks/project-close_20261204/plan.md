@@ -82,43 +82,43 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 75b0282]` を記録する
 
-## Phase 3: close_project ツールの登録 [checkpoint: ]
+## Phase 3: close_project ツールの登録 [checkpoint: c6b9457]
 
 担当レイヤーは `Infra`（MCP SDK）。FR-1、FR-6、FR-7 の応答形式とツール公開を実装する。
 
-- [ ] Task: CloseProjectTool のテストを red で追加する
-  - [ ] テスト用の `FakeIdeProjectCloser`（`ProjectCloseOutcome` を固定値で返す）を `src/test` に作成する
-  - [ ] `CloseProjectToolTest` に、`projectPath` 引数から `IdeProjectCloser` へ要求が渡るテストを追加する
-  - [ ] `Closed` の outcome が成功テキスト（対象パスを含む）の `CallToolResult` に変換されるテストを追加する
-  - [ ] `ProjectNotFound` の outcome が `isError = true` で開いているプロジェクト一覧を含む応答に変換されるテストを追加する
-  - [ ] `Rejected` の outcome が `isError = true` の応答に変換されるテストを追加する
-  - [ ] `projectPath` 引数の欠落・空文字列が `isError = true` の応答に変換されるテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: CloseProjectTool を実装する（green）
-  - [ ] ツール名 `close_project`、説明文（操作内容、`projectPath` の意味、未保存の変更は保存される旨の副作用）を定義する
-  - [ ] `ToolSchema(properties = buildJsonObject { ... }, required = listOf("projectPath"))` で `projectPath`（string、必須）を宣言する
-  - [ ] 引数のパース、`IdeProjectCloser` の呼び出し、outcome から `CallToolResult` への変換を実装する。ハンドラーの引数型は `CallToolRequest` であり、`request.arguments`（`params.arguments` へのデリゲート）から値を取得する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが通ることを確認する
-- [ ] Task: MCP サーバーへツールを登録する
-  - [ ] `McpServerLifecycleImpl` の `ServerCapabilities` に `tools = ServerCapabilities.Tools(listChanged = false)` を宣言する。SDK の `addTool` は `capabilities.tools` が null だと `IllegalStateException` を投げるため、宣言は登録に先行させる
-  - [ ] サーバー生成時に `addTool` で `close_project` を登録し、ハンドラーを `CloseProjectTool` へ委譲する
-  - [ ] `McpServerLifecycleImplTest` へ、起動時にツールが登録されることを検証するテストを追加する。検証はマウント済みエンドポイントへの実 HTTP `tools/list` リクエストを基本とし、Streamable HTTP セッション管理が不安定な場合は `Server.tools`（public な `Map<String, RegisteredTool>`）を参照する internal なシームへ切り替える
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] ハンドラーの変換ロジックに SDK 型の漏れがないか、`CloseProjectTool` への集約を確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(server): Expose close_project MCP tool` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: CloseProjectTool のテストを red で追加する (c6b9457)
+  - [x] テスト用の `FakeIdeProjectCloser`（`ProjectCloseOutcome` を固定値で返す）を `src/test` に作成する（Phase 2 で作成済み）
+  - [x] `CloseProjectToolTest` に、`projectPath` 引数から `IdeProjectCloser` へ要求が渡るテストを追加する
+  - [x] `Closed` の outcome が成功テキスト（対象パスを含む）の `CallToolResult` に変換されるテストを追加する
+  - [x] `ProjectNotFound` の outcome が `isError = true` で開いているプロジェクト一覧を含む応答に変換されるテストを追加する
+  - [x] `Rejected` の outcome が `isError = true` の応答に変換されるテストを追加する
+  - [x] `projectPath` 引数の欠落・空文字列が `isError = true` の応答に変換されるテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが失敗することを確認する（未実装シンボルによる red を確認）
+- [x] Task: CloseProjectTool を実装する（green） (c6b9457)
+  - [x] ツール名 `close_project`、説明文（操作内容、`projectPath` の意味、未保存の変更は保存される旨の副作用）を定義する
+  - [x] `ToolSchema(properties = buildJsonObject { ... }, required = listOf("projectPath"))` で `projectPath`（string、必須）を宣言する
+  - [x] 引数のパース、`IdeProjectCloser` の呼び出し、outcome から `CallToolResult` への変換を実装する。ハンドラーの引数型は `CallToolRequest` であり、`request.arguments`（`params.arguments` へのデリゲート）から値を取得する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.CloseProjectToolTest"` を実行し、テストが通ることを確認する
+- [x] Task: MCP サーバーへツールを登録する (c6b9457)
+  - [x] `McpServerLifecycleImpl` の `ServerCapabilities` に `tools = ServerCapabilities.Tools(listChanged = false)` を宣言する。SDK の `addTool` は `capabilities.tools` が null だと `IllegalStateException` を投げるため、宣言は登録に先行させる
+  - [x] サーバー生成時に `addTool` で `close_project` を登録し、ハンドラーを `CloseProjectTool` へ委譲する
+  - [x] `McpServerLifecycleImplTest` へ、起動時にツールが登録されることを検証するテストを追加する。検証はマウント済みエンドポイントへの実 HTTP `tools/list` リクエストを基本とし、Streamable HTTP セッション管理が不安定な場合は `Server.tools`（public な `Map<String, RegisteredTool>`）を参照する internal なシームへ切り替える → 実 HTTP 方式で成功したためフォールバックは不要
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う (c6b9457)
+  - [x] ハンドラーの変換ロジックに SDK 型の漏れがないか、`CloseProjectTool` への集約を確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (c6b9457)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する（CloseProjectTool.kt / CloseProjectToolTest.kt / McpServerLifecycleImpl.kt / McpServerLifecycleImplTest.kt を整形後に通過）
+- [x] Task: 変更をコミットする (c6b9457)
+  - [x] ステージして `feat(server): Expose close_project MCP tool` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (c6b9457)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: c6b9457]` を記録する
 
 ## Phase 4: Conductor ドキュメントの更新 [checkpoint: ]
 
