@@ -50,37 +50,37 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: ef99f6b]` を記録する
 
-## Phase 2: IntelliJ によるプロジェクト終了の実装 [checkpoint: ]
+## Phase 2: IntelliJ によるプロジェクト終了の実装 [checkpoint: 75b0282]
 
 担当レイヤーは `Infra`（IntelliJ Platform API）。FR-3、FR-4、FR-5、FR-8 を実装する。
 
-- [ ] Task: IntelliJProjectCloser のテストを red で追加する
-  - [ ] 既存の `infra` 層テスト（`McpServerLifecycleImplTest` など）で使用している IntelliJ Platform Test Framework の構成を確認し、同じ方式で `IntelliJProjectCloserTest` を作成する
-  - [ ] 開いているプロジェクトの `basePath` を指定して `close` を呼ぶと `Closed` が返るテストを追加する。閉じた結果は `ProjectManager.openProjects` から当該プロジェクトが消えることで検証する
-  - [ ] 一致しないパスを指定すると `ProjectNotFound` が返り、開いているプロジェクトのパス一覧を保持するテストを追加する
-  - [ ] 終了が拒否された場合に `Rejected` が返るテストを追加する。拒否は `ProjectManager.getInstance().addProjectManagerListener(...)` へ `canClose` が `false` を返す `VetoableProjectManagerListener` を登録してシミュレートする。同リスナーは message bus では登録できないため専用 API を使う（Javadoc による）。`tearDown` で `removeProjectManagerListener` を呼んで後続テストへの影響を防ぐ
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: IntelliJProjectCloser を実装する（green）
-  - [ ] `ProjectManager.getInstance().openProjects` を `basePath` の正規化比較で走査し、対象を解決する。`getOpenProjects()` の Javadoc が各プロジェクトの `isDisposed` 確認を求めるため、走査時は `project.isDisposed` を除外条件へ含める
-  - [ ] 一致なしの場合 `ProjectNotFound`（開いているパス一覧付き）を返す
-  - [ ] `withContext(Dispatchers.EDT)` + `writeIntentReadAction` で `ProjectManager.closeAndDispose(project)` を呼び、`true` / `false` を `Closed` / `Rejected` へ変換する。Platform 自身の `ProjectManagerImpl.forceCloseProjectAsync` と同じ手段を採用する
-  - [ ] `plugin.xml` へ `IdeProjectCloser` の `applicationService` 登録とテスト用実装の登録を追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] パス解決と EDT ディスパッチが重複なく整理されているか確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(infra): Close IntelliJ project by path` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: IntelliJProjectCloser のテストを red で追加する (75b0282)
+  - [x] 既存の `infra` 層テスト（`McpServerLifecycleImplTest` など）で使用している IntelliJ Platform Test Framework の構成を確認し、同じ方式で `IntelliJProjectCloserTest` を作成する
+  - [x] 開いているプロジェクトの `basePath` を指定して `close` を呼ぶと `Closed` が返るテストを追加する。閉じた結果は `ProjectManager.openProjects` から当該プロジェクトが消えることで検証する
+  - [x] 一致しないパスを指定すると `ProjectNotFound` が返り、開いているプロジェクトのパス一覧を保持するテストを追加する
+  - [x] 終了が拒否された場合に `Rejected` が返るテストを追加する。拒否は `ProjectManager.getInstance().addProjectManagerListener(...)` へ `canClose` が `false` を返す `VetoableProjectManagerListener` を登録してシミュレートする。同リスナーは message bus では登録できないため専用 API を使う（Javadoc による）。`tearDown` で `removeProjectManagerListener` を呼んで後続テストへの影響を防ぐ
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する（未実装シンボルによる red を確認）
+- [x] Task: IntelliJProjectCloser を実装する（green） (75b0282)
+  - [x] `ProjectManager.getInstance().openProjects` を `basePath` の正規化比較で走査し、対象を解決する。`getOpenProjects()` の Javadoc が各プロジェクトの `isDisposed` 確認を求めるため、走査時は `project.isDisposed` を除外条件へ含める
+  - [x] 一致なしの場合 `ProjectNotFound`（開いているパス一覧付き）を返す
+  - [x] `writeIntentReadAction` で `ProjectManager.closeAndDispose(project)` を呼び、`true` / `false` を `Closed` / `Rejected` へ変換する。EDT 上では直接実行し、非 EDT では同ヘルパーが `withContext(Dispatchers.EDT)` でディスパッチするため、MCP ハンドラーとテストのどちらからも呼べる。当初の `withContext(Dispatchers.EDT)` 入れ子は EDT からの呼び出しで自己デッドロックしたため削除した（スレッドダンプで確認）
+  - [x] `plugin.xml` へ `IdeProjectCloser` の `applicationService` 登録とテスト用実装の登録を追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う (75b0282)
+  - [x] パス解決と EDT ディスパッチが重複なく整理されているか確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う (75b0282)
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する（IntelliJProjectCloser.kt / FakeIdeProjectCloser.kt / IntelliJProjectCloserTest.kt を整形後に通過）
+- [x] Task: 変更をコミットする (75b0282)
+  - [x] ステージして `feat(infra): Close IntelliJ project by path` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） (75b0282)
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 75b0282]` を記録する
 
 ## Phase 3: close_project ツールの登録 [checkpoint: ]
 
