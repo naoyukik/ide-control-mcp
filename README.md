@@ -4,19 +4,21 @@
 [![Version](https://img.shields.io/jetbrains/plugin/v/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 [![Downloads](https://img.shields.io/jetbrains/plugin/d/MARKETPLACE_ID.svg)](https://plugins.jetbrains.com/plugin/MARKETPLACE_ID)
 
-## コードフォーマット
+## Development
 
-Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統一する。
+### Code formatting
+
+Kotlin uses ktfmt `kotlinlang-style` with 4-space indentation.
 
 ```bash
-# Kotlin ソースと Gradle スクリプトを整形する
+# Format Kotlin sources and Gradle scripts
 ./gradlew ktfmtFormat
 
-# 整形差分を検証する
+# Verify formatting differences
 ./gradlew ktfmtCheck
 ```
 
-`./gradlew check` と CI の Build ワークフローでも `ktfmtCheck` が実行される。IntelliJ IDEA で ktfmt プラグインを有効にすると、共有された `.idea/ktfmt.xml` の設定が適用される。
+`./gradlew check` and the Build workflow in CI also run `ktfmtCheck`. Enabling the ktfmt plugin in IntelliJ IDEA applies the shared `.idea/ktfmt.xml` settings.
 
 ## MCP connection setup
 
