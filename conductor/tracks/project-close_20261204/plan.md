@@ -145,3 +145,9 @@ Issue #16 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] [Low] `CloseProjectTool` で `JsonPrimitive.isString` を確認し、数値・真偽値の `projectPath` を引数異常として扱うテストを追加した
   - [x] [Low] `IntelliJProjectCloserTest` の一時ディレクトリをフィールドで保持し、`tearDown` で `NioFiles.deleteRecursively` により削除するテストを追加した
   - [x] red 確認（3 件の新規テストが失敗）→ green → `CI=true ./gradlew ktfmtCheck` / `test --rerun-tasks` / `check` / `verifyPlugin` がすべて成功（15 suites / 86 tests / 0 failures / 0 errors）
+
+## Phase: README への MCP 接続設定の記載
+- [x] Task: README へ MCP 接続設定を記載する (16fbb5f)
+  - [x] `README.md` と `README.ja.md` へ MCP 接続設定（エンドポイント、OpenCode / Junie の設定例、確認手順、注意点）を記載した
+  - [x] 根拠は HQ の明示指示（「MCP の設定方法を README.md に記載しよう」「README.md は英語で記載して」「README.ja.md を作って」）である
+  - [x] 対応コミット `1365cb2`（日本語での初回記載）と `b66b014`（英語化と README.ja.md の追加）、および読みやすさ修正 `16fbb5f`（README.md の英語統一と Development 構造の追加）
