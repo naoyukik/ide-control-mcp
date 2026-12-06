@@ -31,16 +31,15 @@ class ProjectPathTest {
     }
 
     @Test
-    fun `os name の切り替えで大小文字の扱いが変わる`() {
-        val original = System.getProperty("os.name")
-        try {
-            System.setProperty("os.name", "Linux")
-            assertNotEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
-            System.setProperty("os.name", "Windows 11")
-            assertEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
-        } finally {
-            System.setProperty("os.name", original)
-        }
+    fun `大小文字の扱いは指定した区分に従う`() {
+        assertNotEquals(
+            ProjectPath("/a/b", isCaseInsensitive = false),
+            ProjectPath("/A/B", isCaseInsensitive = false),
+        )
+        assertEquals(
+            ProjectPath("/a/b", isCaseInsensitive = true),
+            ProjectPath("/A/B", isCaseInsensitive = true),
+        )
     }
 
     @Test

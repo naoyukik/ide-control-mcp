@@ -6,6 +6,7 @@ import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolRequest
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
+import io.modelcontextprotocol.kotlin.sdk.types.ToolAnnotations
 import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -62,6 +63,9 @@ class CloseProjectTool(private val closer: IdeProjectCloser) {
     companion object {
 
         const val TOOL_NAME = "close_project"
+
+        /** 状態を変更するツールであることをクライアントへ明示する。 */
+        val TOOL_ANNOTATIONS = ToolAnnotations(readOnlyHint = false)
 
         /** エージェント向けの説明文。操作内容、引数の意味、保存を伴う副作用を明示する。 */
         const val TOOL_DESCRIPTION =

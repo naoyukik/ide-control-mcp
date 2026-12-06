@@ -91,6 +91,10 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         assertEquals(200, listed.code)
         assertTrue("tools/list must contain close_project", listed.body.contains(TOOL_NAME))
         assertTrue("close_project must declare projectPath", listed.body.contains("projectPath"))
+        assertTrue(
+            "close_project must declare readOnlyHint=false",
+            Regex("\"readOnlyHint\"\\s*:\\s*false").containsMatchIn(listed.body),
+        )
     }
 
     private data class HttpResponse(

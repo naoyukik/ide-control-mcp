@@ -3,11 +3,13 @@ package com.github.naoyukik.idecontrolmcp.infra
 import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.intellij.ide.impl.OpenProjectTask
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.project.VetoableProjectManagerListener
 import com.intellij.openapi.project.ex.ProjectManagerEx
 import com.intellij.project.TestProjectManager
+import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.nio.file.Files
 
@@ -25,18 +27,38 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
                     ProjectManagerEx.getInstanceEx().forceCloseProject(project)
                 }
             }
-            projectDir?.let { com.intellij.openapi.util.io.NioFiles.deleteRecursively(it) }
+            cleanupProjectDir()
         } finally {
             super.tearDown()
         }
     }
 
+    fun testCloseFromBackgroundThreadReturnsClosed() {
+        val project = createAndOpenExtraProject()
+        val closer = IntelliJProjectCloser()
+        val future =
+            ApplicationManager.getApplication().executeOnPooledThread<ProjectCloseOutcome> {
+                closer.close(ProjectPath(project.basePath!!))
+            }
+
+        PlatformTestUtil.waitForFuture(future)
+
+        assertTrue(
+            "Expected Closed but was ${future.get()}",
+            future.get() is ProjectCloseOutcome.Closed,
+        )
+    }
+
     fun testCreatedProjectDirectoryIsTrackedForCleanup() {
-        createAndOpenExtraProject()
+        val project = createAndOpenExtraProject()
 
         val dir = projectDir
         assertNotNull(dir)
         assertTrue(Files.exists(dir!!))
+        ProjectManagerEx.getInstanceEx().forceCloseProject(project)
+        extraProject = null
+        cleanupProjectDir()
+        assertTrue(Files.notExists(dir))
     }
 
     fun testCloseByBasePathReturnsClosedAndRemovesProject() {
@@ -92,6 +114,15 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
             "Rejected project must remain open",
             ProjectManager.getInstance().openProjects.contains(project),
         )
+    }
+
+    private fun cleanupProjectDir() {
+        projectDir?.let { dir ->
+            if (Files.exists(dir)) {
+                com.intellij.openapi.util.io.NioFiles.deleteRecursively(dir)
+            }
+        }
+        projectDir = null
     }
 
     /**

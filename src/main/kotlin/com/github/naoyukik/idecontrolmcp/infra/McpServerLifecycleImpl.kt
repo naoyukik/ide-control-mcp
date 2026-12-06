@@ -47,6 +47,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             name = CloseProjectTool.TOOL_NAME,
             description = CloseProjectTool.TOOL_DESCRIPTION,
             inputSchema = CloseProjectTool.INPUT_SCHEMA,
+            toolAnnotations = CloseProjectTool.TOOL_ANNOTATIONS,
         ) { request ->
             closeProjectTool.handle(request)
         }

@@ -8,11 +8,12 @@ import java.nio.file.Path
  * MCP クライアントから受け取った生の文字列を保持し、等価判定は `java.nio.file.Path` の正規化に基づく。 区切り文字と末尾スラッシュの差は正規化で吸収し、Windows
  * の大文字小文字の差は比較時に許容する。 文字列表現も持つためインライン値クラスにはせず、通常クラスとする。
  */
-class ProjectPath(val rawValue: String) {
-
-    /** 大小文字を区別しないのは Windows だけ。大小写区分の OS で別プロジェクトを誤って閉じないようにする。 */
+class ProjectPath(
+    val rawValue: String,
+    /** 大小文字を区別しないのは Windows だけ。大文字小文字を区別する OS で別プロジェクトを誤って閉じないようにする。 */
     private val isCaseInsensitive: Boolean =
-        System.getProperty("os.name").lowercase().contains("windows")
+        System.getProperty("os.name").lowercase().contains("windows"),
+) {
 
     init {
         require(rawValue.isNotBlank()) { "ProjectPath must not be blank but was '$rawValue'" }
