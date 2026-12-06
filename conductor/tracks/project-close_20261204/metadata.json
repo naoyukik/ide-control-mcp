@@ -1,0 +1,13 @@
+{
+  "trackId": "project-close_20261204",
+  "type": "feature",
+  "issue": 16,
+  "status": "new",
+  "createdAt": "2026-12-04",
+  "updatedAt": "2026-12-04",
+  "description": "ProjectPath 引数で対象プロジェクトを特定し、起動中の IntelliJ プロジェクトを安全に終了する close_project MCP ツールを実装する。",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md"
+  }
+}

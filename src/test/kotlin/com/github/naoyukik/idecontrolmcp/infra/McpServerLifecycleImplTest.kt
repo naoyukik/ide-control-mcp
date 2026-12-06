@@ -72,10 +72,60 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         }
     }
 
+    fun testStartedServerListsCloseProjectTool() {
+        val port = findFreePort()
+        val server = McpServerLifecycleImpl()
+        lifecycle = server
+        server.start(port)
+
+        val initialized = post(port, INITIALIZE_REQUEST, sessionId = null)
+        assertEquals(200, initialized.code)
+        val sessionId =
+            initialized.headers.entries
+                .firstOrNull { it.key.equals("mcp-session-id", ignoreCase = true) }
+                ?.value
+                ?.firstOrNull()
+        assertNotNull("initialize must return a session id", sessionId)
+
+        val listed = post(port, TOOLS_LIST_REQUEST, sessionId)
+        assertEquals(200, listed.code)
+        assertTrue("tools/list must contain close_project", listed.body.contains(TOOL_NAME))
+        assertTrue("close_project must declare projectPath", listed.body.contains("projectPath"))
+        assertTrue(
+            "close_project must declare readOnlyHint=false",
+            Regex("\"readOnlyHint\"\\s*:\\s*false").containsMatchIn(listed.body),
+        )
+    }
+
+    private data class HttpResponse(
+        val code: Int,
+        val headers: Map<String, List<String>>,
+        val body: String,
+    )
+
+    private fun post(port: Int, body: String, sessionId: String?): HttpResponse {
+        val request =
+            URL("http://${McpServerEndpoint.HOST}:$port${McpServerEndpoint.PATH}").openConnection()
+                as HttpURLConnection
+        request.requestMethod = "POST"
+        request.connectTimeout = 5_000
+        request.readTimeout = 5_000
+        request.setRequestProperty("Content-Type", "application/json")
+        request.setRequestProperty("Accept", "application/json, text/event-stream")
+        sessionId?.let { request.setRequestProperty("Mcp-Session-Id", it) }
+        request.doOutput = true
+        request.outputStream.use { stream -> stream.write(body.toByteArray(Charsets.UTF_8)) }
+        val responseBody = request.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        return HttpResponse(request.responseCode, request.headerFields, responseBody)
+    }
+
     private fun findFreePort(): Int = ServerSocket(0).use { it.localPort }
 
     private companion object {
+        const val TOOL_NAME = "close_project"
         const val INITIALIZE_REQUEST =
             """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test-client","version":"1.0"}}}"""
+        const val TOOLS_LIST_REQUEST =
+            """{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}"""
     }
 }
