@@ -115,6 +115,22 @@ When an implemented task or phase requires corrections, amendments, or additions
     commits and resets the task state in `plan.md` back to pending `[ ]` to
     allow a clean restart.
 
+### New Track Workflow
+
+Before a spec or plan is drafted for a new track, apply `autonomous-researcher`
+from Step 1 (Discovery) through Step 4 (Architecture Design).
+
+1.  **Run Autonomous Research:** Complete Steps 1 through 4 of
+    `autonomous-researcher` before drafting `spec.md` or `plan.md`. For Kotlin
+    and JetBrains Plugin SDK topics, use the Context7 MCP and primary sources.
+2.  **Save Evidence Report:** Save the research output as `evidence_report.md`
+    directly under the track directory. Use this file as an input to `spec.md`
+    and `plan.md`.
+3.  **Resolve Open Questions:** Do not proceed from Step 3 (Clarifying
+    Questions) to Step 4 (Architecture Design) while unresolved questions
+    remain. Ask the user through HQ. Proceed without an answer only when the
+    user explicitly delegates the decision to the agent.
+
 ### Track Archival
 
 When a track is complete, archive it with the following procedure.
