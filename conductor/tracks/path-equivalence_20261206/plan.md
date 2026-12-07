@@ -114,29 +114,35 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 担当レイヤーは `Infra`（IntelliJ Platform API）。FR-5 と FR-6 を実装し、FR-2 から FR-4 を `close` の経路で検証する。
 
-- [ ] Task: IntelliJProjectCloserTest を red で更新する
-  - [ ] `close` をテストメソッドから直接呼んでいる 3 件（basePath による終了、不明パスによる `ProjectNotFound`、拒否による `Rejected`）を、既存の `executeOnPooledThread` + `PlatformTestUtil.waitForFuture` 方式へ書き換える
-  - [ ] EDT から `close` を呼び出すと例外が発生し、プロジェクトが閉じられないことを検証するテストを追加する。テスト環境で `ThreadingAssertions.assertBackgroundThread()` が例外を投げない場合は、代替手段を選ばず HQ へ報告して対応を決める
-  - [ ] 大小文字の異なるパスを指定したテストを追加する。実行環境のファイルシステムが大小文字を区別しない場合は `Closed`、区別する場合は `ProjectNotFound` を検証する。判定は Phase 2 と同じ実測で行う
-  - [ ] シンボリックリンクを経由したパスでプロジェクトが終了することを検証するテストを追加する。リンクを作成できない環境ではスキップする
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: IntelliJProjectCloser を実装する（green）
-  - [ ] `close` の冒頭で `ThreadingAssertions.assertBackgroundThread()` を呼ぶ。`Application.assertIsNonDispatchThread()` は Obsolete のため使わない
-  - [ ] basePath の照合を `ProjectPathMatcher` へ委ねる。実装は `McpServerLifecycleImpl.kt:45` の `service<IdeProjectCloser>()` と同じく `service<ProjectPathMatcher>()` で取得する
-  - [ ] 終了処理（`runBlocking`、`writeIntentReadAction`、`closeAndDispose`）と `isDisposed` の除外を変更しない
-  - [ ] クラスのコメントを、バックグラウンドスレッドからの呼び出しが前提である内容へ更新する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] 一致判定が `IntelliJProjectCloser` に残っていないこと、EDT ディスパッチが終了処理だけに使われていることを確認する
-  - [ ] `CI=true ./gradlew test` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証と再チェックを行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `refactor(infra): Resolve close target by file system identity` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: IntelliJProjectCloserTest を red で更新する — `deeff98`
+  - [x] `close` をテストメソッドから直接呼んでいる 3 件（basePath による終了、不明パスによる `ProjectNotFound`、拒否による `Rejected`）を、既存の `executeOnPooledThread` + `PlatformTestUtil.waitForFuture` 方式へ書き換える
+  - [x] EDT から `close` を呼び出すと例外が発生し、プロジェクトが閉じられないことを検証するテストを追加する。テスト環境で `ThreadingAssertions.assertBackgroundThread()` が例外を投げない場合は、代替手段を選ばず HQ へ報告して対応を決める
+  - [x] 大小文字の異なるパスを指定したテストを追加する。実行環境のファイルシステムが大小文字を区別しない場合は `Closed`、区別する場合は `ProjectNotFound` を検証する。判定は Phase 2 と同じ実測で行う
+  - [x] シンボリックリンクを経由したパスでプロジェクトが終了することを検証するテストを追加する。リンクを作成できない環境ではスキップする
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する
+    - 実施記録: EDT とシンボリックリンクの 2 件が失敗した。
+- [x] Task: IntelliJProjectCloser を実装する（green） — `deeff98`
+  - [x] `close` の冒頭で `ThreadingAssertions.assertBackgroundThread()` を呼ぶ。`Application.assertIsNonDispatchThread()` は Obsolete のため使わない
+  - [x] basePath の照合を `ProjectPathMatcher` へ委ねる。実装は `McpServerLifecycleImpl.kt:45` の `service<IdeProjectCloser>()` と同じく `service<ProjectPathMatcher>()` で取得する
+  - [x] 終了処理（`runBlocking`、`writeIntentReadAction`、`closeAndDispose`）と `isDisposed` の除外を変更しない
+  - [x] クラスのコメントを、バックグラウンドスレッドからの呼び出しが前提である内容へ更新する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
+    - 実施記録: 8 件が通過した。スキップなし。`assertBackgroundThread()` はテスト環境で実際に例外を投げたため、HQ への停止報告は不要だった。
+- [x] Task: リファクタリングを行う — `deeff98`
+  - [x] 一致判定が `IntelliJProjectCloser` に残っていないこと、EDT ディスパッチが終了処理だけに使われていることを確認する
+    - 実施記録: `isSameFile`、`matchesBasePath`、`ProjectPath(...)` による照合は残っていない。EDT への切り替えは `writeIntentReadAction` による終了処理だけである。
+  - [x] `CI=true ./gradlew test` を実行して全体の回帰を確認する
+    - 実施記録: 全テストが通過した。
+- [x] Task: コミット前の書式検証と再チェックを行う — `deeff98`
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+    - 実施記録: `IntelliJProjectCloser.kt` と `IntelliJProjectCloserTest.kt` が未整形で失敗した。
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+    - 実施記録: 整形後に再検証し、対象テスト 8 件も通過した。
+  - [x] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [x] Task: 変更をコミットする — `deeff98`
+  - [x] ステージして `refactor(infra): Resolve close target by file system identity` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
 - [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
   - [ ] 変更ファイルへ対応するテストが存在することを確認する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
