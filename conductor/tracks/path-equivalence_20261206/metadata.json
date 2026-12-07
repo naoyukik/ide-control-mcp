@@ -2,7 +2,7 @@
   "trackId": "path-equivalence_20261206",
   "type": "refactor",
   "issue": 38,
-  "status": "new",
+  "status": "in_progress",
   "createdAt": "2026-12-06",
   "updatedAt": "2026-12-07",
   "description": "close_project のパス等価判定を os.name による文字列比較からファイルシステムの実態に基づく比較へ変更し、ファイル I/O を EDT の外で実行する。",
