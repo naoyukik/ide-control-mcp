@@ -154,24 +154,25 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 ## Phase 4: 手動検証と検証記録
 
-- [ ] Task: Windows (NTFS) で代理検証を行う
+- [~] Task: Windows (NTFS) で代理検証を行う
   - [ ] テスト用プロジェクトを IntelliJ IDEA で開き、`close_project` を MCP クライアントから呼び出す手順を HQ へ提示する
+    - 実施記録: 9 ステップを HQ へ提示し、2026-12-07 にユーザーの承認を得た。
   - [ ] basePath と完全に同じ表記で指定した場合にプロジェクトが終了することを確認する
   - [ ] basePath と大小文字が異なる表記で指定した場合にプロジェクトが終了することを確認する
   - [ ] 存在しないパスを指定した場合に、開いているプロジェクトのパス一覧を含むエラーが返ることを確認する
   - [ ] 呼び出し中に IDE の操作が固まらないことを確認する
-- [ ] Task: 検証結果を `evidence_report.md` へ記録する
+- [~] Task: 検証結果を `evidence_report.md` へ記録する
   - [ ] Windows で確認できた項目と確認できなかった項目を分けて記録する
   - [ ] macOS での動作は未検証であると明記する。問題がないとは断定せず、macOS の実機で検証が必要であることを書く
   - [ ] Q1 の選択による Windows の挙動変化（大小文字違いの指定がディレクトリの実在に依存する）を影響として記録する
-- [ ] Task: コミット前の書式検証と再チェックを行う
+- [~] Task: コミット前の書式検証と再チェックを行う
   - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、コミット直前に再実行する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-- [ ] Task: 変更をコミットする
+- [~] Task: 変更をコミットする
   - [ ] ステージして `docs(conductor): Record path equivalence verification` をコミットする
   - [ ] `git notes add` でタスクの要約をコミットへ付与する
   - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+- [~] Task: Phase Verification & Checkpoint（workflow.md に従う）
   - [ ] `evidence_report.md` の記録が実装と一致することを確認する
   - [ ] macOS が未検証のままであることを利用者へ伝える
   - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
