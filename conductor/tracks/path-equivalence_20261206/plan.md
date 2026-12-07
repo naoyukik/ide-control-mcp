@@ -110,7 +110,7 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: close 経路への組み込み前で IDE 上の操作変更なし。HQ へ提示し、ユーザーが A（自動検証で充足）を選択した。
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: cf95527]` を記録する
 
-## Phase 3: IntelliJProjectCloser への組み込みと EDT 前提
+## Phase 3: IntelliJProjectCloser への組み込みと EDT 前提 [checkpoint: deeff98]
 
 担当レイヤーは `Infra`（IntelliJ Platform API）。FR-5 と FR-6 を実装し、FR-2 から FR-4 を `close` の経路で検証する。
 
@@ -143,11 +143,14 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] ステージして `refactor(infra): Resolve close target by file system identity` をコミットする
   - [x] `git notes add` でタスクの要約をコミットへ付与する
   - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。Windows (NTFS) での確認手順と macOS で未検証の項目を分けて提示する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） — `deeff98`
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+    - 実施記録: `infra/IntelliJProjectCloser.kt` に対応する `infra/IntelliJProjectCloserTest.kt` が存在する。
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+    - 実施記録: ともに成功。Plugin Verifier は Compatible（既存の deprecated 1 件と experimental 1 件のみ）。
+  - [x] 手動検証の計画を提示する。Windows (NTFS) での確認手順と macOS で未検証の項目を分けて提示する
+    - 実施記録: Windows (NTFS) の 9 ステップと macOS の未検証項目を HQ へ提示し、ユーザーが A（手順を承認）を選択した。
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: deeff98]` を記録する
 
 ## Phase 4: 手動検証と検証記録
 
