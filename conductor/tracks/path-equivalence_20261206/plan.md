@@ -1,0 +1,178 @@
+# 実装計画: パス等価判定をファイルシステム実態に基づく方式へ変更
+
+Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各タスクは `conductor/workflow.md` の Standard Task Workflow（red / green / refactor の TDD）に従う。
+
+## アーキテクチャ設計
+
+既存の 4 層（`UI -> App -> Domain <- Infra`）を維持し、レイヤーごとの変更点は次のとおり。
+
+- `Domain`（変更 1 件、新規 1 件）:
+  - `ProjectPath`（変更）: `equals` と `hashCode` を正規化済みパスの文字列による厳密な比較へ統一する。コンストラクタ引数 `isCaseInsensitive` と `os.name` の参照を削除する。ファイル I/O は行わない。
+  - `ProjectPathMatcher`（新規）: 要求された `ProjectPath` と basePath が同じ実体を指すかを判定するインターフェース。`Infra` の実装クラスがこれを実装する（`architecture_rules.md:11,23`）。
+- `Infra`（新規 1 件、変更 1 件）:
+  - `ProjectPathMatcherImpl`（新規）: `ProjectPathMatcher` の実装。`java.nio.file.Files.isSameFile` を呼び、`IOException` は非一致として扱う。IntelliJ Platform API に依存しないため、IntelliJ Platform を起動しない JUnit テストで検証できる。
+  - `IntelliJProjectCloser`（変更）: `close` の冒頭で `ThreadingAssertions.assertBackgroundThread()` を呼ぶ。basePath の照合を `ProjectPathMatcher` へ委ねる。終了処理（`runBlocking` + `writeIntentReadAction` + `closeAndDispose`）は変更しない。
+- `App`、`UI`: 変更なし。
+- `plugin.xml`（変更）: `ProjectPathMatcher` を `applicationService` として登録する。`serviceInterface` に `ProjectPathMatcher`、`serviceImplementation` に `ProjectPathMatcherImpl` を指定する。既存の 3 件（`plugin.xml:23-34`）と同じ形式である。`IntelliJProjectCloserTest` は実在の一時ディレクトリで実装を検証するため、`testServiceImplementation` は指定しない。
+- `conductor/product.md`（変更）: `close_project` のパス一致の説明を、実態に基づく比較へ更新する。
+
+実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替える（先行トラックと同じ）。
+
+## Phase 1: ProjectPath の等価判定の統一
+
+担当レイヤーは `Domain`。FR-1 を実装する。
+
+- [ ] Task: ProjectPath のテストを red で更新する
+  - [ ] 「大文字小文字の差は Windows のみ等価と判定する」を「大文字小文字の差だけでは等価と判定しない」へ変更する。OS による分岐をやめ、すべての環境で非等価を検証する
+  - [ ] 「大小文字の扱いは指定した区分に従う」を削除する。コンストラクタ引数 `isCaseInsensitive` を削除するためである
+  - [ ] 等価な 2 つの `ProjectPath` の `hashCode` が一致することを検証するテストを追加する
+  - [ ] 「末尾スラッシュの差は等価と判定する」「区切り文字の差は等価と判定する」「異なるパスは非等価である」「空文字列と空白文字列は拒否する」がそのまま残ることを確認する
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: ProjectPath を実装する（green）
+  - [ ] `isCaseInsensitive` と `System.getProperty("os.name")` の参照を削除する
+  - [ ] `equals` を正規化済みパスの文字列による厳密な比較へ、`hashCode` を正規化済みパスの文字列のハッシュへ変更する
+  - [ ] クラスのコメントを新しい等価の意味へ更新する。大小文字を許容する必要がある比較は実体比較で行うことを明記する
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが通ることを確認する
+- [ ] Task: リファクタリングを行う
+  - [ ] `equals` と `hashCode` に分岐が残っていないこと、`com.intellij.*` を import していないことを確認する
+  - [ ] `CI=true ./gradlew test` を実行し、この時点で失敗するテストを洗い出す。`IntelliJProjectCloserTest` と `CloseProjectToolTest` の成否を記録する
+- [ ] Task: コミット前の書式検証と再チェックを行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `refactor(domain): Make ProjectPath equality strict` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示する
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 2: ファイルシステム実態に基づく一致判定
+
+担当レイヤーは `Infra`。FR-2 から FR-5 を実装する。
+
+- [ ] Task: ProjectPathMatcherImpl のテストを red で追加する
+  - [ ] IntelliJ Platform を起動しない JUnit テスト `ProjectPathMatcherImplTest` を `src/test/kotlin/.../infra/` に作成する。一時ディレクトリは `@After` で削除する
+  - [ ] 同じディレクトリを指すパスが一致することを検証するテストを追加する
+  - [ ] 末尾スラッシュと `..` を含む表記の差が一致することを検証するテストを追加する
+  - [ ] 異なるディレクトリが一致しないことを検証するテストを追加する
+  - [ ] 要求パスが存在しない場合に一致しないことを検証するテストを追加する
+  - [ ] basePath が存在しない場合に一致しないことを検証するテストを追加する
+  - [ ] basePath が `null`、空文字列、空白文字列の場合に一致しないことを検証するテストを追加する
+  - [ ] 大小文字の異なるパスのテストを追加する。一時ディレクトリ内にディレクトリを作成し、`Files.isSameFile` で大小文字違いの表記が同じ実体かを実測する。同じ実体なら一致、違えば非一致を検証する
+  - [ ] シンボリックリンクを経由したパスが一致することを検証するテストを追加する。リンクを作成できない環境ではスキップする
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: ProjectPathMatcher を実装する（green）
+  - [ ] `domain/ProjectPathMatcher.kt` にインターフェースを定義する。basePath の型は `String?` とし、`null`、空文字列、空白文字列の場合は不一致とする契約をコメントに書く
+  - [ ] `infra/ProjectPathMatcherImpl.kt` に実装を作成する
+  - [ ] 要求パスと basePath を正規化し、`Files.isSameFile` で比較する
+  - [ ] `IOException` を捕捉して不一致として扱う。応答形式を変えないため例外を外へ伝えない
+  - [ ] インターフェースのコメントに、比較が I/O を伴うためバックグラウンドスレッドで呼ぶことを明記する
+  - [ ] `plugin.xml` へ `ProjectPathMatcher` の `applicationService` 登録を追加する
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが通ることを確認する
+- [ ] Task: リファクタリングを行う
+  - [ ] 正規化の処理が `ProjectPath` と重複していないか確認する
+  - [ ] `CI=true ./gradlew test` を実行して全体の回帰を確認する
+- [ ] Task: コミット前の書式検証と再チェックを行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [ ] Task: 依存方向を確認する
+  - [ ] `domain/ProjectPathMatcher.kt` に `com.intellij.*` と `java.nio.file.Files` の import がないことを確認する
+  - [ ] `infra/ProjectPathMatcherImpl.kt` が上位レイヤー（`App`、`UI`）を参照していないことを確認する（`architecture_rules.md:74`）
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `feat(infra): Match project paths by file system identity` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示する
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 3: IntelliJProjectCloser への組み込みと EDT 前提
+
+担当レイヤーは `Infra`（IntelliJ Platform API）。FR-5 と FR-6 を実装し、FR-2 から FR-4 を `close` の経路で検証する。
+
+- [ ] Task: IntelliJProjectCloserTest を red で更新する
+  - [ ] `close` をテストメソッドから直接呼んでいる 3 件（basePath による終了、不明パスによる `ProjectNotFound`、拒否による `Rejected`）を、既存の `executeOnPooledThread` + `PlatformTestUtil.waitForFuture` 方式へ書き換える
+  - [ ] EDT から `close` を呼び出すと例外が発生し、プロジェクトが閉じられないことを検証するテストを追加する。テスト環境で `ThreadingAssertions.assertBackgroundThread()` が例外を投げない場合は、代替手段を選ばず HQ へ報告して対応を決める
+  - [ ] 大小文字の異なるパスを指定したテストを追加する。実行環境のファイルシステムが大小文字を区別しない場合は `Closed`、区別する場合は `ProjectNotFound` を検証する。判定は Phase 2 と同じ実測で行う
+  - [ ] シンボリックリンクを経由したパスでプロジェクトが終了することを検証するテストを追加する。リンクを作成できない環境ではスキップする
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが失敗することを確認する
+- [ ] Task: IntelliJProjectCloser を実装する（green）
+  - [ ] `close` の冒頭で `ThreadingAssertions.assertBackgroundThread()` を呼ぶ。`Application.assertIsNonDispatchThread()` は Obsolete のため使わない
+  - [ ] basePath の照合を `ProjectPathMatcher` へ委ねる。実装は `McpServerLifecycleImpl.kt:45` の `service<IdeProjectCloser>()` と同じく `service<ProjectPathMatcher>()` で取得する
+  - [ ] 終了処理（`runBlocking`、`writeIntentReadAction`、`closeAndDispose`）と `isDisposed` の除外を変更しない
+  - [ ] クラスのコメントを、バックグラウンドスレッドからの呼び出しが前提である内容へ更新する
+  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloserTest"` を実行し、テストが通ることを確認する
+- [ ] Task: リファクタリングを行う
+  - [ ] 一致判定が `IntelliJProjectCloser` に残っていないこと、EDT ディスパッチが終了処理だけに使われていることを確認する
+  - [ ] `CI=true ./gradlew test` を実行して全体の回帰を確認する
+- [ ] Task: コミット前の書式検証と再チェックを行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `refactor(infra): Resolve close target by file system identity` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] 変更ファイルへ対応するテストが存在することを確認する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [ ] 手動検証の計画を提示する。Windows (NTFS) での確認手順と macOS で未検証の項目を分けて提示する
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 4: 手動検証と検証記録
+
+- [ ] Task: Windows (NTFS) で代理検証を行う
+  - [ ] テスト用プロジェクトを IntelliJ IDEA で開き、`close_project` を MCP クライアントから呼び出す手順を HQ へ提示する
+  - [ ] basePath と完全に同じ表記で指定した場合にプロジェクトが終了することを確認する
+  - [ ] basePath と大小文字が異なる表記で指定した場合にプロジェクトが終了することを確認する
+  - [ ] 存在しないパスを指定した場合に、開いているプロジェクトのパス一覧を含むエラーが返ることを確認する
+  - [ ] 呼び出し中に IDE の操作が固まらないことを確認する
+- [ ] Task: 検証結果を `evidence_report.md` へ記録する
+  - [ ] Windows で確認できた項目と確認できなかった項目を分けて記録する
+  - [ ] macOS での動作は未検証であると明記する。問題がないとは断定せず、macOS の実機で検証が必要であることを書く
+  - [ ] Q1 の選択による Windows の挙動変化（大小文字違いの指定がディレクトリの実在に依存する）を影響として記録する
+- [ ] Task: コミット前の書式検証と再チェックを行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、コミット直前に再実行する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `docs(conductor): Record path equivalence verification` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] `evidence_report.md` の記録が実装と一致することを確認する
+  - [ ] macOS が未検証のままであることを利用者へ伝える
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## Phase 5: Conductor ドキュメントの更新
+
+- [ ] Task: `conductor/product.md` を更新する
+  - [ ] `close_project` のパス一致について、ファイルシステムの実態に基づく比較で対象を解決することを反映する
+  - [ ] macOS での動作が未検証であることを記載する
+- [ ] Task: `conductor/tech-stack.md` を確認する
+  - [ ] 依存の追加がないことを確認し、更新不要である旨を記録する
+- [ ] Task: コミット前の書式検証と再チェックを行う
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、コミット直前に再実行する
+- [ ] Task: 変更をコミットする
+  - [ ] ステージして `docs(conductor): Record file system based project path matching` をコミットする
+  - [ ] `git notes add` でタスクの要約をコミットへ付与する
+  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
+  - [ ] `conductor/product.md` の記述が実装と一致することを確認する
+  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+
+## macOS 実機検証（未実施）
+
+今回のトラックでは実施しない。ユーザーの決定により Windows (NTFS) による代理検証を行い、macOS での動作は未検証として `evidence_report.md` に記録する。macOS の実機を利用できるようになった時点で、次の手順で検証する。
+
+- [ ] macOS の APFS ボリューム上にプロジェクトを作成し、IntelliJ IDEA で開く
+- [ ] basePath と大小文字が異なる表記で `close_project` を呼び出し、プロジェクトが終了することを確認する
+- [ ] 大小文字が異なるだけの別ディレクトリを用意できる場合は、そちらが終了しないことを確認する
+- [ ] 結果を `evidence_report.md` へ追記する
