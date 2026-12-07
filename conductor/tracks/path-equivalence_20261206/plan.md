@@ -22,24 +22,27 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 担当レイヤーは `Domain`。FR-1 を実装する。
 
-- [ ] Task: ProjectPath のテストを red で更新する
-  - [ ] 「大文字小文字の差は Windows のみ等価と判定する」を「大文字小文字の差だけでは等価と判定しない」へ変更する。OS による分岐をやめ、すべての環境で非等価を検証する
-  - [ ] 「大小文字の扱いは指定した区分に従う」を削除する。コンストラクタ引数 `isCaseInsensitive` を削除するためである
-  - [ ] 等価な 2 つの `ProjectPath` の `hashCode` が一致することを検証するテストを追加する
-  - [ ] 「末尾スラッシュの差は等価と判定する」「区切り文字の差は等価と判定する」「異なるパスは非等価である」「空文字列と空白文字列は拒否する」がそのまま残ることを確認する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: ProjectPath を実装する（green）
-  - [ ] `isCaseInsensitive` と `System.getProperty("os.name")` の参照を削除する
-  - [ ] `equals` を正規化済みパスの文字列による厳密な比較へ、`hashCode` を正規化済みパスの文字列のハッシュへ変更する
-  - [ ] クラスのコメントを新しい等価の意味へ更新する。大小文字を許容する必要がある比較は実体比較で行うことを明記する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] `equals` と `hashCode` に分岐が残っていないこと、`com.intellij.*` を import していないことを確認する
-  - [ ] `CI=true ./gradlew test` を実行し、この時点で失敗するテストを洗い出す。`IntelliJProjectCloserTest` と `CloseProjectToolTest` の成否を記録する
-- [ ] Task: コミット前の書式検証と再チェックを行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [x] Task: ProjectPath のテストを red で更新する — `096aa5b`
+  - [x] 「大文字小文字の差は Windows のみ等価と判定する」を「大文字小文字の差だけでは等価と判定しない」へ変更する。OS による分岐をやめ、すべての環境で非等価を検証する
+  - [x] 「大小文字の扱いは指定した区分に従う」を削除する。コンストラクタ引数 `isCaseInsensitive` を削除するためである
+  - [x] 等価な 2 つの `ProjectPath` の `hashCode` が一致することを検証するテストを追加する
+  - [x] 「末尾スラッシュの差は等価と判定する」「区切り文字の差は等価と判定する」「異なるパスは非等価である」「空文字列と空白文字列は拒否する」がそのまま残ることを確認する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが失敗することを確認する
+- [x] Task: ProjectPath を実装する（green） — `096aa5b`
+  - [x] `isCaseInsensitive` と `System.getProperty("os.name")` の参照を削除する
+  - [x] `equals` を正規化済みパスの文字列による厳密な比較へ、`hashCode` を正規化済みパスの文字列のハッシュへ変更する
+  - [x] クラスのコメントを新しい等価の意味へ更新する。大小文字を許容する必要がある比較は実体比較で行うことを明記する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.ProjectPathTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う — `096aa5b`
+  - [x] `equals` と `hashCode` に分岐が残っていないこと、`com.intellij.*` を import していないことを確認する
+  - [x] `CI=true ./gradlew test` を実行し、この時点で失敗するテストを洗い出す。`IntelliJProjectCloserTest` と `CloseProjectToolTest` の成否を記録する
+    - 実施記録: 失敗テストなし。`IntelliJProjectCloserTest` と `CloseProjectToolTest` はともに通過した。
+- [x] Task: コミット前の書式検証と再チェックを行う — `096aa5b`
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+    - 実施記録: 初回は `ProjectPath.kt` が未整形で失敗した。
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+    - 実施記録: `ktfmtFormat` の後に `ktfmtCheck` が成功した。変更は `ProjectPath.kt` のみである。
+  - [x] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
 - [ ] Task: 変更をコミットする
   - [ ] ステージして `refactor(domain): Make ProjectPath equality strict` をコミットする
   - [ ] `git notes add` でタスクの要約をコミットへ付与する
