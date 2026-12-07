@@ -20,25 +20,15 @@ class ProjectPathTest {
     }
 
     @Test
-    fun `大文字小文字の差は Windows のみ等価と判定する`() {
-        val lower = ProjectPath("/a/b")
-        val upper = ProjectPath("/A/B")
-        if (isWindows()) {
-            assertEquals(lower, upper)
-        } else {
-            assertNotEquals(lower, upper)
-        }
+    fun `大文字小文字の差だけでは等価と判定しない`() {
+        assertNotEquals(ProjectPath("/a/b"), ProjectPath("/A/B"))
     }
 
     @Test
-    fun `大小文字の扱いは指定した区分に従う`() {
-        assertNotEquals(
-            ProjectPath("/a/b", isCaseInsensitive = false),
-            ProjectPath("/A/B", isCaseInsensitive = false),
-        )
+    fun `等価なパスの hashCode は一致する`() {
         assertEquals(
-            ProjectPath("/a/b", isCaseInsensitive = true),
-            ProjectPath("/A/B", isCaseInsensitive = true),
+            ProjectPath("/a/b").hashCode().toLong(),
+            ProjectPath("/a/b/").hashCode().toLong(),
         )
     }
 
