@@ -56,7 +56,7 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: ユーザー向け挙動の変更がないため IDE 上の手順は存在しない。HQ へ提示し、ユーザーが A（自動検証で充足）を選択した。
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 096aa5b]` を記録する
 
-## Phase 2: ファイルシステム実態に基づく一致判定
+## Phase 2: ファイルシステム実態に基づく一致判定 [checkpoint: cf95527]
 
 担当レイヤーは `Infra`。FR-2 から FR-5 を実装する。
 
@@ -101,11 +101,14 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] ステージして `feat(infra): Match project paths by file system identity` をコミットする
   - [x] `git notes add` でタスクの要約をコミットへ付与する
   - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） — `cf95527`
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+    - 実施記録: `ProjectPathMatcher.kt` と `ProjectPathMatcherImpl.kt` に対応する `ProjectPathMatcherImplTest.kt` が存在する。`plugin.xml` はリソースのため対象外。
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+    - 実施記録: ともに成功。Plugin Verifier は Compatible（既存の deprecated 1 件と experimental 1 件のみ）。
+  - [x] 手動検証の計画を提示する
+    - 実施記録: close 経路への組み込み前で IDE 上の操作変更なし。HQ へ提示し、ユーザーが A（自動検証で充足）を選択した。
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: cf95527]` を記録する
 
 ## Phase 3: IntelliJProjectCloser への組み込みと EDT 前提
 
