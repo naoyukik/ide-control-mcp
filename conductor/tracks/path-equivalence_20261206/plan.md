@@ -18,7 +18,7 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替える（先行トラックと同じ）。
 
-## Phase 1: ProjectPath の等価判定の統一
+## Phase 1: ProjectPath の等価判定の統一 [checkpoint: 096aa5b]
 
 担当レイヤーは `Domain`。FR-1 を実装する。
 
@@ -47,11 +47,14 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
   - [ ] ステージして `refactor(domain): Make ProjectPath equality strict` をコミットする
   - [ ] `git notes add` でタスクの要約をコミットへ付与する
   - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） — `096aa5b`
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+    - 実施記録: `domain/ProjectPath.kt` に対応する `domain/ProjectPathTest.kt` が存在する。
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+    - 実施記録: ともに成功。Plugin Verifier は Compatible（既存の deprecated 1 件と experimental 1 件のみ）。
+  - [x] 手動検証の計画を提示する
+    - 実施記録: ユーザー向け挙動の変更がないため IDE 上の手順は存在しない。HQ へ提示し、ユーザーが A（自動検証で充足）を選択した。
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 096aa5b]` を記録する
 
 ## Phase 2: ファイルシステム実態に基づく一致判定
 
