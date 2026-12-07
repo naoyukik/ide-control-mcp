@@ -11,12 +11,20 @@ import com.intellij.openapi.project.ex.ProjectManagerEx
 import com.intellij.project.TestProjectManager
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.Path
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 
 class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     private var extraProject: Project? = null
-    private var projectDir: java.nio.file.Path? = null
+    private var projectDir: Path? = null
+    private var symlink: Path? = null
     private var vetoListener: VetoableProjectManagerListener? = null
 
     override fun tearDown() {
@@ -27,6 +35,7 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
                     ProjectManagerEx.getInstanceEx().forceCloseProject(project)
                 }
             }
+            symlink?.let { Files.deleteIfExists(it) }
             cleanupProjectDir()
         } finally {
             super.tearDown()
@@ -35,18 +44,10 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     fun testCloseFromBackgroundThreadReturnsClosed() {
         val project = createAndOpenExtraProject()
-        val closer = IntelliJProjectCloser()
-        val future =
-            ApplicationManager.getApplication().executeOnPooledThread<ProjectCloseOutcome> {
-                closer.close(ProjectPath(project.basePath!!))
-            }
 
-        PlatformTestUtil.waitForFuture(future)
+        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
 
-        assertTrue(
-            "Expected Closed but was ${future.get()}",
-            future.get() is ProjectCloseOutcome.Closed,
-        )
+        assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
     }
 
     fun testCreatedProjectDirectoryIsTrackedForCleanup() {
@@ -63,9 +64,8 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     fun testCloseByBasePathReturnsClosedAndRemovesProject() {
         val project = createAndOpenExtraProject()
-        val closer = IntelliJProjectCloser()
 
-        val outcome = closer.close(ProjectPath(project.basePath!!))
+        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
 
         assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
         assertFalse(
@@ -76,11 +76,9 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     fun testCloseByUnknownPathReturnsProjectNotFoundWithOpenProjectPaths() {
         val project = createAndOpenExtraProject()
-        val closer = IntelliJProjectCloser()
-        val unknownPath =
-            java.nio.file.Path.of(project.basePath!!).resolveSibling("no-such-project").toString()
+        val unknownPath = Path.of(project.basePath!!).resolveSibling("no-such-project").toString()
 
-        val outcome = closer.close(ProjectPath(unknownPath))
+        val outcome = closeOnBackgroundThread(ProjectPath(unknownPath))
 
         assertTrue(
             "Expected ProjectNotFound but was $outcome",
@@ -99,7 +97,6 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     fun testCloseRejectedByVetoableListenerReturnsRejectedAndKeepsProject() {
         val project = createAndOpenExtraProject()
-        val closer = IntelliJProjectCloser()
         val listener =
             object : VetoableProjectManagerListener {
                 override fun canClose(project: Project): Boolean = false
@@ -107,13 +104,83 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         ProjectManager.getInstance().addProjectManagerListener(listener)
         vetoListener = listener
 
-        val outcome = closer.close(ProjectPath(project.basePath!!))
+        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
 
         assertTrue("Expected Rejected but was $outcome", outcome is ProjectCloseOutcome.Rejected)
         assertTrue(
             "Rejected project must remain open",
             ProjectManager.getInstance().openProjects.contains(project),
         )
+    }
+
+    fun testCloseFromEdtThrowsAndKeepsProject() {
+        val project = createAndOpenExtraProject()
+        val closer = IntelliJProjectCloser()
+
+        val thrown =
+            assertThrows(Throwable::class.java) { closer.close(ProjectPath(project.basePath!!)) }
+
+        assertNotNull("EDT call must throw", thrown)
+        assertTrue(
+            "Project must remain open when called from EDT",
+            ProjectManager.getInstance().openProjects.contains(project),
+        )
+    }
+
+    fun testCloseByCaseDifferentPathFollowsFileSystem() {
+        val project = createAndOpenExtraProject()
+        val basePath = Path.of(project.basePath!!)
+        val alternate = basePath.resolveSibling(basePath.fileName.toString().lowercase()).toString()
+        val sameEntity =
+            try {
+                Files.isSameFile(basePath, Path.of(alternate))
+            } catch (_: IOException) {
+                false
+            }
+
+        val outcome = closeOnBackgroundThread(ProjectPath(alternate))
+
+        if (sameEntity) {
+            assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
+        } else {
+            assertTrue(
+                "Expected ProjectNotFound but was $outcome",
+                outcome is ProjectCloseOutcome.ProjectNotFound,
+            )
+        }
+    }
+
+    fun testCloseBySymlinkPathReturnsClosed() {
+        val project = createAndOpenExtraProject()
+        val basePath = Path.of(project.basePath!!)
+        val link = basePath.resolveSibling(basePath.fileName.toString() + "-link")
+        val created =
+            try {
+                Files.createSymbolicLink(link, basePath)
+                symlink = link
+                true
+            } catch (_: IOException) {
+                false
+            } catch (_: UnsupportedOperationException) {
+                false
+            } catch (_: SecurityException) {
+                false
+            }
+        assumeTrue("シンボリックリンクを作成できない環境のためスキップする", created)
+
+        val outcome = closeOnBackgroundThread(ProjectPath(link.toString()))
+
+        assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
+    }
+
+    private fun closeOnBackgroundThread(projectPath: ProjectPath): ProjectCloseOutcome {
+        val closer = IntelliJProjectCloser()
+        val future =
+            ApplicationManager.getApplication().executeOnPooledThread<ProjectCloseOutcome> {
+                closer.close(projectPath)
+            }
+        PlatformTestUtil.waitForFuture(future)
+        return future.get()
     }
 
     private fun cleanupProjectDir() {
