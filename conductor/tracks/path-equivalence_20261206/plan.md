@@ -60,39 +60,47 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 担当レイヤーは `Infra`。FR-2 から FR-5 を実装する。
 
-- [ ] Task: ProjectPathMatcherImpl のテストを red で追加する
-  - [ ] IntelliJ Platform を起動しない JUnit テスト `ProjectPathMatcherImplTest` を `src/test/kotlin/.../infra/` に作成する。一時ディレクトリは `@After` で削除する
-  - [ ] 同じディレクトリを指すパスが一致することを検証するテストを追加する
-  - [ ] 末尾スラッシュと `..` を含む表記の差が一致することを検証するテストを追加する
-  - [ ] 異なるディレクトリが一致しないことを検証するテストを追加する
-  - [ ] 要求パスが存在しない場合に一致しないことを検証するテストを追加する
-  - [ ] basePath が存在しない場合に一致しないことを検証するテストを追加する
-  - [ ] basePath が `null`、空文字列、空白文字列の場合に一致しないことを検証するテストを追加する
-  - [ ] 大小文字の異なるパスのテストを追加する。一時ディレクトリ内にディレクトリを作成し、`Files.isSameFile` で大小文字違いの表記が同じ実体かを実測する。同じ実体なら一致、違えば非一致を検証する
-  - [ ] シンボリックリンクを経由したパスが一致することを検証するテストを追加する。リンクを作成できない環境ではスキップする
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: ProjectPathMatcher を実装する（green）
-  - [ ] `domain/ProjectPathMatcher.kt` にインターフェースを定義する。basePath の型は `String?` とし、`null`、空文字列、空白文字列の場合は不一致とする契約をコメントに書く
-  - [ ] `infra/ProjectPathMatcherImpl.kt` に実装を作成する
-  - [ ] 要求パスと basePath を正規化し、`Files.isSameFile` で比較する
-  - [ ] `IOException` を捕捉して不一致として扱う。応答形式を変えないため例外を外へ伝えない
-  - [ ] インターフェースのコメントに、比較が I/O を伴うためバックグラウンドスレッドで呼ぶことを明記する
-  - [ ] `plugin.xml` へ `ProjectPathMatcher` の `applicationService` 登録を追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] 正規化の処理が `ProjectPath` と重複していないか確認する
-  - [ ] `CI=true ./gradlew test` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証と再チェックを行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-  - [ ] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
-- [ ] Task: 依存方向を確認する
-  - [ ] `domain/ProjectPathMatcher.kt` に `com.intellij.*` と `java.nio.file.Files` の import がないことを確認する
-  - [ ] `infra/ProjectPathMatcherImpl.kt` が上位レイヤー（`App`、`UI`）を参照していないことを確認する（`architecture_rules.md:74`）
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `feat(infra): Match project paths by file system identity` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: ProjectPathMatcherImpl のテストを red で追加する — `cf95527`
+  - [x] IntelliJ Platform を起動しない JUnit テスト `ProjectPathMatcherImplTest` を `src/test/kotlin/.../infra/` に作成する。一時ディレクトリは `@After` で削除する
+  - [x] 同じディレクトリを指すパスが一致することを検証するテストを追加する
+  - [x] 末尾スラッシュと `..` を含む表記の差が一致することを検証するテストを追加する
+  - [x] 異なるディレクトリが一致しないことを検証するテストを追加する
+  - [x] 要求パスが存在しない場合に一致しないことを検証するテストを追加する
+  - [x] basePath が存在しない場合に一致しないことを検証するテストを追加する
+  - [x] basePath が `null`、空文字列、空白文字列の場合に一致しないことを検証するテストを追加する
+  - [x] 大小文字の異なるパスのテストを追加する。一時ディレクトリ内にディレクトリを作成し、`Files.isSameFile` で大小文字違いの表記が同じ実体かを実測する。同じ実体なら一致、違えば非一致を検証する
+  - [x] シンボリックリンクを経由したパスが一致することを検証するテストを追加する。リンクを作成できない環境ではスキップする
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが失敗することを確認する
+    - 実施記録: `ProjectPathMatcherImpl` が未定義でコンパイル失敗した。
+- [x] Task: ProjectPathMatcher を実装する（green） — `cf95527`
+  - [x] `domain/ProjectPathMatcher.kt` にインターフェースを定義する。basePath の型は `String?` とし、`null`、空文字列、空白文字列の場合は不一致とする契約をコメントに書く
+  - [x] `infra/ProjectPathMatcherImpl.kt` に実装を作成する
+  - [x] 要求パスと basePath を正規化し、`Files.isSameFile` で比較する
+  - [x] `IOException` を捕捉して不一致として扱う。応答形式を変えないため例外を外へ伝えない
+  - [x] インターフェースのコメントに、比較が I/O を伴うためバックグラウンドスレッドで呼ぶことを明記する
+  - [x] `plugin.xml` へ `ProjectPathMatcher` の `applicationService` 登録を追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImplTest"` を実行し、テストが通ることを確認する
+    - 実施記録: 8 件が通過した。スキップなし。
+- [x] Task: リファクタリングを行う — `cf95527`
+  - [x] 正規化の処理が `ProjectPath` と重複していないか確認する
+    - 実施記録: `ProjectPath(basePath).normalized` を再利用し、正規化の重複を解消した。
+  - [x] `CI=true ./gradlew test` を実行して全体の回帰を確認する
+    - 実施記録: 全テストが通過した。
+- [x] Task: コミット前の書式検証と再チェックを行う — `cf95527`
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+    - 実施記録: `ProjectPathMatcher.kt` と `ProjectPathMatcherImplTest.kt` が未整形で失敗した。
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+    - 実施記録: 整形後に再検証し、対象テスト 8 件も通過した。
+  - [x] コミット直前に `CI=true ./gradlew ktfmtCheck` を再実行する
+- [x] Task: 依存方向を確認する — `cf95527`
+  - [x] `domain/ProjectPathMatcher.kt` に `com.intellij.*` と `java.nio.file.Files` の import がないことを確認する
+    - 実施記録: 該当 import なし。
+  - [x] `infra/ProjectPathMatcherImpl.kt` が上位レイヤー（`App`、`UI`）を参照していないことを確認する（`architecture_rules.md:74`）
+    - 実施記録: 上位レイヤーと `com.intellij.*` の参照なし。`Domain` の `ProjectPath` と `ProjectPathMatcher` のみに依存する。
+- [x] Task: 変更をコミットする — `cf95527`
+  - [x] ステージして `feat(infra): Match project paths by file system identity` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
 - [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
   - [ ] 変更ファイルへ対応するテストが存在することを確認する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
