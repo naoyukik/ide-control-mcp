@@ -20,7 +20,7 @@ UI (toolWindow, actions)
 - `UI`: ツールウィンドウ、アクション、ダイアログ。表示と入力の変換だけを担う。
 - `App`: ユースケースの調整。`ProjectService` などの IntelliJ サービスが該当する。
 - `Domain`: IDE に依存しない純粋な Kotlin コード。MCP のプロトコル定義や操作モデルを含む。
-- `Infra`: IntelliJ Platform API と外部通信の実装。Domain のインターフェースを実装する。
+- `Infra`: IntelliJ Platform API と外部通信の実装。Domain のインターフェースを実装する。ファイル I/O や外部アクセスを行うクラスは、Domain にインターフェースを定義し、Infra の実装クラスがそれを実装する。具象クラスのみを Infra に置き Domain へインターフェースを置かない形は、この層定義に反するため採用しない。
 
 ## 禁止事項
 
