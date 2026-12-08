@@ -208,6 +208,20 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: ともに成功した。
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 45d80cc]` を記録する
 
+## Phase: Review Fixes
+
+- [x] Task: Apply review suggestions — `8497c7b`
+  - [x] High: `ProjectPathMatcherImpl` の大小文字違いパスに対する `Path.equals` 短絡を防ぐテストを red で追加する
+    - 実施記録: `ProjectPathMatcherImplTest` と `IntelliJProjectCloserTest` にディレクトリ削除後の大小文字違いパスを検証するテストを追加した。red では matcher が一致を返し、closer が `Closed` を返して失敗した。
+  - [x] High: 文字列表現が等しい場合のみ短絡し、それ以外は存在確認を挟んでから `Files.isSameFile` を呼ぶよう修正する
+    - 実施記録: `ProjectPathMatcherImpl.matches` に文字列表現の一致による短絡と両パスの存在確認を追加した。Windows の `WindowsPath.equals` が大小文字を無視する旨をコメントに明記した。
+  - [x] Low: `ProjectPath` のクラスコメントを実装と一致する表現へ修正する
+    - 実施記録: `ProjectPathMatcher` によるファイルシステムの実体比較で判定する旨へ修正した。
+  - [x] `CI=true ./gradlew ktfmtCheck`、`test`、`check`、`verifyPlugin` を実行し、コミット直前に `ktfmtCheck` を再実行する
+    - 実施記録: `ktfmtFormat` の後に `ktfmtCheck` が成功。`test`、`check`、`verifyPlugin` も成功し、全 100 テストが通過した。Plugin Verifier は Compatible。
+  - [x] `fix(conductor): Apply review suggestions for track 'パス等価判定をファイルシステム実態に基づく方式へ変更'` をコミットし、`git notes` で検証レポートを付与する
+    - 実施記録: `8497c7b` をコミットし、`git notes` で検証レポートを付与した。
+
 ## macOS 実機検証（未実施）
 
 今回のトラックでは実施しない。ユーザーの決定により Windows (NTFS) による代理検証を行い、macOS での動作は未検証として `evidence_report.md` に記録する。macOS の実機を利用できるようになった時点で、次の手順で検証する。
