@@ -2,7 +2,7 @@
 
 トラック `path-equivalence_20261206`（Issue #38）に対する `autonomous-researcher` Step 1-4 の実施記録である。本レポートは `spec.md` と `plan.md` の裏付けとして作成する。
 
-状態: Step 1 から Step 4 までを記録した。ユーザーは 2026-12-07 に `spec.md` と `plan.md` を承認した。第 8 節の Windows による代理検証の記録は、検証を実施した時点（Phase 4）で追記する。
+状態: Step 1 から Step 4 までを記録した。ユーザーは 2026-12-07 に `spec.md` と `plan.md` を承認した。第 9 節に Phase 4 の検証記録を追記した。macOS (APFS) は未検証のままである。
 
 ## 1. Discovery Summary (Step 1)
 
@@ -168,3 +168,13 @@ Q1 と Q2 の決定により、`ProjectPath` の等価意味論と `close` の�
   - 参照した JDK ソースは `jdk21u` の `master` である。IDE がバンドルする JBR と同一の実装であるかは実装時に確認する。
   - `ThreadingAssertions.assertBackgroundThread()` がテスト環境で実際に例外を投げるかは未確認である。`EDT.isDisableEdtChecks()` が真の場合は投げない。実装時の red で確認する。
   - ネットワークドライブや切断されたドライブ上のプロジェクトでは `stat` が遅延する可能性がある。EDT 外で実行することで UI への影響は回避できるが、ツール応答が遅れる。
+
+## 9. Phase 4 の検証記録（2026-12-08 追記）
+
+- **ユーザーの判断**: Windows (NTFS) による代理検証について、ユーザーが「検証終了でよい」と明示した。これをもって Phase 4 の検証を完了とする。
+- **手順の提示と承認**: `plan.md` の Phase 4 に定める 9 ステップを 2026-12-07 に HQ へ提示し、ユーザーの承認を得た。
+- **個別項目の成否**: 9 ステップのそれぞれについて、成功・失敗の結果は HQ へ伝わっていない。したがって本節では個別項目の成否を記録しない。推測で埋めない。
+- **自動検証の実績**: Phase 1 から Phase 3 の TDD において、`ProjectPathTest`、`ProjectPathMatcherImplTest`、`IntelliJProjectCloserTest` をはじめとする全テストが通過した。各 Phase で `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` が成功し、Plugin Verifier は Compatible であった。
+- **Q1 の選択による影響**: Windows で大小文字の異なるパスを指定した場合、変更前は文字列比較だけで一致していたが、変更後はディレクトリが実際に存在する場合だけ一致する。プロジェクトを開いたままディレクトリを削除した状態で大小文字の異なるパスを指定すると `ProjectNotFound` になる。
+- **macOS (APFS) の扱い**: 未検証である。問題がないとは断定しない。APFS 上での `Files.isSameFile` の動作、大小文字の異なるパスによる終了、大小文字違いの別ディレクトリが終了しないことについては、macOS の実機を利用できるようになった時点で検証が必要である。
+- **別件の MCP 接続事象**: ACP 接続時にツール一覧が空になる事象が観測されたが、ユーザーの判断によりいったん保留とする。CLI 系で動作すれば十分とし、本トラックでは追加のデバッグと修正を行わない。本節はその決定の記録であり、パス等価判定の検証結果ではない。
