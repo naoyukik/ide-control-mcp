@@ -99,6 +99,28 @@ class ProjectPathMatcherImplTest {
     }
 
     @Test
+    fun `大小文字が異なる存在しないパスは一致しない`() {
+        val dir = createTempDir()
+        val name = "DeletedCaseProbe"
+        val child = Files.createDirectory(dir.resolve(name))
+        val alternate = child.resolveSibling(name.lowercase()).toString()
+        val caseInsensitivePaths =
+            try {
+                Files.isSameFile(child, Path.of(alternate))
+            } catch (_: IOException) {
+                false
+            }
+        assumeTrue(
+            "大小文字を区別するファイルシステムのためスキップする",
+            caseInsensitivePaths,
+        )
+
+        Files.delete(child)
+
+        assertFalse(matcher.matches(ProjectPath(alternate), child.toString()))
+    }
+
+    @Test
     fun `シンボリックリンクを経由したパスは一致する`() {
         val dir = createTempDir()
         val target = Files.createDirectory(dir.resolve("target"))

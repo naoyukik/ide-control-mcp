@@ -150,6 +150,28 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         }
     }
 
+    fun testCloseByCaseDifferentPathToDeletedDirectoryReturnsProjectNotFound() {
+        val project = createAndOpenExtraProject()
+        val basePath = Path.of(project.basePath!!)
+        val alternate = basePath.resolveSibling(basePath.fileName.toString().uppercase()).toString()
+        val sameEntity =
+            try {
+                Files.isSameFile(basePath, Path.of(alternate))
+            } catch (_: IOException) {
+                false
+            }
+        assumeTrue("大小文字を区別するファイルシステムのためスキップする", sameEntity)
+
+        com.intellij.openapi.util.io.NioFiles.deleteRecursively(basePath)
+
+        val outcome = closeOnBackgroundThread(ProjectPath(alternate))
+
+        assertTrue(
+            "Expected ProjectNotFound but was $outcome",
+            outcome is ProjectCloseOutcome.ProjectNotFound,
+        )
+    }
+
     fun testCloseBySymlinkPathReturnsClosed() {
         val project = createAndOpenExtraProject()
         val basePath = Path.of(project.basePath!!)
