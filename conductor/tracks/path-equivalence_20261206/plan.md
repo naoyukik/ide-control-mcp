@@ -184,7 +184,7 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: HQ へ最終報告する際に明記する。`evidence_report.md` にも将来の実機検証が必要であると記録済み。
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: a8c07c9]` を記録する
 
-## Phase 5: Conductor ドキュメントの更新
+## Phase 5: Conductor ドキュメントの更新 [checkpoint: 45d80cc]
 
 - [x] Task: `conductor/product.md` を更新する — `45d80cc`
   - [x] `close_project` のパス一致について、ファイルシステムの実態に基づく比較で対象を解決することを反映する
@@ -201,10 +201,12 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] ステージして `docs(conductor): Record file system based project path matching` をコミットする
   - [x] `git notes add` でタスクの要約をコミットへ付与する
   - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] `conductor/product.md` の記述が実装と一致することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） — `45d80cc`
+  - [x] `conductor/product.md` の記述が実装と一致することを確認する
+    - 実施記録: `ProjectPath` と `ProjectPathMatcherImpl` による実体比較の実装と一致する。macOS 未検証の記述は `evidence_report.md` 第 9 節と一致する。
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+    - 実施記録: ともに成功した。
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: 45d80cc]` を記録する
 
 ## macOS 実機検証（未実施）
 
