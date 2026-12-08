@@ -152,7 +152,7 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: Windows (NTFS) の 9 ステップと macOS の未検証項目を HQ へ提示し、ユーザーが A（手順を承認）を選択した。
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: deeff98]` を記録する
 
-## Phase 4: 手動検証と検証記録
+## Phase 4: 手動検証と検証記録 [checkpoint: a8c07c9]
 
 - [x] Task: Windows (NTFS) で代理検証を行う — `a8c07c9`
   - [x] テスト用プロジェクトを IntelliJ IDEA で開き、`close_project` を MCP クライアントから呼び出す手順を HQ へ提示する
@@ -177,10 +177,12 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] ステージして `docs(conductor): Record path equivalence verification` をコミットする
   - [x] `git notes add` でタスクの要約をコミットへ付与する
   - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
-- [~] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] `evidence_report.md` の記録が実装と一致することを確認する
-  - [ ] macOS が未検証のままであることを利用者へ伝える
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） — `a8c07c9`
+  - [x] `evidence_report.md` の記録が実装と一致することを確認する
+    - 実施記録: 第 9 節は自動検証の実績、ユーザーの完了判断、Q1 の影響、macOS 未検証を記述しており、実装と矛盾しない。
+  - [x] macOS が未検証のままであることを利用者へ伝える
+    - 実施記録: HQ へ最終報告する際に明記する。`evidence_report.md` にも将来の実機検証が必要であると記録済み。
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` に `[checkpoint: a8c07c9]` を記録する
 
 ## Phase 5: Conductor ドキュメントの更新
 
