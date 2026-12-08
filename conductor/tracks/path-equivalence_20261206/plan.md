@@ -186,17 +186,21 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
 
 ## Phase 5: Conductor ドキュメントの更新
 
-- [ ] Task: `conductor/product.md` を更新する
-  - [ ] `close_project` のパス一致について、ファイルシステムの実態に基づく比較で対象を解決することを反映する
-  - [ ] macOS での動作が未検証であることを記載する
-- [ ] Task: `conductor/tech-stack.md` を確認する
-  - [ ] 依存の追加がないことを確認し、更新不要である旨を記録する
-- [ ] Task: コミット前の書式検証と再チェックを行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、コミット直前に再実行する
-- [ ] Task: 変更をコミットする
-  - [ ] ステージして `docs(conductor): Record file system based project path matching` をコミットする
-  - [ ] `git notes add` でタスクの要約をコミットへ付与する
-  - [ ] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
+- [x] Task: `conductor/product.md` を更新する — `45d80cc`
+  - [x] `close_project` のパス一致について、ファイルシステムの実態に基づく比較で対象を解決することを反映する
+    - 実施記録: 文字列比較ではなくファイルシステム上の実体比較で対象を特定する旨を記載した。
+  - [x] macOS での動作が未検証であることを記載する
+    - 実施記録: APFS は未検証であり、実機での検証が必要である旨を記載した。
+- [x] Task: `conductor/tech-stack.md` を確認する — `45d80cc`
+  - [x] 依存の追加がないことを確認し、更新不要である旨を記録する
+    - 実施記録: `java.nio.file.Files` は JDK 標準で、`ThreadingAssertions` は IDE バンドル版である。新規依存はなく、`tech-stack.md` の更新は不要である。
+- [x] Task: コミット前の書式検証と再チェックを行う — `45d80cc`
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行し、コミット直前に再実行する
+    - 実施記録: コミット時と直前の再実行の双方で成功した。
+- [x] Task: 変更をコミットする — `45d80cc`
+  - [x] ステージして `docs(conductor): Record file system based project path matching` をコミットする
+  - [x] `git notes add` でタスクの要約をコミットへ付与する
+  - [x] `plan.md` の該当タスクを `[x]` に更新し、コミットハッシュを記録してコミットする
 - [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
   - [ ] `conductor/product.md` の記述が実装と一致することを確認する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
