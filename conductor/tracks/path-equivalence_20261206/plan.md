@@ -221,6 +221,15 @@ Issue #38 および [spec.md](./spec.md) に基づく実装計画である。各
     - 実施記録: `ktfmtFormat` の後に `ktfmtCheck` が成功。`test`、`check`、`verifyPlugin` も成功し、全 100 テストが通過した。Plugin Verifier は Compatible。
   - [x] `fix(conductor): Apply review suggestions for track 'パス等価判定をファイルシステム実態に基づく方式へ変更'` をコミットし、`git notes` で検証レポートを付与する
     - 実施記録: `8497c7b` をコミットし、`git notes` で検証レポートを付与した。
+- [x] Task: Apply PR #44 review comments — `3619a5b`
+  - [x] `IntelliJProjectCloserTest` の大小文字違いテストが実際に異なる表記を使うことを red で確認し、大文字を含むパスへ修正する
+    - 実施記録: `alternate != basePath.toString()` の検証を追加した red で「大小文字が異なるパスを使用する」が失敗し、同一表記しか検証していなかったことを確認した。`uppercase()` へ変更して green を確認した。
+  - [x] EDT 例外テストの期待型を `RuntimeExceptionWithAttachments` へ限定し、冗長な `assertNotNull` を削除する
+    - 実施記録: テスト実行時に型が解決され、9 件すべてが通過した。
+  - [x] `CI=true ./gradlew ktfmtCheck`、`test`、`check`、`verifyPlugin` を実行し、コミット直前に `ktfmtCheck` を再実行する
+    - 実施記録: コミット直前の `ktfmtCheck` を含むすべての検証が成功。全 100 テストが通過。Plugin Verifier は Compatible。
+  - [x] テスト修正をコミットし、Short SHA を本タスクへ記録する
+    - 実施記録: `3619a5b` をコミットし、`git notes` で検証レポートを付与した。
 
 ## macOS 実機検証（未実施）
 
