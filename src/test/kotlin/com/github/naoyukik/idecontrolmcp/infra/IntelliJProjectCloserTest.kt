@@ -4,6 +4,7 @@ import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.intellij.ide.impl.OpenProjectTask
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.diagnostic.RuntimeExceptionWithAttachments
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.project.VetoableProjectManagerListener
@@ -117,10 +118,10 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         val project = createAndOpenExtraProject()
         val closer = IntelliJProjectCloser()
 
-        val thrown =
-            assertThrows(Throwable::class.java) { closer.close(ProjectPath(project.basePath!!)) }
+        assertThrows(RuntimeExceptionWithAttachments::class.java) {
+            closer.close(ProjectPath(project.basePath!!))
+        }
 
-        assertNotNull("EDT call must throw", thrown)
         assertTrue(
             "Project must remain open when called from EDT",
             ProjectManager.getInstance().openProjects.contains(project),
@@ -130,7 +131,8 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
     fun testCloseByCaseDifferentPathFollowsFileSystem() {
         val project = createAndOpenExtraProject()
         val basePath = Path.of(project.basePath!!)
-        val alternate = basePath.resolveSibling(basePath.fileName.toString().lowercase()).toString()
+        val alternate = basePath.resolveSibling(basePath.fileName.toString().uppercase()).toString()
+        assertTrue("大小文字が異なるパスを使用する", alternate != basePath.toString())
         val sameEntity =
             try {
                 Files.isSameFile(basePath, Path.of(alternate))
