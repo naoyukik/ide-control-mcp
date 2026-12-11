@@ -7,13 +7,13 @@
 - [x] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` で整形して再チェックする (9416268)
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (9416268)
 
-## Phase 2: 起動時のポート選択ロジック
+## Phase 2: 起動時のポート選択ロジック [checkpoint: 8e4bac9]
 
-- [ ] Task: 保存値と空き判定から選択結果を導く Domain ロジックを TDD で追加する
-- [ ] Task: HQ 決定（保存値優先・使用中はエラー・全候補使用中はエラー）を Domain テストで固定する
-- [ ] Task: `McpServerService` の起動時に選択ロジックを組み込み、失敗時はエラーを出力して起動しない
-- [ ] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 保存値と空き判定から選択結果を導く Domain ロジックを TDD で追加する (a21d258)
+- [x] Task: HQ 決定（保存値優先・使用中はエラー・全候補使用中はエラー）を Domain テストで固定する (c6db361)
+- [x] Task: `McpServerService` の起動時に選択ロジックを組み込み、失敗時はエラーを出力して起動しない (8e4bac9)
+- [x] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする (8e4bac9)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (8e4bac9)
 
 ## Phase 3: 永続化と検証
 
