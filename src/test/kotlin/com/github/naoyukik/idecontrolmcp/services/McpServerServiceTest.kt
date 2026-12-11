@@ -2,7 +2,9 @@ package com.github.naoyukik.idecontrolmcp.services
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
+import com.github.naoyukik.idecontrolmcp.infra.FakeMcpServerPortAvailability
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.DefaultLogger
@@ -42,6 +44,80 @@ class McpServerServiceTest : BasePlatformTestCase() {
             scope.cancel()
         } finally {
             super.tearDown()
+        }
+    }
+
+    fun testRequestStartSelectsDefaultPortAndPersistsIt() {
+        val startedPorts = mutableListOf<Int>()
+        val availability = FakeMcpServerPortAvailability()
+        replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(listOf(McpServerEndpoint.DEFAULT_PORT), startedPorts)
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, availability.lastCheckedPort)
+    }
+
+    fun testRequestStartUsesSavedPortWithoutSearchingOthers() {
+        settings.port = 45678
+        val startedPorts = mutableListOf<Int>()
+        val availability = FakeMcpServerPortAvailability()
+        replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(listOf(45678), startedPorts)
+        assertEquals(45678, availability.lastCheckedPort)
+    }
+
+    fun testRequestStartFailsAndKeepsSavedPortWhenItIsInUse() {
+        withRecordingLogger {
+            settings.port = 45678
+            val startedPorts = mutableListOf<Int>()
+            val availability = FakeMcpServerPortAvailability().apply { available = false }
+            replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+            val result = service.requestStart()
+
+            assertFalse(result)
+            waitForState(McpServerState.FAILED)
+            assertTrue(startedPorts.isEmpty())
+            assertEquals(45678, settings.port)
+            assertEquals(45678, availability.lastCheckedPort)
+        }
+    }
+
+    fun testRequestStartFailsWithoutStartingWhenAllCandidatesAreInUse() {
+        withRecordingLogger {
+            val startedPorts = mutableListOf<Int>()
+            val availability = FakeMcpServerPortAvailability().apply { available = false }
+            replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+            val result = service.requestStart()
+
+            assertFalse(result)
+            waitForState(McpServerState.FAILED)
+            assertTrue(startedPorts.isEmpty())
+            assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+        }
+    }
+
+    fun testPortSelectionFailureIsLoggedAsError() {
+        withRecordingLogger { logger ->
+            settings.port = 45678
+            val availability = FakeMcpServerPortAvailability().apply { available = false }
+            replaceServiceWithLifecycle(
+                recordingLifecycle(mutableListOf()),
+                availability,
+            )
+
+            service.requestStart()
+            waitForState(McpServerState.FAILED)
+
+            assertTrue(logger.messages.any { it.contains("in use") })
         }
     }
 
@@ -461,10 +537,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
     }
 
     fun testApplyEnabledLogsStateChanges() {
-        val logger = RecordingLogger()
-        val previousFactory = Logger.getFactory()
-        Logger.setFactory(RecordingLoggerFactory(logger))
-        try {
+        withRecordingLogger { logger ->
             service.applyEnabled(true)
             waitForState(McpServerState.RUNNING)
 
@@ -483,19 +556,38 @@ class McpServerServiceTest : BasePlatformTestCase() {
                 },
             )
             assertTrue(logger.messages.any { it.startsWith("MCP server disabled at ") })
-        } finally {
-            Logger.setFactory(previousFactory)
         }
     }
 
-    private fun replaceServiceWithLifecycle(lifecycle: McpServerLifecycle) {
+    private fun replaceServiceWithLifecycle(
+        lifecycle: McpServerLifecycle,
+        availability: McpServerPortAvailability = FakeMcpServerPortAvailability(),
+    ) {
         Disposer.dispose(service)
         scope.cancel()
         ApplicationManager.getApplication()
             .replaceService(McpServerLifecycle::class.java, lifecycle, testRootDisposable)
+        ApplicationManager.getApplication()
+            .replaceService(
+                McpServerPortAvailability::class.java,
+                availability,
+                testRootDisposable,
+            )
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         service = McpServerService(scope)
     }
+
+    private fun recordingLifecycle(startedPorts: MutableList<Int>): McpServerLifecycle =
+        object : McpServerLifecycle {
+            override val isRunning: Boolean
+                get() = false
+
+            override fun start(port: Int) {
+                startedPorts.add(port)
+            }
+
+            override fun stop() = Unit
+        }
 
     private fun waitForState(expected: McpServerState) {
         val deadline = System.currentTimeMillis() + 10_000
@@ -515,10 +607,25 @@ class McpServerServiceTest : BasePlatformTestCase() {
         fail("Condition was not met within 10 seconds")
     }
 
+    private fun <T> withRecordingLogger(block: (RecordingLogger) -> T): T {
+        val logger = RecordingLogger()
+        val previousFactory = Logger.getFactory()
+        Logger.setFactory(RecordingLoggerFactory(logger))
+        try {
+            return block(logger)
+        } finally {
+            Logger.setFactory(previousFactory)
+        }
+    }
+
     private class RecordingLogger : DefaultLogger("test") {
         val messages = Collections.synchronizedList(mutableListOf<String>())
 
         override fun info(message: String) {
+            messages.add(message)
+        }
+
+        override fun error(message: String) {
             messages.add(message)
         }
     }

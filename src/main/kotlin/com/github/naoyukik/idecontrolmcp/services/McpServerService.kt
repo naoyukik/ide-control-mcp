@@ -2,6 +2,10 @@ package com.github.naoyukik.idecontrolmcp.services
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPort
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPortSelection
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPortSelector
 import com.github.naoyukik.idecontrolmcp.domain.McpServerState
 import com.github.naoyukik.idecontrolmcp.domain.McpServerStateModel
 import com.intellij.openapi.Disposable
@@ -27,6 +31,7 @@ class McpServerService(
     private val stateModel = McpServerStateModel()
     private val lifecycle: McpServerLifecycle = service()
     private val settings: McpServerSettingsService = service()
+    private val availability: McpServerPortAvailability = service()
     private val disposed = AtomicBoolean(false)
     private val lock = Any()
 
@@ -57,7 +62,18 @@ class McpServerService(
             activeStartDone = startDone
             waitForStop = activeStopDone
         }
-        val port = settings.port
+        val selection = McpServerPortSelector.select(settings.savedPortOrNull(), availability)
+        val port =
+            when (selection) {
+                is McpServerPortSelection.Selected -> selection.port.value
+                is McpServerPortSelection.Failed -> {
+                    thisLogger().error(portSelectionFailureMessage(selection))
+                    stateModel.markFailed()
+                    startDone.complete(Unit)
+                    return false
+                }
+            }
+        settings.saveSelectedPort(McpServerPort(port))
         currentPort = port
 
         coroutineScope.launch {
@@ -141,6 +157,21 @@ class McpServerService(
             if (requestStop()) {
                 thisLogger().info("MCP server disabled at ${McpServerEndpoint.url(port)}")
             }
+        }
+    }
+
+    /** 選択失敗の理由をログへ出力する文言を組み立てる。 */
+    private fun portSelectionFailureMessage(failure: McpServerPortSelection.Failed): String {
+        val savedPort = failure.savedPort
+        return if (savedPort != null) {
+            "Configured MCP server port ${savedPort.value} is in use. " +
+                "Startup aborted without changing the saved port."
+        } else {
+            val first = McpServerPortSelector.FIRST_CANDIDATE.value
+            val last = McpServerPortSelector.LAST_CANDIDATE.value
+            val tried = failure.checkedPorts.joinToString { it.value.toString() }
+            "No available MCP server port between $first and $last. Tried $tried. " +
+                "Startup aborted without saving a port."
         }
     }
 
