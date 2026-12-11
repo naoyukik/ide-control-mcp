@@ -55,6 +55,22 @@ class McpServerPortSelectorTest {
     }
 
     @Test
+    fun `保存値が 65501 で使用中でも 65502 へ逃げない`() {
+        val availability = StubAvailability(65501)
+
+        val result = McpServerPortSelector.select(McpServerPort.DEFAULT, availability)
+
+        assertEquals(
+            McpServerPortSelection.Failed(
+                McpServerPort.DEFAULT,
+                listOf(McpServerPort.DEFAULT),
+            ),
+            result,
+        )
+        assertEquals(listOf(65501), availability.checked)
+    }
+
+    @Test
     fun `探索範囲は 65501 から 65535 までである`() {
         assertEquals(65501, McpServerPortSelector.FIRST_CANDIDATE.value)
         assertEquals(65535, McpServerPortSelector.LAST_CANDIDATE.value)
