@@ -1,8 +1,10 @@
 package com.github.naoyukik.idecontrolmcp.services
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
+import com.github.naoyukik.idecontrolmcp.domain.McpServerPort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,6 +34,57 @@ class McpServerSettingsServiceTest {
         settings.loadState(state)
 
         assertEquals(4321, settings.port)
+    }
+
+    @Test
+    fun `未設定時は保存値なしとして扱う`() {
+        val settings = McpServerSettingsService()
+
+        assertFalse(settings.hasSavedPort)
+        assertNull(settings.savedPortOrNull())
+    }
+
+    @Test
+    fun `設定したポートは保存値として扱う`() {
+        val settings = McpServerSettingsService()
+        settings.port = 4321
+
+        assertTrue(settings.hasSavedPort)
+        assertEquals(McpServerPort(4321), settings.savedPortOrNull())
+    }
+
+    @Test
+    fun `復元したポートは保存値として扱う`() {
+        val settings = McpServerSettingsService()
+        val state = McpServerSettingsService.State()
+        state.port = 4321
+
+        settings.loadState(state)
+
+        assertTrue(settings.hasSavedPort)
+        assertEquals(McpServerPort(4321), settings.savedPortOrNull())
+    }
+
+    @Test
+    fun `範囲外の保存値も既定値へ正規化して保存値として扱う`() {
+        val settings = McpServerSettingsService()
+        val state = McpServerSettingsService.State()
+        state.port = 0
+
+        settings.loadState(state)
+
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+        assertTrue(settings.hasSavedPort)
+    }
+
+    @Test
+    fun `選択したポートが永続化用の状態へ反映される`() {
+        val settings = McpServerSettingsService()
+
+        settings.saveSelectedPort(McpServerPort(50000))
+
+        assertEquals(50000, settings.getState().port)
+        assertEquals(McpServerPort(50000), settings.savedPortOrNull())
     }
 
     @Test
