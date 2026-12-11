@@ -15,10 +15,10 @@
 - [x] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする (8e4bac9)
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (8e4bac9)
 
-## Phase 3: 永続化と検証
+## Phase 3: 永続化と検証 [checkpoint: 09efacc]
 
-- [ ] Task: 設定サービスの保存値有無を追跡し、選択ポートを永続化する
-- [ ] Task: 再起動後も保存値が優先されることをテストで確認する
-- [ ] Task: `CI=true ./gradlew test` / `check` / `verifyPlugin` を実行する
-- [ ] Task: コミット前に再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 設定サービスの保存値有無を追跡し、選択ポートを永続化する (41f8233)
+- [x] Task: 再起動後も保存値が優先されることをテストで確認する (09efacc)
+- [x] Task: `CI=true ./gradlew test` / `check` / `verifyPlugin` を実行する (09efacc)
+- [x] Task: コミット前に再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する (09efacc)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (09efacc)
