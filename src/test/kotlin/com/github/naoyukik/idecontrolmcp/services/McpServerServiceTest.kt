@@ -73,6 +73,35 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(45678, availability.lastCheckedPort)
     }
 
+    fun testRequestStartUsesPortRestoredFromSavedState() {
+        settings.loadState(McpServerSettingsService.State().apply { port = 45678 })
+        val startedPorts = mutableListOf<Int>()
+        val availability = FakeMcpServerPortAvailability()
+        replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        assertEquals(listOf(45678), startedPorts)
+        assertEquals(45678, availability.lastCheckedPort)
+    }
+
+    fun testRestoredPortInUseIsNotChangedToAnotherPort() {
+        withRecordingLogger {
+            settings.loadState(McpServerSettingsService.State().apply { port = 45678 })
+            val startedPorts = mutableListOf<Int>()
+            val availability = FakeMcpServerPortAvailability().apply { available = false }
+            replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
+
+            service.requestStart()
+
+            waitForState(McpServerState.FAILED)
+            assertTrue(startedPorts.isEmpty())
+            assertEquals(45678, settings.port)
+            assertEquals(45678, availability.lastCheckedPort)
+        }
+    }
+
     fun testRequestStartFailsAndKeepsSavedPortWhenItIsInUse() {
         withRecordingLogger {
             settings.port = 45678
