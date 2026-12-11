@@ -1,11 +1,11 @@
 # Plan: Issue #37
 
-## Phase 1: 既定値の変更
+## Phase 1: 既定値の変更 [checkpoint: 9416268]
 
 - [x] Task: `McpServerPort.DEFAULT` を 3000 から 65501 へ変更する (Red / Green) (ef649b1)
-- [~] Task: 関連テストの期待値を 65501 へ更新する
-- [ ] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` で整形して再チェックする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 関連テストの期待値を 65501 へ更新する (9416268)
+- [x] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら `CI=true ./gradlew ktfmtFormat` で整形して再チェックする (9416268)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (9416268)
 
 ## Phase 2: 起動時のポート選択ロジック
 
