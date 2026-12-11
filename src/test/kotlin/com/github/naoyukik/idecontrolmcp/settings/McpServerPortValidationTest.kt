@@ -26,7 +26,7 @@ class McpServerPortValidationTest {
     fun `空きポートは適用可能と判定する`() {
         val availability = StubPortAvailability()
 
-        assertTrue(McpServerPortValidation.canApply(4000, 3000, false, availability))
+        assertTrue(McpServerPortValidation.canApply(4000, 65501, false, availability))
     }
 
     @Test
@@ -34,7 +34,7 @@ class McpServerPortValidationTest {
         val availability = StubPortAvailability()
         availability.available = false
 
-        assertFalse(McpServerPortValidation.canApply(4000, 3000, false, availability))
+        assertFalse(McpServerPortValidation.canApply(4000, 65501, false, availability))
     }
 
     @Test
