@@ -50,7 +50,12 @@ class McpServerService(
     var currentPort: Int = McpServerEndpoint.DEFAULT_PORT
         private set
 
-    /** 起動を要求する。状態を実際に変更した場合のみ true を返す。 */
+    /**
+     * 起動を要求する。要求を受け付けた場合のみ true を返す。
+     *
+     * ポート選択は起動コルーチン内で直前の停止完了後に行う。停止完了前の空き判定では自サーバーが使用中のポートを 占有中と誤判定するためである。選択に失敗した場合はエラーを出力して
+     * FAILED へ遷移する。
+     */
     fun requestStart(): Boolean {
         if (disposed.get()) return false
         val token = Any()
@@ -62,25 +67,30 @@ class McpServerService(
             activeStartDone = startDone
             waitForStop = activeStopDone
         }
-        val selection = McpServerPortSelector.select(settings.savedPortOrNull(), availability)
-        val port =
-            when (selection) {
-                is McpServerPortSelection.Selected -> selection.port.value
-                is McpServerPortSelection.Failed -> {
-                    thisLogger().error(portSelectionFailureMessage(selection))
-                    stateModel.markFailed()
-                    startDone.complete(Unit)
-                    return false
-                }
-            }
-        settings.saveSelectedPort(McpServerPort(port))
-        currentPort = port
 
         coroutineScope.launch {
-            // 直前の停止が完了するまで待ち、起動と停止の順序を保証する。
+            // 直前の停止が完了するまで待ち、起動と停止の順序を保証する。ポート選択も停止完了後に行う。
             waitForStop?.await()
+            var port: Int? = null
             try {
-                lifecycle.start(port)
+                if (disposed.get()) return@launch
+                val selection =
+                    McpServerPortSelector.select(settings.savedPortOrNull(), availability)
+                val selectedPort =
+                    when (selection) {
+                        is McpServerPortSelection.Selected -> selection.port.value
+                        is McpServerPortSelection.Failed -> {
+                            if (disposed.get() || isSuperseded(token)) return@launch
+                            thisLogger().error(portSelectionFailureMessage(selection))
+                            stateModel.markFailed()
+                            return@launch
+                        }
+                    }
+                if (isSuperseded(token)) return@launch
+                settings.saveSelectedPort(McpServerPort(selectedPort))
+                currentPort = selectedPort
+                port = selectedPort
+                lifecycle.start(selectedPort)
                 // dispose は起動コルーチン自身が停止を完了させる。停止要求は別コルーチンが処理する。
                 if (disposed.get()) {
                     lifecycle.stop()
@@ -88,7 +98,8 @@ class McpServerService(
                 }
                 if (isSuperseded(token)) return@launch
                 stateModel.markRunning()
-                thisLogger().info("MCP server started at ${McpServerEndpoint.url(port)}")
+                thisLogger()
+                    .info("MCP server started at ${McpServerEndpoint.url(port ?: currentPort)}")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -100,7 +111,7 @@ class McpServerService(
                 stateModel.markFailed()
                 thisLogger()
                     .warn(
-                        "Failed to start MCP server at ${McpServerEndpoint.url(port)}",
+                        "Failed to start MCP server at ${McpServerEndpoint.url(port ?: currentPort)}",
                         e,
                     )
             } finally {

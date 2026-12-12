@@ -109,9 +109,10 @@ class McpServerServiceTest : BasePlatformTestCase() {
             val availability = FakeMcpServerPortAvailability().apply { available = false }
             replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
 
+            // ポート選択は非同期に行われるため、起動要求自体は受理される。
             val result = service.requestStart()
 
-            assertFalse(result)
+            assertTrue(result)
             waitForState(McpServerState.FAILED)
             assertTrue(startedPorts.isEmpty())
             assertEquals(45678, settings.port)
@@ -125,12 +126,15 @@ class McpServerServiceTest : BasePlatformTestCase() {
             val availability = FakeMcpServerPortAvailability().apply { available = false }
             replaceServiceWithLifecycle(recordingLifecycle(startedPorts), availability)
 
+            // ポート選択は非同期に行われるため、起動要求自体は受理される。
             val result = service.requestStart()
 
-            assertFalse(result)
+            assertTrue(result)
             waitForState(McpServerState.FAILED)
             assertTrue(startedPorts.isEmpty())
             assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+            assertFalse(settings.hasSavedPort)
+            assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.getState().port)
         }
     }
 
@@ -148,6 +152,49 @@ class McpServerServiceTest : BasePlatformTestCase() {
 
             assertTrue(logger.messages.any { it.contains("in use") })
         }
+    }
+
+    fun testRestartWaitsForStopBeforeSelectingPort() {
+        settings.port = 45678
+        val boundPort = AtomicInteger(-1)
+        val stopEntered = AtomicBoolean(false)
+        val allowStop = CountDownLatch(1)
+        val startedPorts = Collections.synchronizedList(mutableListOf<Int>())
+        val lifecycle =
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = boundPort.get() >= 0
+
+                override fun start(port: Int) {
+                    startedPorts.add(port)
+                    boundPort.set(port)
+                }
+
+                override fun stop() {
+                    stopEntered.set(true)
+                    allowStop.await(5, TimeUnit.SECONDS)
+                    boundPort.set(-1)
+                }
+            }
+        val availability =
+            object : McpServerPortAvailability {
+                override fun isAvailable(port: Int): Boolean = boundPort.get() != port
+            }
+        replaceServiceWithLifecycle(lifecycle, availability)
+
+        service.requestStart()
+        waitForState(McpServerState.RUNNING)
+
+        service.requestStop()
+        waitUntil { stopEntered.get() }
+
+        // 停止が完了する前に再起動を要求しても、ポート選択は停止完了後に行われるため自己ポートを占有中と誤判定しない。
+        val accepted = service.requestStart()
+        allowStop.countDown()
+
+        assertTrue(accepted)
+        waitForState(McpServerState.RUNNING)
+        assertEquals(listOf(45678, 45678), startedPorts.toList())
     }
 
     fun testFirstStartRequestStartsServer() {
