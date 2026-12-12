@@ -1,0 +1,265 @@
+name: conductor-development
+description: Conductor track development loop (plan, human checkpoint, implement, review-fix x3) for ide-control-mcp Issue 46
+max_steps: 12
+initial_step: plan
+
+schemas:
+  conductor-review: conductor-review
+
+steps:
+  - name: plan
+    persona: planner
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      You are the plan step of conductor-development. Create or update only the
+      conductor track documents under conductor/tracks/ for the track named in
+      the task: spec.md (requirements), plan.md (phases and tasks), and
+      evidence_report.md (discovery findings plus an explicit unresolved
+      questions list under a heading for unresolved items). Do not create or
+      edit any file outside conductor/tracks/. Do not implement code. Do not
+      update conductor/tracks.md. If the target track or a requirement is
+      unclear, record it in the unresolved list instead of guessing silently.
+    quality_gates:
+      - "Before finishing, run git status --short and confirm every changed path is under conductor/tracks/."
+    rules:
+      - condition: "Planning complete"
+        next: human-checkpoint
+        interactive_only: true
+        requires_user_input: true
+      - condition: "Planning complete"
+        next: implement
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: human-checkpoint
+    persona: planner
+    edit: false
+    requires_user_input: true
+    instruction: |
+      Present the plan step outputs to the human: the target track, the spec
+      and plan summary, the evidence findings, and especially the unresolved
+      questions list. The human input given to this step is the decision. If
+      the human approved, or supplied decisions that only need recording,
+      finish with Checkpoint approved. If the human requested changes to the
+      scope or the track documents, finish with Checkpoint changes requested.
+      Do not edit files.
+    rules:
+      - condition: "Checkpoint approved"
+        next: implement
+      - condition: "Checkpoint changes requested"
+        next: plan
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: implement
+    persona: coder
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      Implement the conductor track task(s) named in the task and plan. Follow
+      conductor/workflow.md and conductor/code_styleguides/architecture_rules.md:
+      TDD (red, green, refactor), respect layer dependency direction, and do
+      not change dependencies or the tech stack without recording it first.
+      Work only within the plan scope. Do not git commit or push; TAKT manages
+      git output. Before finishing, run the verification commands the plan
+      requires, including CI=true ./gradlew ktfmtCheck (run ktfmtFormat and
+      re-check if it fails) and the relevant tests. Report what changed and
+      which commands passed or failed.
+    quality_gates:
+      - "Before finishing, run CI=true ./gradlew ktfmtCheck; if it fails, run CI=true ./gradlew ktfmtFormat and confirm ktfmtCheck passes."
+    rules:
+      - condition: "Implementation complete"
+        next: review1
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: review1
+    persona: coding-reviewer
+    edit: false
+    structured_output:
+      schema_ref: conductor-review
+    instruction: |
+      Review the current change against the task, the track spec and plan, and
+      {review_scope}. Review from the conductor-review perspective:
+      correctness, regressions, security, missing tests, architecture rule
+      violations, and scope creep. Do not edit files. Output exactly one JSON
+      object matching the conductor-review schema and nothing else. findings
+      holds one string per finding; each string starts with a Conventional
+      Comments label (issue, suggestion, nitpick, question, thought, chore,
+      todo, note) followed by (blocking or non-blocking, severity:
+      low|medium|high, frequency: always|often|sometimes|rarely), then
+      file:line, the concrete problem, and the fix direction. question
+      findings are only for decisions the user must make. remaining_count is
+      the total number of findings and blocking_count is the number marked
+      blocking. verdict is APPROVED only when no issue or suggestion findings
+      remain; otherwise NEEDS_FIX. When there are no findings, use an empty
+      findings array, zero counts, and APPROVED.
+    rules:
+      - condition: "Approved"
+        next: COMPLETE
+      - condition: "Needs fix"
+        next: fix1
+
+  - name: fix1
+    persona: coder
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      You receive the full review findings in the previous response (structured
+      JSON with verdict, remaining_count, blocking_count, and findings). Fix
+      every finding labeled issue or suggestion, blocking and non-blocking.
+      Leave every question finding unchanged and list it as awaiting user
+      judgment in your response. Ignore nitpick findings except minor
+      documentation typos, which you may fix. Ignore thought, chore, todo, and
+      note findings unless one blocks the task. Make the smallest correcting
+      change and do not change unrelated files. Do not git commit or push.
+      Before finishing, rerun the verification the review asked for, including
+      CI=true ./gradlew ktfmtCheck when Kotlin files changed.
+    rules:
+      - condition: "Fix complete"
+        next: review2
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: review2
+    persona: coding-reviewer
+    edit: false
+    structured_output:
+      schema_ref: conductor-review
+    instruction: |
+      Review the current change against the task, the track spec and plan, and
+      {review_scope}. Review from the conductor-review perspective:
+      correctness, regressions, security, missing tests, architecture rule
+      violations, and scope creep. Do not edit files. Output exactly one JSON
+      object matching the conductor-review schema and nothing else. findings
+      holds one string per finding; each string starts with a Conventional
+      Comments label (issue, suggestion, nitpick, question, thought, chore,
+      todo, note) followed by (blocking or non-blocking, severity:
+      low|medium|high, frequency: always|often|sometimes|rarely), then
+      file:line, the concrete problem, and the fix direction. question
+      findings are only for decisions the user must make. remaining_count is
+      the total number of findings and blocking_count is the number marked
+      blocking. verdict is APPROVED only when no issue or suggestion findings
+      remain; otherwise NEEDS_FIX. When there are no findings, use an empty
+      findings array, zero counts, and APPROVED.
+    rules:
+      - condition: "Approved"
+        next: COMPLETE
+      - condition: "Needs fix"
+        next: fix2
+
+  - name: fix2
+    persona: coder
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      You receive the full review findings in the previous response (structured
+      JSON with verdict, remaining_count, blocking_count, and findings). Fix
+      every finding labeled issue or suggestion, blocking and non-blocking.
+      Leave every question finding unchanged and list it as awaiting user
+      judgment in your response. Ignore nitpick findings except minor
+      documentation typos, which you may fix. Ignore thought, chore, todo, and
+      note findings unless one blocks the task. Make the smallest correcting
+      change and do not change unrelated files. Do not git commit or push.
+      Before finishing, rerun the verification the review asked for, including
+      CI=true ./gradlew ktfmtCheck when Kotlin files changed.
+    rules:
+      - condition: "Fix complete"
+        next: review3
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: review3
+    persona: coding-reviewer
+    edit: false
+    structured_output:
+      schema_ref: conductor-review
+    instruction: |
+      Review the current change against the task, the track spec and plan, and
+      {review_scope}. Review from the conductor-review perspective:
+      correctness, regressions, security, missing tests, architecture rule
+      violations, and scope creep. Do not edit files. Output exactly one JSON
+      object matching the conductor-review schema and nothing else. findings
+      holds one string per finding; each string starts with a Conventional
+      Comments label (issue, suggestion, nitpick, question, thought, chore,
+      todo, note) followed by (blocking or non-blocking, severity:
+      low|medium|high, frequency: always|often|sometimes|rarely), then
+      file:line, the concrete problem, and the fix direction. question
+      findings are only for decisions the user must make. remaining_count is
+      the total number of findings and blocking_count is the number marked
+      blocking. verdict is APPROVED only when no issue or suggestion findings
+      remain; otherwise NEEDS_FIX. When there are no findings, use an empty
+      findings array, zero counts, and APPROVED.
+    rules:
+      - condition: "Approved"
+        next: COMPLETE
+      - condition: "Needs fix"
+        next: fix3
+
+  - name: fix3
+    persona: coder
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      You receive the full review findings in the previous response (structured
+      JSON with verdict, remaining_count, blocking_count, and findings). Fix
+      every finding labeled issue or suggestion, blocking and non-blocking.
+      Leave every question finding unchanged and list it as awaiting user
+      judgment in your response. Ignore nitpick findings except minor
+      documentation typos, which you may fix. Ignore thought, chore, todo, and
+      note findings unless one blocks the task. Make the smallest correcting
+      change and do not change unrelated files. Do not git commit or push.
+      Before finishing, rerun the verification the review asked for, including
+      CI=true ./gradlew ktfmtCheck when Kotlin files changed.
+    rules:
+      - condition: "Fix complete"
+        next: review4
+      - condition: "Cannot proceed"
+        next: ABORT
+
+  - name: review4
+    persona: coding-reviewer
+    edit: false
+    structured_output:
+      schema_ref: conductor-review
+    instruction: |
+      Review the current change against the task, the track spec and plan, and
+      {review_scope}. Review from the conductor-review perspective:
+      correctness, regressions, security, missing tests, architecture rule
+      violations, and scope creep. Do not edit files. Output exactly one JSON
+      object matching the conductor-review schema and nothing else. findings
+      holds one string per finding; each string starts with a Conventional
+      Comments label (issue, suggestion, nitpick, question, thought, chore,
+      todo, note) followed by (blocking or non-blocking, severity:
+      low|medium|high, frequency: always|often|sometimes|rarely), then
+      file:line, the concrete problem, and the fix direction. question
+      findings are only for decisions the user must make. remaining_count is
+      the total number of findings and blocking_count is the number marked
+      blocking. verdict is APPROVED only when no issue or suggestion findings
+      remain; otherwise NEEDS_FIX. When there are no findings, use an empty
+      findings array, zero counts, and APPROVED. This is the final review
+      after three fix round trips; report all remaining findings honestly.
+    rules:
+      - condition: "Approved"
+        next: COMPLETE
+      - condition: "Needs fix"
+        next: escalate
+        interactive_only: true
+        requires_user_input: true
+      - condition: "Needs fix"
+        next: ABORT
+
+  - name: escalate
+    persona: coding-reviewer
+    edit: false
+    requires_user_input: true
+    instruction: |
+      Human checkpoint after three review/fix round trips. Summarize the
+      remaining findings from the previous response (verdict,
+      remaining_count, blocking_count, and each finding) and the verification
+      state. The human input given to this step is the decision record. Do not
+      edit files. Finish when the decision is recorded.
+    rules:
+      - condition: "Human decision recorded"
+        next: ABORT

@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": {
+      "type": "string",
+      "enum": ["APPROVED", "NEEDS_FIX"],
+      "description": "APPROVED only when no issue or suggestion findings remain. NEEDS_FIX otherwise."
+    },
+    "remaining_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of remaining findings across all Conventional Comments labels."
+    },
+    "blocking_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Number of remaining findings marked blocking."
+    },
+    "findings": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "One string per finding. Each string starts with a Conventional Comments label and includes blocking or non-blocking plus severity and frequency, for example: issue (blocking, severity: high, frequency: always): path:line message"
+    }
+  },
+  "required": ["verdict", "remaining_count", "blocking_count", "findings"],
+  "additionalProperties": false
+}

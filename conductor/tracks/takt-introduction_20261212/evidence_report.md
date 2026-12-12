@@ -119,3 +119,45 @@ TAKT は conductor と併用する形で条件付き導入する。conductor を
 - `CI=true ./gradlew test` は成功した（`BUILD SUCCESSFUL in 31s`）。
 - `CI=true ./gradlew check` は成功した。
 - 本トラックで Kotlin コードは変更していないため、TDD の Red / Green と新規テスト作成は適用しない。
+
+## Phase 4: conductor-development ワークフローの作成
+
+### ループ上限の実装方法
+
+- `docs/workflows.md` と TAKT `0.80.0` の実装を確認した。`when()` の状態参照の接頭辞は `context.`、`structured.`、`effect.`、`companion.` のみであり、ステップ実行回数を数える参照先はなかった。`{step_iteration}` はプロンプト変数であり、条件式からは参照できない。
+- `loop_monitors` は周期の完了回数を閾値で検出し、判定後に履歴をリセットする。そのため、往復の総数を絶対に 3 回へ制限する保証にはならない。主たる上限としては採用しなかった。
+- 採用した仕組みは決定論的な展開である。`review1` → `fix1` → `review2` → `fix2` → `review3` → `fix3` → `review4` とし、往復は最大 3 回に構造で制限した。各レビューで `Approved` なら `COMPLETE` へ短絡する。
+- 最終レビューでも `Needs fix` の場合は `escalate` の human checkpoint（対話時のみ）で停止し、非対話時は `ABORT` へ進む。`max_steps` は 12 とし、最悪経路の 11 実行（plan、human-checkpoint、implement、review と fix の 3 往復、最終 review、escalate）を収め、予備を 1 つ持たせた。超過時は TAKT の `exceeded` で停止する。
+
+### human checkpoint の実装
+
+- plan の完了後は、`interactive_only: true` かつ `requires_user_input: true` のルールで `human-checkpoint` へ進む。非対話時は当該ルールを飛ばし、`implement` へ進むフォールバックルールを持つ。
+- `human-checkpoint` で変更要求が出た場合は `plan` へ戻す。承認の場合は `implement` へ進む。
+
+### persona とモデルの対応
+
+- persona は組み込みカタログの `planner`、`coder`、`coding-reviewer` を使った。`takt workflow inspect` は各ステップの persona、編集可否、provider、model、構造化出力の解決結果を表示した。
+- モデル対応は `.takt/config.yaml` の `provider_routing.personas` で指定した。`planner` と `coding-reviewer` は `opencode-go/glm-5.4` と `variant: high`、`coder` は `opencode-go/muse-ember-1.1-free` である。グローバルな `model` はフォールバックとして維持した。
+- 新しい `runtime.yaml` 方式ではなく legacy の `provider_routing` を採用した。`runtime.yaml` の provider セクションは `config.yaml` の legacy 設定と混在できないため、`provider: opencode` を維持する本設定と両立しない。legacy の `provider_routing` は TAKT `0.80.0` のドキュメントでもサポート対象である。
+- OpenCode 組み込み agent の選択は指定しなかった。ドキュメントで確認できた `opencode` の provider_options は `variant`、`skills`、`allowed_tools`、`guards`、`readonly_directories` であり、agent 選択の項目はなかった（agent の項目は kiro の例にのみあった）。そのため、モデルと variant の対応を persona 解決の正とし、この制約を記録する。
+
+### plan ステップの編集許可の制約
+
+- plan ステップは `edit: true` とし、`conductor/tracks/` 配下のみを編集対象とする指示と、変更範囲を確認する quality gate（AI 指示）で制限した。
+- 理由は、TAKT の `edit: false` が編集ツールをステップ単位で除去するため、パス単位の許可はエンジンでは表現できないからである。パス制限は指示レベルの制約であり、エンジンによる強制ではない。
+- `conductor/tracks.md` は許可範囲外であるため、plan ステップでは更新しない。
+
+### review の構造化出力
+
+- カスタムスキーマ `.takt/schemas/conductor-review.json` を追加した。`verdict`、`remaining_count`、`blocking_count`、`findings` を持ち、`findings` の各要素は Conventional Comments ラベルと blocking／non-blocking、severity、frequency を含む文字列である。
+- ルーティングは PoC で実証済みの意味ラベル判定（`Approved`、`Needs fix`）を使った。`when(structured...)` による決定論的ルーティングは、今回は実タスク実行を行わないため主経路には採用しなかった。
+- fix ステップは前ステップの構造化出力の全文を受け取り、`issue` と `suggestion` を修正し、`question` はユーザー判断待ちとして残し、`nitpick` は軽微なドキュメント誤記の以外を対象外とする。
+
+### 検証結果
+
+- PoC と同じ隔離方法で TAKT `0.80.0` を `.takt-poc/` へローカルインストールし（グローバルインストールなし）、`takt workflow doctor conductor-development` を実行した。結果は `Workflow OK` だった。
+- `takt workflow inspect conductor-development` は全ステップの persona の解決、モデル解決、編集可否、スキーマ参照を表示した。
+- 実タスクでの通し実行は行っていない。fix ループの実確認は初回実利用時に行う。
+- `.takt/config.yaml` の `provider: opencode`、`language: ja`、`auto_pr: false` は維持した。カスタムスクリプトと MCP の許可ポリシーは追加しておらず、既定の拒否を維持した。
+- `.takt/workflows/poc.yaml` は削除し、`.takt/workflows/conductor-development.yaml` に置き換えた。
+- 一時ディレクトリ `.takt-poc/` は削除する。リポジトリには `.takt/` の設定、ワークフロー、スキーマのみを残す。
