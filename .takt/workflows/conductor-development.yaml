@@ -12,6 +12,9 @@ steps:
     edit: true
     required_permission_mode: edit
     instruction: |
+      At the very start of this step, invoke the `conductor-new-track` skill
+      and follow it. If that skill cannot be loaded in this runtime, state so
+      in evidence_report.md and follow conductor/workflow.md directly.
       You are the plan step of conductor-development. Create or update only the
       conductor track documents under conductor/tracks/ for the track named in
       the task: spec.md (requirements), plan.md (phases and tasks), and
@@ -57,6 +60,10 @@ steps:
     edit: true
     required_permission_mode: edit
     instruction: |
+      At the very start of this step, invoke the `conductor-implement` skill
+      and follow its procedure together with the instructions below. If that
+      skill cannot be loaded in this runtime, state so in the track evidence
+      and follow conductor/workflow.md directly.
       Implement the conductor track task(s) named in the task and plan. Follow
       conductor/workflow.md and conductor/code_styleguides/architecture_rules.md:
       TDD (red, green, refactor), respect layer dependency direction, and do
@@ -80,10 +87,14 @@ steps:
     structured_output:
       schema_ref: conductor-review
     instruction: |
-      Review the current change against the task, the track spec and plan, and
-      {review_scope}. Review from the conductor-review perspective:
-      correctness, regressions, security, missing tests, architecture rule
-      violations, and scope creep. Do not edit files. Output exactly one JSON
+      This step is a self-review executed after implement (or after a fix), not
+      a separate human review. At the very start, invoke the
+      `conductor-review` skill and review from its perspective. Review the
+      current change against the task, the track spec and plan, and
+      {review_scope}: correctness, regressions, security, missing tests,
+      architecture rule violations, and scope creep. Label every finding with
+      a Conventional Comments label plus blocking or non-blocking and severity
+      (and frequency), as the schema below requires. Do not edit files. Output exactly one JSON
       object matching the conductor-review schema and nothing else. findings
       holds one string per finding; each string starts with a Conventional
       Comments label (issue, suggestion, nitpick, question, thought, chore,
@@ -112,8 +123,17 @@ steps:
       Leave every question finding unchanged and list it as awaiting user
       judgment in your response. Ignore nitpick findings except minor
       documentation typos, which you may fix. Ignore thought, chore, todo, and
-      note findings unless one blocks the task. Make the smallest correcting
-      change and do not change unrelated files. Do not git commit or push.
+      note findings unless one blocks the task. If fixing a finding is
+      genuinely large in scope (it would expand beyond the plan scope or
+      require substantial new work), defer that single finding instead:
+      create a GitHub Issue in the ide-control-mcp repository for it using the
+      `github-creating-issues` skill format (title: '<type>: <Japanese
+      description>'; body with Background/Purpose, a Tasks checklist, and
+      Goal), cite the created issue number in your response, and do not fix
+      that finding in this step. Defer only when the scope is genuinely large;
+      findings within the plan scope must be fixed here. Make the smallest
+      correcting change and do not change unrelated files. Do not git commit
+      or push.
       Before finishing, rerun the verification the review asked for, including
       CI=true ./gradlew ktfmtCheck when Kotlin files changed.
     rules:
@@ -128,10 +148,14 @@ steps:
     structured_output:
       schema_ref: conductor-review
     instruction: |
-      Review the current change against the task, the track spec and plan, and
-      {review_scope}. Review from the conductor-review perspective:
-      correctness, regressions, security, missing tests, architecture rule
-      violations, and scope creep. Do not edit files. Output exactly one JSON
+      This step is a self-review executed after implement (or after a fix), not
+      a separate human review. At the very start, invoke the
+      `conductor-review` skill and review from its perspective. Review the
+      current change against the task, the track spec and plan, and
+      {review_scope}: correctness, regressions, security, missing tests,
+      architecture rule violations, and scope creep. Label every finding with
+      a Conventional Comments label plus blocking or non-blocking and severity
+      (and frequency), as the schema below requires. Do not edit files. Output exactly one JSON
       object matching the conductor-review schema and nothing else. findings
       holds one string per finding; each string starts with a Conventional
       Comments label (issue, suggestion, nitpick, question, thought, chore,
@@ -160,8 +184,17 @@ steps:
       Leave every question finding unchanged and list it as awaiting user
       judgment in your response. Ignore nitpick findings except minor
       documentation typos, which you may fix. Ignore thought, chore, todo, and
-      note findings unless one blocks the task. Make the smallest correcting
-      change and do not change unrelated files. Do not git commit or push.
+      note findings unless one blocks the task. If fixing a finding is
+      genuinely large in scope (it would expand beyond the plan scope or
+      require substantial new work), defer that single finding instead:
+      create a GitHub Issue in the ide-control-mcp repository for it using the
+      `github-creating-issues` skill format (title: '<type>: <Japanese
+      description>'; body with Background/Purpose, a Tasks checklist, and
+      Goal), cite the created issue number in your response, and do not fix
+      that finding in this step. Defer only when the scope is genuinely large;
+      findings within the plan scope must be fixed here. Make the smallest
+      correcting change and do not change unrelated files. Do not git commit
+      or push.
       Before finishing, rerun the verification the review asked for, including
       CI=true ./gradlew ktfmtCheck when Kotlin files changed.
     rules:
@@ -176,10 +209,14 @@ steps:
     structured_output:
       schema_ref: conductor-review
     instruction: |
-      Review the current change against the task, the track spec and plan, and
-      {review_scope}. Review from the conductor-review perspective:
-      correctness, regressions, security, missing tests, architecture rule
-      violations, and scope creep. Do not edit files. Output exactly one JSON
+      This step is a self-review executed after implement (or after a fix), not
+      a separate human review. At the very start, invoke the
+      `conductor-review` skill and review from its perspective. Review the
+      current change against the task, the track spec and plan, and
+      {review_scope}: correctness, regressions, security, missing tests,
+      architecture rule violations, and scope creep. Label every finding with
+      a Conventional Comments label plus blocking or non-blocking and severity
+      (and frequency), as the schema below requires. Do not edit files. Output exactly one JSON
       object matching the conductor-review schema and nothing else. findings
       holds one string per finding; each string starts with a Conventional
       Comments label (issue, suggestion, nitpick, question, thought, chore,
@@ -208,8 +245,17 @@ steps:
       Leave every question finding unchanged and list it as awaiting user
       judgment in your response. Ignore nitpick findings except minor
       documentation typos, which you may fix. Ignore thought, chore, todo, and
-      note findings unless one blocks the task. Make the smallest correcting
-      change and do not change unrelated files. Do not git commit or push.
+      note findings unless one blocks the task. If fixing a finding is
+      genuinely large in scope (it would expand beyond the plan scope or
+      require substantial new work), defer that single finding instead:
+      create a GitHub Issue in the ide-control-mcp repository for it using the
+      `github-creating-issues` skill format (title: '<type>: <Japanese
+      description>'; body with Background/Purpose, a Tasks checklist, and
+      Goal), cite the created issue number in your response, and do not fix
+      that finding in this step. Defer only when the scope is genuinely large;
+      findings within the plan scope must be fixed here. Make the smallest
+      correcting change and do not change unrelated files. Do not git commit
+      or push.
       Before finishing, rerun the verification the review asked for, including
       CI=true ./gradlew ktfmtCheck when Kotlin files changed.
     rules:
@@ -224,10 +270,14 @@ steps:
     structured_output:
       schema_ref: conductor-review
     instruction: |
-      Review the current change against the task, the track spec and plan, and
-      {review_scope}. Review from the conductor-review perspective:
-      correctness, regressions, security, missing tests, architecture rule
-      violations, and scope creep. Do not edit files. Output exactly one JSON
+      This step is a self-review executed after implement (or after a fix), not
+      a separate human review. At the very start, invoke the
+      `conductor-review` skill and review from its perspective. Review the
+      current change against the task, the track spec and plan, and
+      {review_scope}: correctness, regressions, security, missing tests,
+      architecture rule violations, and scope creep. Label every finding with
+      a Conventional Comments label plus blocking or non-blocking and severity
+      (and frequency), as the schema below requires. Do not edit files. Output exactly one JSON
       object matching the conductor-review schema and nothing else. findings
       holds one string per finding; each string starts with a Conventional
       Comments label (issue, suggestion, nitpick, question, thought, chore,

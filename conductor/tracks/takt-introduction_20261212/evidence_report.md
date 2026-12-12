@@ -161,3 +161,26 @@ TAKT は conductor と併用する形で条件付き導入する。conductor を
 - `.takt/config.yaml` の `provider: opencode`、`language: ja`、`auto_pr: false` は維持した。カスタムスクリプトと MCP の許可ポリシーは追加しておらず、既定の拒否を維持した。
 - `.takt/workflows/poc.yaml` は削除し、`.takt/workflows/conductor-development.yaml` に置き換えた。
 - 一時ディレクトリ `.takt-poc/` は削除する。リポジトリには `.takt/` の設定、ワークフロー、スキーマのみを残す。
+
+## Phase 5: conductor-development へのスキル使用指示の追加
+
+### 変更内容
+
+- plan ステップの instruction の冒頭へ、`conductor-new-track` スキルを開始時点で使用する指示を追加した。スキルを読み込めない実行環境では、その旨を evidence へ記録し `conductor/workflow.md` へ直接従うフォールバックも書いた。
+- implement ステップの instruction の冒頭へ、`conductor-implement` スキルを開始時点で使用する指示を追加した。フォールバックの扱いは plan と同様である。
+- review1 から review4 の instruction へ、implement の完了後に実行される自己レビューであることと、`conductor-review` スキルを使用することを追加した。出力では Conventional Comments ラベルと blocking／non-blocking、severity（および frequency）を付ける既存の指定を冒頭にも明記した。
+- fix1 から fix3 の instruction へ、labeling された指摘を修正することに加え、修正規模が大きい場合の後回し手順を追加した。具体的には、ide-control-mcp へ Issue を作成してその指摘を後回しにすることを可とし、Issue は `github-creating-issues` スキルの形式（タイトルは `type: 日本語の説明`、本文は背景・目的、タスクのチェックリスト、ゴール）で作成し、作成した Issue 番号を応答に引用するよう指定した。スコープが大きい場合に限ることと、計画範囲内の指摘はここで修正することも併記した。
+
+### 制約への対応
+
+- TAKT の opencode provider（v2）では環境スキルが既定で無効であり、Skill ツールは Phase 1 の呼び出しでのみ有効化できる。そのため `.takt/config.yaml` のトップレベル `provider_options.opencode` へ `skills.enabled: true` を追加した。これは persona とモデルの対応、`provider_routing`、`variant` の値を変更しない。カスタムスクリプトと MCP の許可ポリシーは追加しておらず、既定の拒否を維持した。
+- スキルを読み込めない実行環境向けに、instruction 側へフォールバック（evidence への記録と `conductor/workflow.md` への直接の準拠）を置いた。
+- review と fix の展開（review1 から review4、fix1 から fix3）と `max_steps: 12` は変更していない。persona とモデルの対応も変更していない。
+
+### 検証結果
+
+- PoC と同じ隔離方法で TAKT `0.80.0` を `.takt-poc/` へローカルインストールし（グローバルインストールなし）、`takt workflow doctor conductor-development` を実行した。結果は `Workflow OK` だった。
+- `takt workflow inspect conductor-development` は成功し、全ステップで instruction の解決（inline）、編集可否、モデル解決、構造化出力スキーマ参照を表示した。
+- TAKT の `loadProjectConfig` での確認では、`provider: opencode`、`language: ja`、`auto_pr: false`、`variant: max`、`skills.enabled: true`、coder の variant `max` が読み込まれ、カスタムスクリプトと MCP のポリシー項目は追加されていないことを確認した。
+- 実タスクでの通し実行は行っていない。fix ループの実確認は初回実利用時に行う。
+- 一時ディレクトリ `.takt-poc/` は削除する。

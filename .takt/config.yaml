@@ -5,6 +5,8 @@ auto_pr: false
 provider_options:
   opencode:
     variant: max
+    skills:
+      enabled: true
 provider_routing:
   personas:
     planner:
