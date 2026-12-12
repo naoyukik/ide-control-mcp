@@ -18,7 +18,7 @@ value class McpServerPort(val value: Int) {
 
         const val MIN = 1
         const val MAX = 65535
-        val DEFAULT = McpServerPort(3000)
+        val DEFAULT = McpServerPort(65501)
 
         /** ポート番号が有効範囲内かどうかを判定する。 */
         fun isValid(value: Int): Boolean = value in MIN..MAX

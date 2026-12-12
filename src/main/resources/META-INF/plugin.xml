@@ -32,5 +32,8 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.ProjectPathMatcher"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImpl"/>
     </extensions>
 </idea-plugin>
