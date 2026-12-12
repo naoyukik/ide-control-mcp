@@ -1,0 +1,4 @@
+provider: opencode
+model: opencode-go/muse-ember-1.1-free
+language: ja
+auto_pr: false
