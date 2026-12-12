@@ -27,9 +27,9 @@
 - [x] Task: `takt workflow doctor conductor-development` を隔離環境で実行して成功を確認する [d6c3d80]
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [d6c3d80]
 
-## Phase 5: conductor-development へのスキル使用指示の追加
+## Phase 5: conductor-development へのスキル使用指示の追加 [checkpoint: 0d0e184]
 
-- [ ] Task: plan、implement、review、fix の instruction へスキル使用指示を追加する
-- [ ] Task: スキル読み込みに必要な設定を確認し、制約と判断を evidence_report.md へ記録する
-- [ ] Task: `takt workflow doctor conductor-development` と inspect を隔離環境で実行する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: plan、implement、review、fix の instruction へスキル使用指示を追加する [0d0e184]
+- [x] Task: スキル読み込みに必要な設定を確認し、制約と判断を evidence_report.md へ記録する [0d0e184]
+- [x] Task: `takt workflow doctor conductor-development` と inspect を隔離環境で実行する [0d0e184]
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [0d0e184]
