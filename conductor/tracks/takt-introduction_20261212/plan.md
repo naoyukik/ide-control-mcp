@@ -1,0 +1,20 @@
+# Plan: Issue #46
+
+## Phase 1: 調査
+
+- [ ] Task: TAKT の README と `docs/workflows.md`、`docs/cli-reference.md`、`docs/configuration.md` を読む
+- [ ] Task: Node.js と Git のバージョン要件を確認する
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: 判断と PoC
+
+- [ ] Task: conductor トラック運用との置き換え／併用を判断する
+- [ ] Task: 設定方針を定義する（`.takt/workflows/`、provider `opencode`）
+- [ ] Task: 小規模 PoC を分離 worktree 上で実行する
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 3: 結論
+
+- [ ] Task: 導入／見送りの判断と根拠を記録する
+- [ ] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
