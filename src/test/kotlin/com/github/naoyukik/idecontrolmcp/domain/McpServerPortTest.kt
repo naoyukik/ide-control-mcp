@@ -30,7 +30,7 @@ class McpServerPortTest {
     }
 
     @Test
-    fun `既定値は 3000 である`() {
-        assertEquals(3000, McpServerPort.DEFAULT.value)
+    fun `既定値は 65501 である`() {
+        assertEquals(65501, McpServerPort.DEFAULT.value)
     }
 }

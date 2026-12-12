@@ -24,13 +24,13 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 
 プラグインは MCP Streamable HTTP サーバーを起動し、`close_project` ツールを公開する。クライアントからは次のエンドポイントへ接続する。
 
-- URL: `http://127.0.0.1:3000/mcp`
+- URL: `http://127.0.0.1:65501/mcp`
 - 待ち受け先: `127.0.0.1` のみ（ループバック）
 - トランスポート: MCP Streamable HTTP（Ktor CIO 上に SDK の `mcpStreamableHttp` をマウント）
 - 認証: なし。`Authorization` 検査や API キー検証は実装していない
 - セッション: `initialize` 応答の `mcp-session-id` をクライアントが以降の要求へ付与する。SDK が自動処理するため、設定ファイルへの記載は不要
 
-ポートは IDE の <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd> で変更できる。既定値は `3000` で、変更した場合は上記の URL のポートを合わせる。
+ポートは IDE の <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd> で変更できる。既定値は `65501` で、変更した場合は上記の URL のポートを合わせる。起動時に 65501 が使用中の場合は、空きポートが自動で選ばれて設定ファイルへ保存されます。
 
 ### OpenCode
 
@@ -43,7 +43,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
     "servers": {
       "ide-control-mcp": {
         "type": "remote",
-        "url": "http://127.0.0.1:3000/mcp",
+        "url": "http://127.0.0.1:65501/mcp",
         "oauth": false,
         "protocol": "legacy"
       }
@@ -57,7 +57,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 CLI で追加する場合は次のコマンドを実行し、その後に `oauth` と `protocol` を手動で設定する。
 
 ```bash
-opencode mcp add ide-control-mcp --global --url http://127.0.0.1:3000/mcp
+opencode mcp add ide-control-mcp --global --url http://127.0.0.1:65501/mcp
 ```
 
 ### Junie
@@ -68,7 +68,7 @@ opencode mcp add ide-control-mcp --global --url http://127.0.0.1:3000/mcp
 {
   "mcpServers": {
     "ide-control-mcp": {
-      "url": "http://127.0.0.1:3000/mcp"
+      "url": "http://127.0.0.1:65501/mcp"
     }
   }
 }

@@ -13,7 +13,7 @@ class McpServerEndpointTest {
     @Test
     fun `url は既定ポートでも合成できる`() {
         assertEquals(
-            "http://127.0.0.1:3000/mcp",
+            "http://127.0.0.1:65501/mcp",
             McpServerEndpoint.url(McpServerPort.DEFAULT.value),
         )
     }

@@ -11,7 +11,7 @@ class McpServerLifecycleTest {
         val lifecycle = FakeMcpServerLifecycle()
 
         assertFalse(lifecycle.isRunning)
-        lifecycle.start(3000)
+        lifecycle.start(65501)
         assertTrue(lifecycle.isRunning)
         lifecycle.stop()
         assertFalse(lifecycle.isRunning)

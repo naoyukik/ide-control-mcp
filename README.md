@@ -24,13 +24,13 @@ Kotlin uses ktfmt `kotlinlang-style` with 4-space indentation.
 
 The plugin starts an MCP Streamable HTTP server and exposes the `close_project` tool. Clients connect to the following endpoint.
 
-- URL: `http://127.0.0.1:3000/mcp`
+- URL: `http://127.0.0.1:65501/mcp`
 - Listening address: `127.0.0.1` only (loopback)
 - Transport: MCP Streamable HTTP (the SDK's `mcpStreamableHttp` mounted on Ktor CIO)
 - Authentication: none. No `Authorization` checks or API key validation are implemented.
 - Session: the client sends the `mcp-session-id` from the `initialize` response with subsequent requests. The SDK handles this automatically, so no configuration entry is needed.
 
-The port can be changed in <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>. The default is `3000`; update the URL above if you change it.
+The port can be changed in <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>. The default is `65501`; update the URL above if you change it. If 65501 is in use at startup, an available port is selected automatically and saved to the settings file.
 
 ### OpenCode
 
@@ -43,7 +43,7 @@ Place the configuration in `~/.config/opencode/opencode.json(c)`, or in a projec
     "servers": {
       "ide-control-mcp": {
         "type": "remote",
-        "url": "http://127.0.0.1:3000/mcp",
+        "url": "http://127.0.0.1:65501/mcp",
         "oauth": false,
         "protocol": "legacy"
       }
@@ -57,7 +57,7 @@ Use `remote` for `type`; `local` is for stdio servers. `oauth: false` and `proto
 To add the server from the CLI, run the command below. Set `oauth` and `protocol` manually afterward.
 
 ```bash
-opencode mcp add ide-control-mcp --global --url http://127.0.0.1:3000/mcp
+opencode mcp add ide-control-mcp --global --url http://127.0.0.1:65501/mcp
 ```
 
 ### Junie
@@ -68,7 +68,7 @@ Place the configuration in `.junie/mcp/mcp.json` or `~/.junie/mcp/mcp.json`.
 {
   "mcpServers": {
     "ide-control-mcp": {
-      "url": "http://127.0.0.1:3000/mcp"
+      "url": "http://127.0.0.1:65501/mcp"
     }
   }
 }

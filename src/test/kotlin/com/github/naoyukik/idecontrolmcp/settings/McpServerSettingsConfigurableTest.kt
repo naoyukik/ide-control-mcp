@@ -124,6 +124,27 @@ class McpServerSettingsConfigurableTest : BasePlatformTestCase() {
         assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
     }
 
+    fun testApplyWithoutEditingPortDoesNotMarkPortAsSaved() {
+        settings.enabled = false
+        setUpPanel()
+
+        configurable.apply()
+
+        assertFalse(settings.hasSavedPort)
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+    }
+
+    fun testApplyWithEditedPortMarksPortAsSaved() {
+        settings.enabled = false
+        setUpPanel()
+        portField().text = "4321"
+
+        configurable.apply()
+
+        assertTrue(settings.hasSavedPort)
+        assertEquals(4321, settings.port)
+    }
+
     fun testInitialValueShowsSavedEnabledState() {
         settings.enabled = false
         setUpPanel()
