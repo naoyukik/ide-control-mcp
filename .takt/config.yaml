@@ -1,0 +1,27 @@
+provider: opencode
+model: opencode-go/muse-ember-1.1-free
+language: ja
+auto_pr: false
+provider_options:
+  opencode:
+    variant: max
+provider_routing:
+  personas:
+    planner:
+      provider: opencode
+      model: opencode-go/glm-5.4
+      provider_options:
+        opencode:
+          variant: high
+    coder:
+      provider: opencode
+      model: opencode-go/muse-ember-1.1-free
+      provider_options:
+        opencode:
+          variant: max
+    coding-reviewer:
+      provider: opencode
+      model: opencode-go/glm-5.4
+      provider_options:
+        opencode:
+          variant: high
