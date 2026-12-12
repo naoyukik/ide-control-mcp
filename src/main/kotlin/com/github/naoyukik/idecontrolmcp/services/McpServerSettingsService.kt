@@ -29,8 +29,11 @@ class McpServerSettingsService : PersistentStateComponent<McpServerSettingsServi
             require(McpServerPort.isValid(value)) {
                 "Port must be between ${McpServerPort.MIN} and ${McpServerPort.MAX} but was $value"
             }
+            // 同値の書き戻しでは保存値として扱わない。未編集のまま設定画面を適用した場合に自動選択の機会を失わないため。
+            if (value != field) {
+                hasSavedPort = true
+            }
             field = value
-            hasSavedPort = true
         }
 
     /** MCP サーバーを有効にするかどうか。既定値は有効で、既存ユーザーの起動動作を変えない。 */
@@ -46,6 +49,8 @@ class McpServerSettingsService : PersistentStateComponent<McpServerSettingsServi
     /** 保存済みの状態を復元する。範囲外の値は既定値へ戻す。 */
     override fun loadState(state: State) {
         port = if (McpServerPort.isValid(state.port)) state.port else McpServerEndpoint.DEFAULT_PORT
+        // 設定ファイルが存在すること自体を保存値として扱う。同値の正規化でも自動選択へ逃がさない。
+        hasSavedPort = true
         enabled = state.enabled
     }
 
@@ -55,6 +60,8 @@ class McpServerSettingsService : PersistentStateComponent<McpServerSettingsServi
     /** 起動時に選択したポートを保存する。 */
     fun saveSelectedPort(port: McpServerPort) {
         this.port = port.value
+        // 選択したポートは値が既定値と同じでも保存値として扱う。
+        hasSavedPort = true
     }
 
     /** XML に記録される状態。既定値は新規インストール時と古い XML の両方に適用される。 */

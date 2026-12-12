@@ -78,6 +78,29 @@ class McpServerSettingsServiceTest {
     }
 
     @Test
+    fun `既定値と同じ値を設定しても保存値にならない`() {
+        val settings = McpServerSettingsService()
+
+        settings.port = McpServerEndpoint.DEFAULT_PORT
+
+        assertFalse(settings.hasSavedPort)
+        assertNull(settings.savedPortOrNull())
+    }
+
+    @Test
+    fun `選択した既定値ポートは保存値になる`() {
+        val settings = McpServerSettingsService()
+
+        settings.saveSelectedPort(McpServerPort(McpServerEndpoint.DEFAULT_PORT))
+
+        assertTrue(settings.hasSavedPort)
+        assertEquals(
+            McpServerPort(McpServerEndpoint.DEFAULT_PORT),
+            settings.savedPortOrNull(),
+        )
+    }
+
+    @Test
     fun `選択したポートが永続化用の状態へ反映される`() {
         val settings = McpServerSettingsService()
 

@@ -197,6 +197,27 @@ class McpServerServiceTest : BasePlatformTestCase() {
         assertEquals(listOf(45678, 45678), startedPorts.toList())
     }
 
+    fun testSelectedPortIsNotSavedWhenStartFails() {
+        val availability = FakeMcpServerPortAvailability()
+        val lifecycle =
+            object : McpServerLifecycle {
+                override val isRunning: Boolean
+                    get() = false
+
+                override fun start(port: Int) = throw IllegalStateException("Port is occupied")
+
+                override fun stop() = Unit
+            }
+        replaceServiceWithLifecycle(lifecycle, availability)
+
+        service.requestStart()
+        waitForState(McpServerState.FAILED)
+
+        assertFalse(settings.hasSavedPort)
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.port)
+        assertEquals(McpServerEndpoint.DEFAULT_PORT, settings.getState().port)
+    }
+
     fun testFirstStartRequestStartsServer() {
         service.requestStart()
 
@@ -626,11 +647,7 @@ class McpServerServiceTest : BasePlatformTestCase() {
                     it == "MCP server started at ${McpServerEndpoint.url(settings.port)}"
                 },
             )
-            assertTrue(
-                logger.messages.any {
-                    it == "MCP server enabled at ${McpServerEndpoint.url(settings.port)}"
-                },
-            )
+            assertTrue(logger.messages.any { it == "MCP server enabled" })
             assertTrue(logger.messages.any { it.startsWith("MCP server disabled at ") })
         }
     }

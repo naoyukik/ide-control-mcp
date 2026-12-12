@@ -30,7 +30,7 @@ The plugin starts an MCP Streamable HTTP server and exposes the `close_project` 
 - Authentication: none. No `Authorization` checks or API key validation are implemented.
 - Session: the client sends the `mcp-session-id` from the `initialize` response with subsequent requests. The SDK handles this automatically, so no configuration entry is needed.
 
-The port can be changed in <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>. The default is `65501`; update the URL above if you change it.
+The port can be changed in <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>. The default is `65501`; update the URL above if you change it. If 65501 is in use at startup, an available port is selected automatically and saved to the settings file.
 
 ### OpenCode
 

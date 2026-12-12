@@ -71,7 +71,7 @@ class McpServerService(
         coroutineScope.launch {
             // 直前の停止が完了するまで待ち、起動と停止の順序を保証する。ポート選択も停止完了後に行う。
             waitForStop?.await()
-            var port: Int? = null
+            var port = currentPort
             try {
                 if (disposed.get()) return@launch
                 val selection =
@@ -87,10 +87,11 @@ class McpServerService(
                         }
                     }
                 if (isSuperseded(token)) return@launch
-                settings.saveSelectedPort(McpServerPort(selectedPort))
-                currentPort = selectedPort
                 port = selectedPort
                 lifecycle.start(selectedPort)
+                // 起動に成功したポートだけを保存する。失敗した選択を保存すると次回以降も保存値として扱われ自動選択へ戻らない。
+                settings.saveSelectedPort(McpServerPort(selectedPort))
+                currentPort = selectedPort
                 // dispose は起動コルーチン自身が停止を完了させる。停止要求は別コルーチンが処理する。
                 if (disposed.get()) {
                     lifecycle.stop()
@@ -98,8 +99,7 @@ class McpServerService(
                 }
                 if (isSuperseded(token)) return@launch
                 stateModel.markRunning()
-                thisLogger()
-                    .info("MCP server started at ${McpServerEndpoint.url(port ?: currentPort)}")
+                thisLogger().info("MCP server started at ${McpServerEndpoint.url(port)}")
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -109,11 +109,7 @@ class McpServerService(
                 }
                 if (isSuperseded(token)) return@launch
                 stateModel.markFailed()
-                thisLogger()
-                    .warn(
-                        "Failed to start MCP server at ${McpServerEndpoint.url(port ?: currentPort)}",
-                        e,
-                    )
+                thisLogger().warn("Failed to start MCP server at ${McpServerEndpoint.url(port)}", e)
             } finally {
                 startDone.complete(Unit)
             }
@@ -161,7 +157,8 @@ class McpServerService(
         if (disposed.get()) return
         if (enabled) {
             if (requestStart()) {
-                thisLogger().info("MCP server enabled at ${McpServerEndpoint.url(currentPort)}")
+                // ポートは非同期に選択されるため確定前の URL を含めない。実際のポートは started ログで示す。
+                thisLogger().info("MCP server enabled")
             }
         } else {
             val port = currentPort
