@@ -13,8 +13,8 @@
 - [x] Task: 小規模 PoC を分離 worktree 上で実行する [4b6c519]
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [4b6c519]
 
-## Phase 3: 結論
+## Phase 3: 結論 [checkpoint: 80bbc63]
 
-- [ ] Task: 導入／見送りの判断と根拠を記録する
-- [ ] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: 導入／見送りの判断と根拠を記録する [80bbc63]
+- [x] Task: `CI=true ./gradlew ktfmtCheck` を実行し、未整形なら整形して再チェックする [80bbc63]
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [80bbc63]
