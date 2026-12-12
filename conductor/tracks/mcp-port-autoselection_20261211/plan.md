@@ -22,3 +22,9 @@
 - [x] Task: `CI=true ./gradlew test` / `check` / `verifyPlugin` を実行する (09efacc)
 - [x] Task: コミット前に再度 `CI=true ./gradlew ktfmtCheck` が成功することを確認する (09efacc)
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) (09efacc)
+
+## Phase: Review Fixes (conductor-review)
+
+- [x] Task: ポート選択を起動コルーチンの停止完了後へ移し、停止未完了時の再起動で自己ポートを誤判定しないことをテストで固定する (0023696)
+- [x] Task: 全候補使用中テストの「保存しない」アサーションを強める (0023696)
+- [x] Task: `CI=true ./gradlew test` / `check` / `verifyPlugin` を実行する (0023696)
