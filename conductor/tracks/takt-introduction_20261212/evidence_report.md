@@ -85,3 +85,37 @@
 - 成果物: PoC リポジトリ直下の `TAKT_POC.md` は 12 バイト（`takt poc ok\n`）で 1 行のみだった。レビューは「追跡済みファイルへの差分はなく、他のファイルを改変した形跡はない」と判定した。
 - 影響範囲: メインの worktree 直下には `TAKT_POC.md` は作成されなかった。PoC の変更は `.takt-poc/poc-repo` 内に限定された。実行後に `.takt-poc/` は削除し、再現に必要なワークフローと設定は本リポジトリの `.takt/` へ最小形で残す。
 - 観測事項: TAKT は実行時にステップごとの編集可否を適用し、レビュー判定を構造化出力で処理した。`--skip-git` によりブランチ作成、コミット、push は行われなかった。
+
+## Phase 3: 結論
+
+### 結論: 併用による条件付き導入
+
+TAKT は conductor と併用する形で条件付き導入する。conductor をトラック統治の正とし、TAKT は conductor タスクの任意実行エンジンとして試行する。
+
+根拠は次のとおりである。
+
+- 環境要件を満たす。Node.js `v24.22.1`、Git `2.56.1.windows.2`、OpenCode `v2.5.1` で、TAKT `0.80.0` の要件と `opencode` provider の前提を満たした。
+- 実 PoC で `plan` → `implement` → `review` → `COMPLETE` の遷移、ステップ別編集権限、構造化判定が Windows 環境で動作した。所要は 3 イテレーション、58.8 秒だった。
+- 既定の `.takt/.gitignore` により、実行生成物を追跡対象外にし、設定とワークフローだけを版管理できる。
+- TAKT のライセンスは MIT で、ビルド依存にしない運用（`.takt/` の設定ファイルのみ）であればプラグインのビルドと配布へ影響しない。
+
+条件と制限は次のとおりである。
+
+- `conductor/tracks.md`、`plan.md` の完了状態、コミット、checkpoint が統治の正である。TAKT の完了表示だけを根拠にタスクを完了扱いにしない。
+- `fix` ステップは doctor で検証したが未実行である。初回の実利用では `Needs fix` からの修正ループを必ず確認する。
+- 初期運用では `auto_pr: false` を維持し、TAKT から push と PR 作成を行わない。自動 PR の有効化は別途判断する。
+- `poc.yaml` は最小の試行用ワークフローである。実タスクへ使う前にプロジェクト向け（Kotlin / IntelliJ、ktfmt ゲート、テスト実行）へ一般化する。
+- カスタムスクリプト、command gate、machine check、MCP の許可ポリシーは既定の拒否を維持する。一つずつ必要性を判断して有効化する。
+- TAKT と SDK の導入は利用者環境ごとの作業である。本トラックではグローバルインストールを行わず、導入手順は `takt install opencode` を正とする。
+- モデル `opencode-go/muse-ember-1.1-free` は PoC 検証時の選択である。費用、速度、品質の観点で別モデルへ変更する場合は設定変更として記録する。
+
+### ビルド依存を確認した結果
+
+- `build.gradle.kts` と `settings.gradle.kts` は変更していない。TAKT への依存追加はない。
+
+### テストと書式ゲートの結果
+
+- `CI=true ./gradlew ktfmtCheck` は成功した。未整形ファイルはなく、`ktfmtFormat` は不要だった。
+- `CI=true ./gradlew test` は成功した（`BUILD SUCCESSFUL in 31s`）。
+- `CI=true ./gradlew check` は成功した。
+- 本トラックで Kotlin コードは変更していないため、TDD の Red / Green と新規テスト作成は適用しない。
