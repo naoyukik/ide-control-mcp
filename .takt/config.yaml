@@ -2,6 +2,9 @@ provider: opencode
 model: opencode-go/muse-ember-1.1-free
 language: ja
 auto_pr: false
+provider_options:
+  opencode:
+    variant: max
 provider_routing:
   personas:
     planner:
@@ -13,6 +16,9 @@ provider_routing:
     coder:
       provider: opencode
       model: opencode-go/muse-ember-1.1-free
+      provider_options:
+        opencode:
+          variant: max
     coding-reviewer:
       provider: opencode
       model: opencode-go/glm-5.4
