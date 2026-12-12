@@ -1,10 +1,10 @@
 # Plan: Issue #46
 
-## Phase 1: 調査
+## Phase 1: 調査 [checkpoint: 9dbe2fb]
 
-- [ ] Task: TAKT の README と `docs/workflows.md`、`docs/cli-reference.md`、`docs/configuration.md` を読む
-- [ ] Task: Node.js と Git のバージョン要件を確認する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: TAKT の README と `docs/workflows.md`、`docs/cli-reference.md`、`docs/configuration.md` を読む [9dbe2fb]
+- [x] Task: Node.js と Git のバージョン要件を確認する [9dbe2fb]
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [9dbe2fb]
 
 ## Phase 2: 判断と PoC
 
