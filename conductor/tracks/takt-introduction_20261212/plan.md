@@ -35,17 +35,17 @@
 - [x] Task: `takt workflow doctor conductor-development` と inspect を隔離環境で実行する [0d0e184]
 - [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [0d0e184]
 
-## Phase 6: PR #47 レビュー対応とワークフロー指示の追加
+## Phase 6: PR #47 レビュー対応とワークフロー指示の追加 [checkpoint: de667c1]
 
-- [ ] Task: review への PR コメント投稿と fix への PR コメント取得・返信の指示を追加する
-- [ ] Task: 指摘1: human-checkpoint を専用 condition ラベルによる入力ルールへ修正する
-- [ ] Task: 指摘2: 後回し指摘の verdict 除外と重複 Issue 防止を追加する
-- [ ] Task: 指摘3: plan 差し戻しの上限を決め max_steps を再計算する
-- [ ] Task: 指摘4: severity と frequency の語彙を labeling-review-comments スキル参照へ変更し、スキーマを整合させる
-- [ ] Task: 指摘5: review と fix の共通指示を部品へまとめる
-- [ ] Task: 指摘6: スキル追従の例外を指示へ明記し、TAKT 完了後の conductor 手順を記録する
-- [ ] Task: 指摘7: question のみの残存指摘を完了後に人間が確認する手順を追加する
-- [ ] Task: 指摘8: variant 変更コミット f6ab82f の記録を plan.md と evidence_report.md へ追記する
-- [ ] Task: 指摘9: evidence_report.md の誤記と完了形でない文言を修正する
-- [ ] Task: doctor と inspect を隔離環境で実行する
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: review への PR コメント投稿と fix への PR コメント取得・返信の指示を追加する [de667c1]
+- [x] Task: 指摘1: human-checkpoint を専用 condition ラベルによる入力ルールへ修正する [de667c1]
+- [x] Task: 指摘2: 後回し指摘の verdict 除外と重複 Issue 防止を追加する [de667c1]
+- [x] Task: 指摘3: plan 差し戻しの上限を決め max_steps を再計算する [de667c1]
+- [x] Task: 指摘4: severity と frequency の語彙を labeling-review-comments スキル参照へ変更し、スキーマを整合させる [de667c1]
+- [x] Task: 指摘5: review と fix の共通指示を部品へまとめる [de667c1]
+- [x] Task: 指摘6: スキル追従の例外を指示へ明記し、TAKT 完了後の conductor 手順を記録する [de667c1]
+- [x] Task: 指摘7: question のみの残存指摘を完了後に人間が確認する手順を追加する [de667c1]
+- [x] Task: 指摘8: variant 変更コミット f6ab82f の記録を plan.md と evidence_report.md へ追記する [de667c1]
+- [x] Task: 指摘9: evidence_report.md の誤記と完了形でない文言を修正する [de667c1]
+- [x] Task: doctor と inspect を隔離環境で実行する [de667c1]
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) [de667c1]
