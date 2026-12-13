@@ -307,6 +307,10 @@ Before marking any task complete, verify:
     beforeEach/afterEach).
 -   Mock external dependencies.
 -   Test both success and failure cases.
+-   Do not use org.junit.Assume (assumeTrue) in BasePlatformTestCase
+    subclasses. Return early when a precondition does not hold instead.
+    AssumptionViolatedException is treated as a skip by the JUnit4 runner
+    but reported as a failure in JUnit3-style execution.
 
 ### Integration Testing
 

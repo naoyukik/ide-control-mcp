@@ -19,7 +19,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 
 class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
@@ -162,7 +161,10 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
             } catch (_: IOException) {
                 false
             }
-        assumeTrue("大小文字を区別するファイルシステムのためスキップする", sameEntity)
+        // 大小文字を区別するファイルシステムでは大文字違いのパスが別パスになり前提が成立しない。
+        // BasePlatformTestCase では org.junit.Assume の失敗が skip
+        // にならず失敗として報告されるため、前提条件が成立しない環境では早期リターンでテスト本体を終了する。
+        if (!sameEntity) return
 
         com.intellij.openapi.util.io.NioFiles.deleteRecursively(basePath)
 
@@ -190,7 +192,9 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
             } catch (_: SecurityException) {
                 false
             }
-        assumeTrue("シンボリックリンクを作成できない環境のためスキップする", created)
+        // シンボリックリンクを作成できない環境では前提が成立しない。BasePlatformTestCase では org.junit.Assume の失敗が skip
+        // にならず失敗として報告されるため、早期リターンでテスト本体を終了する。
+        if (!created) return
 
         val outcome = closeOnBackgroundThread(ProjectPath(link.toString()))
 
