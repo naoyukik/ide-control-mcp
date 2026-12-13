@@ -30,7 +30,7 @@ dependencies {
         exclude(group = "org.jetbrains.kotlinx", module = "kotlinx-coroutines-core-jvm")
     }
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-io-core:0.9.3")
     implementation("io.github.oshai:kotlin-logging:8.0.7")
     implementation("org.slf4j:slf4j-api:2.0.20")
 
