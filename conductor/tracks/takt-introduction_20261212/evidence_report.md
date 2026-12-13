@@ -151,7 +151,7 @@ TAKT は conductor と併用する形で条件付き導入する。conductor を
 
 - カスタムスキーマ `.takt/schemas/conductor-review.json` を追加した。`verdict`、`remaining_count`、`blocking_count`、`findings` を持ち、`findings` の各要素は Conventional Comments ラベルと blocking／non-blocking、severity、frequency を含む文字列である。
 - ルーティングは PoC で実証済みの意味ラベル判定（`Approved`、`Needs fix`）を使った。`when(structured...)` による決定論的ルーティングは、今回は実タスク実行を行わないため主経路には採用しなかった。
-- fix ステップは前ステップの構造化出力の全文を受け取り、`issue` と `suggestion` を修正し、`question` はユーザー判断待ちとして残し、`nitpick` は軽微なドキュメント誤記の以外を対象外とする。
+- fix ステップは前ステップの構造化出力の全文を受け取り、`issue` と `suggestion` を修正し、`question` はユーザー判断待ちとして残し、`nitpick` は軽微なドキュメント誤記以外を対象外とする。
 
 ### 検証結果
 
@@ -160,7 +160,11 @@ TAKT は conductor と併用する形で条件付き導入する。conductor を
 - 実タスクでの通し実行は行っていない。fix ループの実確認は初回実利用時に行う。
 - `.takt/config.yaml` の `provider: opencode`、`language: ja`、`auto_pr: false` は維持した。カスタムスクリプトと MCP の許可ポリシーは追加しておらず、既定の拒否を維持した。
 - `.takt/workflows/poc.yaml` は削除し、`.takt/workflows/conductor-development.yaml` に置き換えた。
-- 一時ディレクトリ `.takt-poc/` は削除する。リポジトリには `.takt/` の設定、ワークフロー、スキーマのみを残す。
+- 一時ディレクトリ `.takt-poc/` は削除した。リポジトリには `.takt/` の設定、ワークフロー、スキーマのみを残す。
+
+### 追記: variant max の設定変更 (f6ab82f)
+
+- Phase 4 の完了後、コミット `f6ab82f` (chore(takt): Set muse model variant to max) で、グローバルなフォールバックと coder persona の両方へ `provider_options.opencode.variant: max` を追加した。理由は muse モデルの effort (variant) を max へ変更する指示を受けたためである。glm 系の persona で使われている `variant` の形式に合わせた。doctor は `Workflow OK`、inspect は coder のモデルが muse であることを表示した。variant 自体は inspect の表示対象外であるため、設定の読み込みと解決コードで検証した。この変更の記録が plan と evidence に欠けていたため、PR レビュー指摘8への対応として追記する。
 
 ## Phase 5: conductor-development へのスキル使用指示の追加
 
@@ -183,4 +187,39 @@ TAKT は conductor と併用する形で条件付き導入する。conductor を
 - `takt workflow inspect conductor-development` は成功し、全ステップで instruction の解決（inline）、編集可否、モデル解決、構造化出力スキーマ参照を表示した。
 - TAKT の `loadProjectConfig` での確認では、`provider: opencode`、`language: ja`、`auto_pr: false`、`variant: max`、`skills.enabled: true`、coder の variant `max` が読み込まれ、カスタムスクリプトと MCP のポリシー項目は追加されていないことを確認した。
 - 実タスクでの通し実行は行っていない。fix ループの実確認は初回実利用時に行う。
-- 一時ディレクトリ `.takt-poc/` は削除する。
+- 一時ディレクトリ `.takt-poc/` は削除した。
+
+## Phase 6: PR #47 レビュー対応
+
+PR #47 の未解決スレッド9件を GraphQL (`reviewThreads`) で取得した。対応は次のとおりである。
+
+### 外部書き込みの許可方針
+
+- review ステップ: 指摘がある場合に PR へレビューコメントとして投稿することを許可する。投稿後にレビューを提出する。
+- fix ステップ: 大きい指摘を後回しにするための Issue 作成 (ide-control-mcp)、およびコミットと push の完了後にスレッドへ返信し解決することを許可する。
+- `auto_pr` による自動 PR 作成と merge は引き続き許可しない。TAKT 実行中の commit と push は従来どおり行わない。返信は TAKT の git 完了後であり、実行ステップ内ではコミットと push が終わるまで返信しないよう指示した。
+
+### ワークフローへ追加した指示
+
+- review1 から review4 の共通指示 (instructions section map の `review-common`) へ、PR コンテキストがある場合は `github-posting-pr-review-comments` 相当の手順で各指摘を行指定コメントとして投稿し、投稿後にレビューを提出することを追加した。
+- fix1 から fix3 の共通指示 (`fix-common`) へ、PR コンテキストがある場合は `github-check-pr-review-comments-graphql` 相当の手順 (GraphQL reviewThreads のページング) で未解決コメントを取得すること、未解決が0件なら即完了すること、`github-replying-to-pr-threads` 相当の手順での返信はコミットと push の完了後にのみ行うことを追加した。PR コンテキストがない実行では取得と返信を飛ばす条件も置いた。
+
+### 指摘への対応
+
+- 指摘1 (blocking): TAKT のエンジンでは `requires_user_input` ルールが一致すると入力を受け付け、同じステップを再実行する。組み込みワークフロー simple-core の前例 (専用 condition ラベル、同一ステップへの遷移、`requires_user_input: true`、`interactive_only: true`) に合わせた。plan ステップへ専用ラベル `Human approval required` の自己ループルールを置き、独立した human-checkpoint ステップを削除した。review4 にも専用ラベル `Human decision required` の自己ループを置き、escalate ステップを削除した。どちらも入力要求は1回までとし、再実行時は入力要求を繰り返さない指示にした。対話実行での遷移確認は未確認である (下記の検証結果を参照)。
+- 指摘2 (blocking): review の指示へ、Issue 番号を引用済みの後回し指摘は verdict と `remaining_count`、`blocking_count` の集計から除外し、`findings` へ再掲しないことを追加した。fix の指示へ、前の応答と run レポート (`{report_dir}`) を確認し、Issue 化済みの指摘へ二度目の Issue を作らないことを追加した。外部書き込みの許可方針は本節へ明記した。
+- 指摘3 (max_steps): plan の human input 差し戻し (再実行) の上限を1回と定めた。根拠は instruction レベルであり、エンジンが回数を数える手段はない。`max_steps` は 15 へ再計算した。内訳は基本経路10実行 (plan、implement、review と fix の3往復、review4、question-check) に、review4 の human input 再実行1、plan の差し戻し再実行1、文字列 quality gate の再試行2 (plan と implement が各1) を加えた14実行とし、予備1を加えて15とした。
+- 指摘4 (severity): review の指示から severity と frequency の語彙の列挙を除き、`labeling-review-comments` スキルを使用してラベル付けするよう変更した。スキーマ `.takt/schemas/conductor-review.json` の `findings` の説明をスキルの語彙 (Critical/High/Medium/Low、高/中/低) へ整合させた。スキーマに severity の enum はなく自由文字列であるため、enum 自体の変更は行っていない。
+- 指摘5 (重複): review と fix の共通指示を instructions section map の inline 部品 (`review-common`、`fix-common`) へまとめた。review4 は共通部品に最終レビュー用の追加指示を配列で連結する。doctor と inspect で解決を確認した (下記)。Issue への後回しは行っていない。
+- 指摘6 (矛盾): plan と implement のスキル追従指示へ、レジストリ更新とコミット等を除く例外を明記した。TAKT の完了後に人間が行う conductor の手順は次のとおりである。tracks.md の状態更新、変更のコミット、Git note の付与、plan.md への SHA と checkpoint の記録、ktfmt とテストの最終確認である。
+- 指摘7 (question のみ): `question-check` ステップを追加した。全レビューの Approved は COMPLETE の前にこのステップを経る。`remaining_count` が0より大きい場合は残存指摘を全文のまま記録し、ワークフロー完了後に人間が確認する。完了はその記録をもって行う。外部通知は行わない。エンジンの条件式で `structured` を参照するルーティングも可能だが、意味ラベル判定との併用は実績がないため、エージェント判定のステップを採用した。
+- 指摘8 (chore): コミット `f6ab82f` の variant 変更の記録を plan.md の Phase 4 と、本レポートの Phase 4 への追記として追加した。
+- 指摘9 (todo): evidence の誤記「軽微なドキュメント誤記の以外」を「軽微なドキュメント誤記以外」へ修正し、完了形でない「一時ディレクトリは削除する」2件を「削除した」へ修正した。
+
+### 検証結果
+
+- PoC と同じ隔離方法で TAKT `0.80.0` を `.takt-poc/` へローカルインストールし (グローバルインストールなし)、`takt workflow doctor conductor-development` を実行した。結果は `Workflow OK` だった。
+- `takt workflow inspect conductor-development` は成功し、`review-common` の参照、review4 の配列指示の解決、構造化スキーマ、question-check ステップを含む全ステップの解決を表示した。
+- 対話遷移の確認を分離クローンで試みた。stdin をパイプで与えて実行した結果、ワークフロー自体は4イテレーションで完了した (plan、implement、review1、question-check)。成果物も正しく作成された。ただし plan は1回のみ実行され、ユーザー入力は取得されなかった。パイプ入力ではエージェントが非対話実行と判断し、専用ラベルを出さずに `Planning complete` を直接返したため、専用ラベルによる自己ループの遷移は未確認である。TTY を伴う対話実行での確認が残る。
+- 上記の実行では section map の解決、構造化出力の判定、question-check の経路は非対話モードでも動作することを確認した。fix ループ自体はレビューが初回で承認したため未実行のままである。
+- 一時ディレクトリ `.takt-poc/` は削除した。

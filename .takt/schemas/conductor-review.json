@@ -19,7 +19,7 @@
     "findings": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "One string per finding. Each string starts with a Conventional Comments label and includes blocking or non-blocking plus severity and frequency, for example: issue (blocking, severity: high, frequency: always): path:line message"
+      "description": "One string per finding. Each string starts with a Conventional Comments label and includes blocking or non-blocking plus severity and frequency as defined by the labeling-review-comments skill (severity: Critical/High/Medium/Low; frequency: 高/中/低), for example: issue (blocking): path:line message"
     }
   },
   "required": ["verdict", "remaining_count", "blocking_count", "findings"],
