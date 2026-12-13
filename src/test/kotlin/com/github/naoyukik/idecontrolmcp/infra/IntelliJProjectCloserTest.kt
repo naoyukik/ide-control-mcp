@@ -162,7 +162,8 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
                 false
             }
         // 大小文字を区別するファイルシステムでは大文字違いのパスが別パスになり前提が成立しない。
-        // BasePlatformTestCase (JUnit3 系) では assumeTrue の失敗がスキップではなく失敗として報告されるため早期リターンで表す。
+        // BasePlatformTestCase では org.junit.Assume の失敗が skip
+        // にならず失敗として報告されるため、前提条件が成立しない環境では早期リターンでテスト本体を終了する。
         if (!sameEntity) return
 
         com.intellij.openapi.util.io.NioFiles.deleteRecursively(basePath)
@@ -191,7 +192,8 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
             } catch (_: SecurityException) {
                 false
             }
-        // シンボリックリンクを作成できない環境では前提が成立しない (assumeTrue の失敗は失敗として報告されるため早期リターンで表す)。
+        // シンボリックリンクを作成できない環境では前提が成立しない。BasePlatformTestCase では org.junit.Assume の失敗が skip
+        // にならず失敗として報告されるため、早期リターンでテスト本体を終了する。
         if (!created) return
 
         val outcome = closeOnBackgroundThread(ProjectPath(link.toString()))
