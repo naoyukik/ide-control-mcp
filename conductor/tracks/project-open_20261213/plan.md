@@ -44,38 +44,38 @@ Issue #17 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
 
-## Phase 2: IntelliJ によるプロジェクトオープンの実装
+## Phase 2: IntelliJ によるプロジェクトオープンの実装 [checkpoint: 480b34c]
 
 担当レイヤーは `Infra`（IntelliJ Platform API）。FR-2、FR-3、FR-4、FR-5、FR-8、FR-9、FR-10 を実装する。
 
-- [ ] Task: IntelliJProjectOpener のテストを red で追加する
-  - [ ] テスト用の `FakeIdeProjectOpener`（`ProjectOpenOutcome` を固定値で返し、要求パスを記録する）を `src/test` に作成する
-  - [ ] `IntelliJProjectCloserTest` と同じ方式（`BasePlatformTestCase`、`executeOnPooledThread`、`newProject` + `TestProjectManager.openProject`）で `IntelliJProjectOpenerTest` を作成する。テスト用の追加プロジェクトは `tearDown` で閉じて一時ディレクトリを削除する
-  - [ ] 既に開いているプロジェクトのパスを指定すると `AlreadyOpened` が返り、重複して開かないことを検証するテストを追加する
-  - [ ] 存在しないパスとファイルのパスを指定すると `InvalidPath` が返ることを検証するテストを追加する
-  - [ ] 相対パスを指定すると `InvalidPath` が返ることを検証するテストを追加する
-  - [ ] EDT から呼ぶと例外となりプロジェクトが開かないことを検証するテストを追加する
-  - [ ] 未確認事項として、実際にプロジェクトを開く検証を 1 件追加する。`BasePlatformTestCase` で `ProjectUtil.openOrImportAsync` が動作しない場合は、このテストの結果を証拠に自動検証の対象から外し、手動検証へ移す判断を記録する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpenerTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: IntelliJProjectOpener を実装する（green）
-  - [ ] バックグラウンドスレッド前提の表明を追加する
-  - [ ] パスの検証を行う。絶対パスでない、存在しない、ディレクトリでない場合は `InvalidPath` を返す
-  - [ ] `ProjectManager.getInstance().openProjects` を走査し、破棄済みを除外して `ProjectPathMatcher` で一致判定を行う。一致すれば `AlreadyOpened` を返す
-  - [ ] `runBlocking` で `ProjectUtil.openOrImportAsync` を呼ぶ。`OpenProjectTask { forceOpenInNewFrame = true }` を渡す。戻り値が非 null なら `Opened`、null なら `Failed` とする
-  - [ ] `CancellationException` を捕捉して `Cancelled` へ変換する。その他の例外は `Failed` へ変換し、例外のメッセージを保持する。戻り値 `null` は取りやめではなく `Failed` へ変換する
-  - [ ] 明示タスクの扱い（U6）を確認する。実際に開く検証または手動検証で、`.idea` もビルドファイルも持たないディレクトリが最小タスクでは開けない場合は、`@Internal` の補助メソッドは使わず、`runConfigurators = true` と `projectRootDir = 対象パス` を明示タスクに設定して同じ挙動を再現する
-  - [ ] `plugin.xml` へ `IdeProjectOpener` の `applicationService` 登録とテスト用実装の登録を追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpenerTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] パス解決と Platform API 呼び出しが重複なく整理されているか、`IntelliJProjectCloser` と同じ粒度に収まっているか確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+- [x] Task: IntelliJProjectOpener のテストを red で追加する [480b34c]
+  - [x] テスト用の `FakeIdeProjectOpener`（`ProjectOpenOutcome` を固定値で返し、要求パスを記録する）を `src/test` に作成する
+  - [x] `IntelliJProjectCloserTest` と同じ方式（`BasePlatformTestCase`、`executeOnPooledThread`、`newProject` + `TestProjectManager.openProject`）で `IntelliJProjectOpenerTest` を作成する。テスト用の追加プロジェクトは `tearDown` で閉じて一時ディレクトリを削除する
+  - [x] 既に開いているプロジェクトのパスを指定すると `AlreadyOpened` が返り、重複して開かないことを検証するテストを追加する
+  - [x] 存在しないパスとファイルのパスを指定すると `InvalidPath` が返ることを検証するテストを追加する
+  - [x] 相対パスを指定すると `InvalidPath` が返ることを検証するテストを追加する
+  - [x] EDT から呼ぶと例外となりプロジェクトが開かないことを検証するテストを追加する
+  - [x] 未確認事項として、実際にプロジェクトを開く検証を 1 件追加する。`BasePlatformTestCase` で `ProjectUtil.openOrImportAsync` が動作しない場合は、このテストの結果を証拠に自動検証の対象から外し、手動検証へ移す判断を記録する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpenerTest"` を実行し、テストが失敗することを確認する
+- [x] Task: IntelliJProjectOpener を実装する（green） [480b34c]
+  - [x] バックグラウンドスレッド前提の表明を追加する
+  - [x] パスの検証を行う。絶対パスでない、存在しない、ディレクトリでない場合は `InvalidPath` を返す
+  - [x] `ProjectManager.getInstance().openProjects` を走査し、破棄済みを除外して `ProjectPathMatcher` で一致判定を行う。一致すれば `AlreadyOpened` を返す
+  - [x] `runBlocking` で `ProjectUtil.openOrImportAsync` を呼ぶ。`OpenProjectTask { forceOpenInNewFrame = true }` を渡す。戻り値が非 null なら `Opened`、null なら `Failed` とする
+  - [x] `CancellationException` を捕捉して `Cancelled` へ変換する。その他の例外は `Failed` へ変換し、例外のメッセージを保持する。戻り値 `null` は取りやめではなく `Failed` へ変換する
+  - [x] 明示タスクの扱い（U6）を確認する。実際に開く検証または手動検証で、`.idea` もビルドファイルも持たないディレクトリが最小タスクでは開けない場合は、`@Internal` の補助メソッドは使わず、`runConfigurators = true` と `projectRootDir = 対象パス` を明示タスクに設定して同じ挙動を再現する
+  - [x] `plugin.xml` へ `IdeProjectOpener` の `applicationService` 登録とテスト用実装の登録を追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpenerTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う [480b34c]
+  - [x] パス解決と Platform API 呼び出しが重複なく整理されているか、`IntelliJProjectCloser` と同じ粒度に収まっているか確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う [480b34c]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [480b34c]
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
 
 ## Phase 3: open_project ツールの登録
 
