@@ -105,3 +105,5 @@ AGENTS.override.md
 mempalace.yaml
 entities.json
 .worktreeinclude
+
+/.takt-poc/
