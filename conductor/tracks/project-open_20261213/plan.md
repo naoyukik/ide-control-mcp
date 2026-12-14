@@ -109,21 +109,21 @@ Issue #17 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
 
-## Phase 4: Conductor ドキュメントの更新と手動検証
+## Phase 4: Conductor ドキュメントの更新と手動検証 [checkpoint: 26c70f3]
 
 担当は `conductor/product.md` と手動検証。spec の変更をコア文書へ反映する。
 
-- [ ] Task: Conductor ドキュメントを更新する
-  - [ ] `conductor/product.md` の現状記述へ `open_project` ツールの公開を反映する。常に新規ウィンドウで開くこと、既に開いている場合は成功応答を返すことを含める
-  - [ ] `conductor/tech-stack.md` は依存変更がないため更新しない旨を確認する
-- [ ] Task: 手動検証の計画を提示する
-  - [ ] 実機 IDE で、既存プロジェクトを開いた状態を保ちながら別のプロジェクトを `open_project` で開き、新規ウィンドウで開くことと既存プロジェクトが閉じられないことを確認する手順を提示する
-  - [ ] 実機 IDE で、既に開いているプロジェクトのパスを指定し、成功応答が返ることを確認する手順を提示する
-  - [ ] 実機 IDE で、未信頼プロジェクトの信頼ダイアログをキャンセルし、エラー応答が返ることを確認する手順を提示する
-  - [ ] 実機 IDE で、`.idea` を持つプロジェクト、ビルドファイルを持つプロジェクト、どちらも持たないディレクトリの 3 種で開けることを確認する手順を提示する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] `conductor/product.md` の記述が実装と一致することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+- [x] Task: Conductor ドキュメントを更新する [26c70f3]
+  - [x] `conductor/product.md` の現状記述へ `open_project` ツールの公開を反映する。常に新規ウィンドウで開くこと、既に開いている場合は成功応答を返すことを含める
+  - [x] `conductor/tech-stack.md` は依存変更がないため更新しない旨を確認する
+- [x] Task: 手動検証の計画を提示する [26c70f3]
+  - [x] 実機 IDE で、既存プロジェクトを開いた状態を保ちながら別のプロジェクトを `open_project` で開き、新規ウィンドウで開くことと既存プロジェクトが閉じられないことを確認する手順を提示する
+  - [x] 実機 IDE で、既に開いているプロジェクトのパスを指定し、成功応答が返ることを確認する手順を提示する
+  - [x] 実機 IDE で、未信頼プロジェクトの信頼ダイアログをキャンセルし、エラー応答が返ることを確認する手順を提示する
+  - [x] 実機 IDE で、`.idea` を持つプロジェクト、ビルドファイルを持つプロジェクト、どちらも持たないディレクトリの 3 種で開けることを確認する手順を提示する
+- [x] Task: コミット前の書式検証を行う [26c70f3]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [26c70f3]
+  - [x] `conductor/product.md` の記述が実装と一致することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
