@@ -77,37 +77,37 @@ Issue #17 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
 
-## Phase 3: open_project ツールの登録
+## Phase 3: open_project ツールの登録 [checkpoint: 85b0fb6]
 
 担当レイヤーは `Infra`（MCP SDK）。FR-1、FR-6、FR-7、FR-12 を実装する。
 
-- [ ] Task: OpenProjectTool のテストを red で追加する
-  - [ ] `OpenProjectToolTest` に、`projectPath` 引数から `IdeProjectOpener` へ要求が渡るテストを追加する
-  - [ ] `Opened` の outcome が対象パスを含む成功応答に変換されるテストを追加する
-  - [ ] `AlreadyOpened` の outcome が成功応答に変換され、対象パスと既に開いている旨を含むテストを追加する
-  - [ ] `InvalidPath`、`Cancelled`、`Failed` の outcome が `isError = true` の応答に変換され、`Failed` は詳細を含むテストを追加する
-  - [ ] `projectPath` の欠落、空文字列、文字列以外が `isError = true` の応答に変換され、`IdeProjectOpener` が呼ばれないテストを追加する
-  - [ ] ツール定義が `open_project` と必須の `projectPath` 文字列を宣言することを検証するテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.OpenProjectToolTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: OpenProjectTool を実装する（green）
-  - [ ] ツール名 `open_project`、説明文（新規ウィンドウで開く、既存プロジェクトは閉じない、信頼ダイアログが出る場合がある）、`ToolAnnotations(readOnlyHint = false)` を定義する
-  - [ ] `INPUT_SCHEMA` で `projectPath`（string、必須、絶対パスの説明付き）を宣言する
-  - [ ] 引数のパース、`IdeProjectOpener` の呼び出し、outcome から `CallToolResult` への変換を実装する。変換は outcome ごとに成功テキストまたは `isError = true` のエラーテキストとし、エラーには対象パスと次の行動を含める
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.OpenProjectToolTest"` を実行し、テストが通ることを確認する
-- [ ] Task: MCP サーバーへツールを登録する
-  - [ ] `McpServerLifecycleImpl` のサーバー生成時に `addTool` で `open_project` を登録し、ハンドラーを `OpenProjectTool` へ委譲する
-  - [ ] `McpServerLifecycleImplTest` へ、起動したサーバーが `tools/list` で `open_project` を返し、`projectPath` と `readOnlyHint=false` を宣言することを検証するテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] ハンドラーの変換ロジックに SDK 型の漏れがないか、`CloseProjectTool` と同じ集約になっているか確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
+- [x] Task: OpenProjectTool のテストを red で追加する [85b0fb6]
+  - [x] `OpenProjectToolTest` に、`projectPath` 引数から `IdeProjectOpener` へ要求が渡るテストを追加する
+  - [x] `Opened` の outcome が対象パスを含む成功応答に変換されるテストを追加する
+  - [x] `AlreadyOpened` の outcome が成功応答に変換され、対象パスと既に開いている旨を含むテストを追加する
+  - [x] `InvalidPath`、`Cancelled`、`Failed` の outcome が `isError = true` の応答に変換され、`Failed` は詳細を含むテストを追加する
+  - [x] `projectPath` の欠落、空文字列、文字列以外が `isError = true` の応答に変換され、`IdeProjectOpener` が呼ばれないテストを追加する
+  - [x] ツール定義が `open_project` と必須の `projectPath` 文字列を宣言することを検証するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.OpenProjectToolTest"` を実行し、テストが失敗することを確認する
+- [x] Task: OpenProjectTool を実装する（green） [85b0fb6]
+  - [x] ツール名 `open_project`、説明文（新規ウィンドウで開く、既存プロジェクトは閉じない、信頼ダイアログが出る場合がある）、`ToolAnnotations(readOnlyHint = false)` を定義する
+  - [x] `INPUT_SCHEMA` で `projectPath`（string、必須、絶対パスの説明付き）を宣言する
+  - [x] 引数のパース、`IdeProjectOpener` の呼び出し、outcome から `CallToolResult` への変換を実装する。変換は outcome ごとに成功テキストまたは `isError = true` のエラーテキストとし、エラーには対象パスと次の行動を含める
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.OpenProjectToolTest"` を実行し、テストが通ることを確認する
+- [x] Task: MCP サーバーへツールを登録する [85b0fb6]
+  - [x] `McpServerLifecycleImpl` のサーバー生成時に `addTool` で `open_project` を登録し、ハンドラーを `OpenProjectTool` へ委譲する
+  - [x] `McpServerLifecycleImplTest` へ、起動したサーバーが `tools/list` で `open_project` を返し、`projectPath` と `readOnlyHint=false` を宣言することを検証するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う [85b0fb6]
+  - [x] ハンドラーの変換ロジックに SDK 型の漏れがないか、`CloseProjectTool` と同じ集約になっているか確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う [85b0fb6]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [85b0fb6]
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
 
 ## Phase 4: Conductor ドキュメントの更新と手動検証
 
