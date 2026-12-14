@@ -20,29 +20,29 @@ Issue #17 および [spec.md](./spec.md) に基づく実装計画である。各
 - テスト（新規ファイル 3 件）: `FakeIdeProjectOpener`、`IntelliJProjectOpenerTest`、`OpenProjectToolTest`。`McpServerLifecycleImplTest` へ登録検証を追加する。
 - ドキュメント: `conductor/product.md` の現状記述へ `open_project` の公開を反映する。README は変更しない（U5）。
 
-## Phase 1: プロジェクトを開く処理のドメインモデル
+## Phase 1: プロジェクトを開く処理のドメインモデル [checkpoint: b1232a2]
 
 担当レイヤーは `Domain`。FR-5 と FR-8 から FR-10 の結果モデルの基盤を実装する。
 
 実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替える（先行トラックと同じ）。
 
-- [ ] Task: ドメインモデルのテストを red で追加する
-  - [ ] `ProjectOpenOutcome` の各状態が区別できることを検証するテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが失敗することを確認する
-- [ ] Task: ドメインモデルを実装する（green）
-  - [ ] `IdeProjectOpener` インターフェースを定義する
-  - [ ] `ProjectOpenOutcome`（`Opened` / `AlreadyOpened` / `InvalidPath` / `Cancelled` / `Failed`）を実装する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングを行う
-  - [ ] `domain` 配下に `com.intellij` の import がないことを grep で確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
+- [x] Task: ドメインモデルのテストを red で追加する [b1232a2]
+  - [x] `ProjectOpenOutcome` の各状態が区別できることを検証するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが失敗することを確認する
+- [x] Task: ドメインモデルを実装する（green） [b1232a2]
+  - [x] `IdeProjectOpener` インターフェースを定義する
+  - [x] `ProjectOpenOutcome`（`Opened` / `AlreadyOpened` / `InvalidPath` / `Cancelled` / `Failed`）を実装する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングを行う [b1232a2]
+  - [x] `domain` 配下に `com.intellij` の import がないことを grep で確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う [b1232a2]
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [b1232a2]
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
 
 ## Phase 2: IntelliJ によるプロジェクトオープンの実装
 
