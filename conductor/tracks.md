@@ -4,4 +4,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: IntelliJ プロジェクトを開く** *Link: [tracks/project-open_20261213/index.md](tracks/project-open_20261213/index.md)*
+- [x] **Track: IntelliJ プロジェクトを開く** *Link: [tracks/project-open_20261213/index.md](tracks/project-open_20261213/index.md)*
