@@ -60,9 +60,9 @@ class OpenProjectTool(private val opener: IdeProjectOpener) {
                 )
             ProjectOpenOutcome.InvalidPath ->
                 errorResult(
-                    "Cannot open '${projectPath.rawValue}': it is not an existing directory. " +
-                        "Specify 'projectPath' as the absolute path of an existing project root " +
-                        "directory and retry.",
+                    "Cannot open '${projectPath.rawValue}': 'projectPath' must be an absolute " +
+                        "path to an existing project root directory. Specify the absolute path " +
+                        "of an existing project root directory and retry.",
                 )
             ProjectOpenOutcome.Cancelled ->
                 errorResult(

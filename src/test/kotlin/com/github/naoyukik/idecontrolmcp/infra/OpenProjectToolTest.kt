@@ -53,7 +53,23 @@ class OpenProjectToolTest {
         val result = tool.handle(requestWith(projectPath = "/projects/missing"))
 
         assertEquals(true, result.isError)
-        assertTrue(result.content.joinToString { textOf(it) }.contains("/projects/missing"))
+        val text = result.content.joinToString { textOf(it) }
+        assertTrue(text.contains("/projects/missing"))
+        assertTrue(text.contains("absolute path"))
+        assertFalse(text.contains("not an existing directory"))
+    }
+
+    @Test
+    fun `相対パスで InvalidPath の場合は存在しないと断定しないエラー応答になる`() {
+        val tool = OpenProjectTool(FakeIdeProjectOpener(ProjectOpenOutcome.InvalidPath))
+
+        val result = tool.handle(requestWith(projectPath = "relative/path"))
+
+        assertEquals(true, result.isError)
+        val text = result.content.joinToString { textOf(it) }
+        assertTrue(text.contains("relative/path"))
+        assertTrue(text.contains("absolute path"))
+        assertFalse(text.contains("not an existing directory"))
     }
 
     @Test
