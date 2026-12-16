@@ -23,18 +23,18 @@ Issue #42 および [spec.md](./spec.md) に基づく実装計画である。各
 
 担当レイヤーは App（`services`）。FR-1 から FR-4 を実装する。
 
-- [ ] Task: ストレージ契約のテストを red で追加する
-  - [ ] `McpServerSettingsServiceTest` に、`@State` の `storages` が `ideControlMcpSettings.xml` のみであることを検証するテストを追加する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが失敗することを確認する
-- [ ] Task: `@Storage` を変更する（green）
-  - [ ] `McpServerSettingsService` の `storages` を `[Storage("ideControlMcpSettings.xml")]` に変更する
-  - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが通ることを確認する
-- [ ] Task: リファクタリングと契約確認を行う
-  - [ ] 本番コードに旧ファイル名への参照が残っていないことを grep で確認する
-  - [ ] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
+- [x] Task: ストレージ契約のテストを red で追加する `fe793b2`
+  - [x] `McpServerSettingsServiceTest` に、`@State` の `storages` が `ideControlMcpSettings.xml` のみであることを検証するテストを追加する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが失敗することを確認する
+- [x] Task: `@Storage` を変更する（green） `fe793b2`
+  - [x] `McpServerSettingsService` の `storages` を `[Storage("ideControlMcpSettings.xml")]` に変更する
+  - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsServiceTest"` を実行し、テストが通ることを確認する
+- [x] Task: リファクタリングと契約確認を行う `fe793b2`
+  - [x] 本番コードに旧ファイル名への参照が残っていないことを grep で確認する
+  - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
+- [x] Task: コミット前の書式検証を行う `fe793b2`
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
 - [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
   - [ ] 変更ファイルへ対応するテストが存在することを確認する
   - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
