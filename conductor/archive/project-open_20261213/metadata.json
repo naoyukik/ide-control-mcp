@@ -1,0 +1,13 @@
+{
+  "id": "project-open_20261213",
+  "type": "Feature",
+  "status": "completed",
+  "issue": 17,
+  "createdAt": "2026-12-13T00:00:00Z",
+  "updatedAt": "2026-12-15T00:00:00Z",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidenceReport": "evidence_report.md"
+  }
+}

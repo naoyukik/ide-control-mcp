@@ -97,6 +97,38 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         )
     }
 
+    fun testStartedServerListsOpenProjectTool() {
+        val port = findFreePort()
+        val server = McpServerLifecycleImpl()
+        lifecycle = server
+        server.start(port)
+
+        val initialized = post(port, INITIALIZE_REQUEST, sessionId = null)
+        assertEquals(200, initialized.code)
+        val sessionId =
+            initialized.headers.entries
+                .firstOrNull { it.key.equals("mcp-session-id", ignoreCase = true) }
+                ?.value
+                ?.firstOrNull()
+        assertNotNull("initialize must return a session id", sessionId)
+
+        val listed = post(port, TOOLS_LIST_REQUEST, sessionId)
+        assertEquals(200, listed.code)
+        assertTrue(
+            "tools/list must contain open_project",
+            listed.body.contains(""""$OPEN_TOOL_NAME""""),
+        )
+        assertTrue("open_project must declare projectPath", listed.body.contains("projectPath"))
+        assertTrue(
+            "open_project must declare readOnlyHint=false",
+            Regex(
+                    "\"$OPEN_TOOL_NAME\".*?\"readOnlyHint\"\\s*:\\s*false",
+                    RegexOption.DOT_MATCHES_ALL,
+                )
+                .containsMatchIn(listed.body),
+        )
+    }
+
     private data class HttpResponse(
         val code: Int,
         val headers: Map<String, List<String>>,
@@ -123,6 +155,7 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
 
     private companion object {
         const val TOOL_NAME = "close_project"
+        const val OPEN_TOOL_NAME = "open_project"
         const val INITIALIZE_REQUEST =
             """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test-client","version":"1.0"}}}"""
         const val TOOLS_LIST_REQUEST =

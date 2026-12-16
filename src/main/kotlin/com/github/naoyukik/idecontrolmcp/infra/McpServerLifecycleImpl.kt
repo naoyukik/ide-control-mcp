@@ -1,6 +1,7 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
 import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
+import com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.intellij.openapi.components.service
@@ -50,6 +51,16 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             toolAnnotations = CloseProjectTool.TOOL_ANNOTATIONS,
         ) { request ->
             closeProjectTool.handle(request)
+        }
+
+        val openProjectTool = OpenProjectTool(service<IdeProjectOpener>())
+        server.addTool(
+            name = OpenProjectTool.TOOL_NAME,
+            description = OpenProjectTool.TOOL_DESCRIPTION,
+            inputSchema = OpenProjectTool.INPUT_SCHEMA,
+            toolAnnotations = OpenProjectTool.TOOL_ANNOTATIONS,
+        ) { request ->
+            openProjectTool.handle(request)
         }
 
         val startedEngine =
