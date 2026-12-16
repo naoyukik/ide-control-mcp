@@ -15,7 +15,7 @@ import com.intellij.openapi.components.Storage
 @Service(Service.Level.APP)
 @State(
     name = "com.github.naoyukik.idecontrolmcp.services.McpServerSettingsService",
-    storages = [Storage("mcpServerSettings.xml")],
+    storages = [Storage("ideControlMcpSettings.xml")],
 )
 class McpServerSettingsService : PersistentStateComponent<McpServerSettingsService.State> {
 
