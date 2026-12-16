@@ -19,7 +19,7 @@ Issue #42 および [spec.md](./spec.md) に基づく実装計画である。各
   - `McpServerSettingsServiceTest` にアノテーション契約のテストを追加する。IntelliJ Platform を起動しない既存方式を維持する。
 - ドキュメント: 変更なし。`conductor/archive/` の記録は履歴として保持する（spec の FR-5）。
 
-## Phase 1: ストレージ契約のテストと @Storage の変更
+## Phase 1: ストレージ契約のテストと @Storage の変更 [checkpoint: fe793b2]
 
 担当レイヤーは App（`services`）。FR-1 から FR-4 を実装する。
 
@@ -35,7 +35,7 @@ Issue #42 および [spec.md](./spec.md) に基づく実装計画である。各
 - [x] Task: コミット前の書式検証を行う `fe793b2`
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
   - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [ ] Task: Phase Verification & Checkpoint（workflow.md に従う）
-  - [ ] 変更ファイルへ対応するテストが存在することを確認する
-  - [ ] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE での新ファイル名の確認は HQ へ委譲する
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） `fe793b2`
+  - [x] 変更ファイルへ対応するテストが存在することを確認する
+  - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
+  - [x] 手動検証の計画を提示する。実機 IDE での新ファイル名の確認は HQ へ委譲する
