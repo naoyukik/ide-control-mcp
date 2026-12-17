@@ -158,3 +158,14 @@ Issue #42「refactor: 設定ファイル名を ideControlMcpSettings.xml に変�
 - **Residual Risks / Unknowns**:
   - 実際の移行と旧ファイルの扱いはプラットフォーム実装に依存する。実機確認の結果を記録する。
   - `@Storage` の順序（新が先頭）を誤ると書き込み先が旧ファイルのままになる。契約テストで順序も固定する。
+
+## 8. Manual Verification Record
+
+- **Date**: 2026-12-17
+- **Executor**: ユーザー（エージェントではない。ユーザーが実機 IDE で実施した）
+- **Environment**: プラグインのデバッグ実行（`runIde`）のサンドボックス。設定は `build/idea-sandbox` 配下の `config/options/ideControlMcpSettings.xml` に保存される
+- **Result**: OK
+- **Confirmed Items**（ユーザーの報告による）:
+  - 新ファイル名 `ideControlMcpSettings.xml` で設定が保存される
+  - 旧 `mcpServerSettings.xml` が読み込まれない
+  - 設定の保存と復元が従来どおり動作する
