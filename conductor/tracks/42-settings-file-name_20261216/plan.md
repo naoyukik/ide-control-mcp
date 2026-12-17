@@ -39,3 +39,7 @@ Issue #42 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 変更ファイルへ対応するテストが存在することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE での新ファイル名の確認は HQ へ委譲する
+
+## Phase: Review Fixes
+
+- [x] Task: Apply review suggestions `a38cb19`
