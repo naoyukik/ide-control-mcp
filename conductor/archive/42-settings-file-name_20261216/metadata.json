@@ -1,0 +1,14 @@
+{
+  "trackId": "42-settings-file-name_20261216",
+  "type": "refactor",
+  "issue": 42,
+  "status": "completed",
+  "createdAt": "2026-12-16",
+  "updatedAt": "2026-12-17",
+  "description": "設定ファイル名を mcpServerSettings.xml から ideControlMcpSettings.xml へ変更する。旧ファイルからの移行は行わない。",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidence_report": "evidence_report.md"
+  }
+}

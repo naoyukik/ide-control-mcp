@@ -2,13 +2,23 @@ package com.github.naoyukik.idecontrolmcp.services
 
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerPort
+import com.intellij.openapi.components.State
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class McpServerSettingsServiceTest {
+
+    @Test
+    fun `ストレージの宣言は新ファイル名のみである`() {
+        val state = McpServerSettingsService::class.java.getAnnotation(State::class.java)
+        assertNotNull(state)
+
+        assertEquals(listOf("ideControlMcpSettings.xml"), state.storages.map { it.value })
+    }
 
     @Test
     fun `未設定時のポートは既定値である`() {
