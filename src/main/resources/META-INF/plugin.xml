@@ -1,11 +1,11 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.naoyukik.idecontrolmcp</id>
-    <name>ide-control-mcp</name>
-    <vendor>naoyukik</vendor>
+    <name>IDE Control MCP</name>
+    <vendor url="https://github.com/naoyukik">naoyukik</vendor>
     <description><![CDATA[
-        <p><b>ide-control-mcp</b> is a repository that provides a pure template to make it easier to create a new plugin project.</p>
-        <p>The main goal of this template is to speed up the setup phase of plugin development for both new and experienced developers by preconfiguring the project scaffold and CI, linking to the proper documentation pages, and keeping everything organized.</p>
+        <p><b>IDE Control MCP</b> runs a Model Context Protocol (MCP) server inside the JetBrains IntelliJ IDE and exposes the <code>open_project</code> and <code>close_project</code> tools to MCP clients.</p>
+        <p>The server listens on <code>127.0.0.1</code> only. Change the port or enable and disable the server in <b>Settings | AI | IDE Control MCP</b>. The server requires no authentication: any MCP client that can reach the local port can call the tools.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>

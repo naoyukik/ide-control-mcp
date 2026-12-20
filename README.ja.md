@@ -22,7 +22,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 
 ## MCP 接続設定
 
-プラグインは MCP Streamable HTTP サーバーを起動し、`close_project` ツールを公開する。クライアントからは次のエンドポイントへ接続する。
+プラグインは MCP Streamable HTTP サーバーを起動し、`open_project` と `close_project` ツールを公開する。クライアントからは次のエンドポイントへ接続する。
 
 - URL: `http://127.0.0.1:65501/mcp`
 - 待ち受け先: `127.0.0.1` のみ（ループバック）
@@ -80,7 +80,7 @@ Junie CLI の公式形式ではリモートサーバーは `url` のみで定義
 
 1. IDE の <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd> で、サーバーが有効で、ポートが設定どおりであることを確認する。
 2. OpenCode は `opencode mcp list` で `connected`、Junie は `/mcp` で `Active` を確認する。
-3. `tools/list` に `close_project` が現れ、`inputSchema` に `projectPath`（string、必須）が含まれることを確認する。
+3. `tools/list` に `open_project` と `close_project` が現れ、各ツールの `inputSchema` に `projectPath`（string、必須）が含まれることを確認する。
 4. 実呼び出しの検証では必ずテスト用の別プロジェクトを使う。`close_project` は対象のプロジェクトを実際に閉じる。
 
 サーバーは `127.0.0.1` のみで待ち受けるため、別マシンからは接続できない。認証なしの平文 HTTP を使うため、信頼できるローカル環境だけで使うこと。
