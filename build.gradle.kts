@@ -47,3 +47,25 @@ dependencies {
         testBundledPlugins("com.intellij.modules.ultimate")
     }
 }
+
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = "263"
+            // 上限を設けない。243 以降の IntelliJ Platform は until-build を無視する。
+            untilBuild = provider { null }
+        }
+    }
+
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+        host = "https://plugins.jetbrains.com"
+        channels = listOf(providers.environmentVariable("PUBLISH_CHANNEL").getOrElse("default"))
+    }
+}

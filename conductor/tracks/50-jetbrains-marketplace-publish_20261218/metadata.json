@@ -1,0 +1,14 @@
+{
+  "trackId": "50-jetbrains-marketplace-publish_20261218",
+  "type": "chore",
+  "issue": 50,
+  "status": "new",
+  "createdAt": "2026-12-18",
+  "updatedAt": "2026-12-18",
+  "description": "JetBrains Marketplace へプラグインを登録・公開する。plugin.xml のメタデータ、署名・公開設定、バージョン、リリース手順書を整備し、手動公開タスクを追跡する。",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidence_report": "evidence_report.md"
+  }
+}

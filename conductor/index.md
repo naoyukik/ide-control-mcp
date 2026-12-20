@@ -11,6 +11,7 @@
 -   [Workflow](./workflow.md)
 -   [Code Style Guides](./code_styleguides/)
 -   [Architecture Rules](./code_styleguides/architecture_rules.md)
+-   [Marketplace Release Procedure](./marketplace-release.md)
 
 ## Tracking
 

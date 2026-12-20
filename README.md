@@ -22,7 +22,7 @@ Kotlin uses ktfmt `kotlinlang-style` with 4-space indentation.
 
 ## MCP connection setup
 
-The plugin starts an MCP Streamable HTTP server and exposes the `close_project` tool. Clients connect to the following endpoint.
+The plugin starts an MCP Streamable HTTP server and exposes the `open_project` and `close_project` tools. Clients connect to the following endpoint.
 
 - URL: `http://127.0.0.1:65501/mcp`
 - Listening address: `127.0.0.1` only (loopback)
@@ -80,7 +80,7 @@ The official Junie CLI format defines a remote server with `url` only; no `type`
 
 1. In <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>, confirm that the server is enabled and that the port matches the configuration.
 2. For OpenCode, run `opencode mcp list` and check for `connected`. For Junie, run `/mcp` and check for `Active`.
-3. Confirm that `tools/list` includes `close_project` and that its `inputSchema` contains `projectPath` (string, required).
+3. Confirm that `tools/list` includes `open_project` and `close_project`, and that each tool's `inputSchema` contains `projectPath` (string, required).
 4. Use a separate test project for any live call. `close_project` actually closes the target project.
 
 The server listens on `127.0.0.1` only and cannot be reached from another machine. It uses unauthenticated plain HTTP, so use it only in a trusted local environment.
