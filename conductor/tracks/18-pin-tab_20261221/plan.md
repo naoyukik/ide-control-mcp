@@ -48,13 +48,13 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 本 Phase はドメインモデルのみのため、手動検証はなしとする
 
-## Phase 2: IntelliJ によるピン留めの実現（経路 B 確定済み）
+## Phase 2: IntelliJ によるピン留めの実現（経路 B 確定済み） [checkpoint: 9ffe200]
 
 担当レイヤーは `Infra`（IntelliJ Platform API）。FR-2、FR-3、FR-5、FR-7、FR-8、FR-9 を実装する。U3 は 2026-12-24 の再決定により経路 B (`FileEditorManagerEx.getInstanceEx(project).windows` + `EditorWindow.setFilePinned` / `isFilePinned`) で確定済みのため、実装の判断分岐はない。
 
 経路 B の実装上の必須事項は次の 3 つだ。`EditorWindow.setFilePinned` は `requireNotNull(getComposite(file))` を持つため未オープンファイルで例外となり、**`window.isFileOpen(virtualFile)` のガードが必須**である。ピン留め操作は 1 つの EDT ブロックで実行する。操作後の状態は `windows.any { it.isFileOpen && it.isFilePinned }` の実測値とする。テスト環境の `TestEditorManagerImpl` は `windows` が空配列を返すため、ピン留めの実効 (実測 `pinned = true`) は自動テストで検証できず、Phase 4 の実機手動検証で確認する。
 
-- [x] Task: IntelliJTabPinner のテストを red で追加する
+- [x] Task: IntelliJTabPinner のテストを red で追加する [9ffe200]
   - [x] テスト用の `FakeIdeTabPinner`（`TabPinOutcome` を固定値で返し、要求を記録する）を `src/test` に作成する
   - [x] `IntelliJProjectCloserTest` と同じ方式（`BasePlatformTestCase`、`executeOnPooledThread`）で `IntelliJTabPinnerTest` を作成する
   - [x] 開いていないプロジェクトのパスを指定すると `ProjectNotFound` が返ることを検証するテストを追加する
@@ -65,7 +65,7 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] EDT から呼ぶと例外となりピン留めが行われないことを検証するテストを追加する
   - [x] 未確認事項として、`BasePlatformTestCase` のバックグラウンドスレッドから `invokeAndWait` が動作するか、`TestEditorManagerImpl.isFileOpen` が `openFile` 後に true を返すかをこの red で確認する。動作しない場合はテストの呼び出しを `EdtTestUtil.runInEdtAndWait` で囲む形に読み替え、実装側の `invokeAndWait` は実機手動検証で確認する判断を記録する
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinnerTest"` を実行し、テストが失敗することを確認する（未実施、理由は evidence_report.md 第 11 節）
-- [x] Task: IntelliJTabPinner を経路 B で実装する（green）
+- [x] Task: IntelliJTabPinner を経路 B で実装する（green） [9ffe200]
   - [x] バックグラウンドスレッド前提の表明（`ThreadingAssertions.assertBackgroundThread`）を追加する
   - [x] `ProjectManager.getInstance().openProjects` を走査し、破棄済みを除外して `ProjectPathMatcher` で一致判定を行う。一致しなければ `ProjectNotFound`（開いているプロジェクトの basePath 一覧を含める）を返す
   - [x] `filePath` が相対パスなら `projectPath` のルートで `resolve` し、絶対パスならそのまま使う
@@ -76,16 +76,16 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `FileEditorManager.setPinnedEditorTab` / `hasPinnedEditorTab`（`@ApiStatus.Internal` 付き）を使用していないことを確認する
   - [x] `plugin.xml` へ `IdeTabPinner` の `applicationService` 登録とテスト用実装の登録を追加する
   - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinnerTest"` を実行し、テストが通ることを確認する
-- [x] Task: verifyPlugin を再実行する（263.9005.x 環境での確認）
+- [x] Task: verifyPlugin を再実行する（263.9005.x 環境での確認） [9ffe200]
   - [x] `CI=true ./gradlew verifyPlugin` を実行し、IU-263.9005.x 環境で Internal API 使用の警告が出ないことを確認する。バイトコード検証は 263.9005.22 で実施済みだが、.84 を含む実環境での最終確認として必ず実行する
   - [x] 警告が出た場合は実装を修正し、再実行する。修正で解消できない場合は `failureLevel` / `ignoredProblemsFile` による除外は行わず、内容を記録して HQ へ報告する
-- [x] Task: リファクタリングを行う
+- [x] Task: リファクタリングを行う [9ffe200]
   - [x] パス解決と Platform API 呼び出しが重複なく整理されているか、`IntelliJProjectCloser` と `IntelliJProjectOpener` と同じ粒度に収まっているか確認する
   - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [x] Task: コミット前の書式検証を行う
+- [x] Task: コミット前の書式検証を行う [9ffe200]
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
   - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [x] Task: Phase Verification & Checkpoint（workflow.md に従う）
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [9ffe200]
   - [x] 変更ファイルへ対応するテストが存在することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
