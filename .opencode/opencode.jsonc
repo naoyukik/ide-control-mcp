@@ -9,6 +9,10 @@
       "ide-index": {
         "type": "remote",
         "url": "http://127.0.0.1:{file:intellij-index-mcp.local.port}/index-mcp/streamable-http"
+      },
+      "ide-control": {
+        "type": "remote",
+        "url": "http://127.0.0.1:{file:ide-control.local.port}/mcp"
       }
     }
   },
