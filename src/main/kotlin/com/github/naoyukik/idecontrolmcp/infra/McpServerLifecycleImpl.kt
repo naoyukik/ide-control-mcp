@@ -2,6 +2,7 @@ package com.github.naoyukik.idecontrolmcp.infra
 
 import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
 import com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener
+import com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.intellij.openapi.components.service
@@ -61,6 +62,26 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             toolAnnotations = OpenProjectTool.TOOL_ANNOTATIONS,
         ) { request ->
             openProjectTool.handle(request)
+        }
+
+        val pinTabTool = PinTabTool(service<IdeTabPinner>())
+        server.addTool(
+            name = PinTabTool.TOOL_NAME,
+            description = PinTabTool.TOOL_DESCRIPTION,
+            inputSchema = PinTabTool.INPUT_SCHEMA,
+            toolAnnotations = PinTabTool.TOOL_ANNOTATIONS,
+        ) { request ->
+            pinTabTool.handle(request)
+        }
+
+        val unpinTabTool = UnpinTabTool(service<IdeTabPinner>())
+        server.addTool(
+            name = UnpinTabTool.TOOL_NAME,
+            description = UnpinTabTool.TOOL_DESCRIPTION,
+            inputSchema = UnpinTabTool.INPUT_SCHEMA,
+            toolAnnotations = UnpinTabTool.TOOL_ANNOTATIONS,
+        ) { request ->
+            unpinTabTool.handle(request)
         }
 
         val startedEngine =
