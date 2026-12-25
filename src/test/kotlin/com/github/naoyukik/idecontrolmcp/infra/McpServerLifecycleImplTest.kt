@@ -129,6 +129,81 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
         )
     }
 
+    fun testStartedServerListsPinTabTool() {
+        val port = findFreePort()
+        val server = McpServerLifecycleImpl()
+        lifecycle = server
+        server.start(port)
+
+        val initialized = post(port, INITIALIZE_REQUEST, sessionId = null)
+        assertEquals(200, initialized.code)
+        val sessionId =
+            initialized.headers.entries
+                .firstOrNull { it.key.equals("mcp-session-id", ignoreCase = true) }
+                ?.value
+                ?.firstOrNull()
+        assertNotNull("initialize must return a session id", sessionId)
+
+        val listed = post(port, TOOLS_LIST_REQUEST, sessionId)
+        assertEquals(200, listed.code)
+        assertTrue("tools/list must contain pin_tab", listed.body.contains(""""$PIN_TOOL_NAME""""))
+        assertTrue(
+            "pin_tab must declare projectPath and filePath as required",
+            Regex(
+                    "\"$PIN_TOOL_NAME\".*?\"required\"\\s*:\\s*\\[[^\\]]*\"projectPath\"[^\\]]*\"filePath\"",
+                    RegexOption.DOT_MATCHES_ALL,
+                )
+                .containsMatchIn(listed.body),
+        )
+        assertTrue(
+            "pin_tab must declare readOnlyHint=false",
+            Regex(
+                    "\"$PIN_TOOL_NAME\".*?\"readOnlyHint\"\\s*:\\s*false",
+                    RegexOption.DOT_MATCHES_ALL,
+                )
+                .containsMatchIn(listed.body),
+        )
+    }
+
+    fun testStartedServerListsUnpinTabTool() {
+        val port = findFreePort()
+        val server = McpServerLifecycleImpl()
+        lifecycle = server
+        server.start(port)
+
+        val initialized = post(port, INITIALIZE_REQUEST, sessionId = null)
+        assertEquals(200, initialized.code)
+        val sessionId =
+            initialized.headers.entries
+                .firstOrNull { it.key.equals("mcp-session-id", ignoreCase = true) }
+                ?.value
+                ?.firstOrNull()
+        assertNotNull("initialize must return a session id", sessionId)
+
+        val listed = post(port, TOOLS_LIST_REQUEST, sessionId)
+        assertEquals(200, listed.code)
+        assertTrue(
+            "tools/list must contain unpin_tab",
+            listed.body.contains(""""$UNPIN_TOOL_NAME""""),
+        )
+        assertTrue(
+            "unpin_tab must declare projectPath and filePath as required",
+            Regex(
+                    "\"$UNPIN_TOOL_NAME\".*?\"required\"\\s*:\\s*\\[[^\\]]*\"projectPath\"[^\\]]*\"filePath\"",
+                    RegexOption.DOT_MATCHES_ALL,
+                )
+                .containsMatchIn(listed.body),
+        )
+        assertTrue(
+            "unpin_tab must declare readOnlyHint=false",
+            Regex(
+                    "\"$UNPIN_TOOL_NAME\".*?\"readOnlyHint\"\\s*:\\s*false",
+                    RegexOption.DOT_MATCHES_ALL,
+                )
+                .containsMatchIn(listed.body),
+        )
+    }
+
     private data class HttpResponse(
         val code: Int,
         val headers: Map<String, List<String>>,
@@ -156,6 +231,8 @@ class McpServerLifecycleImplTest : BasePlatformTestCase() {
     private companion object {
         const val TOOL_NAME = "close_project"
         const val OPEN_TOOL_NAME = "open_project"
+        const val PIN_TOOL_NAME = "pin_tab"
+        const val UNPIN_TOOL_NAME = "unpin_tab"
         const val INITIALIZE_REQUEST =
             """{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"test-client","version":"1.0"}}}"""
         const val TOOLS_LIST_REQUEST =
