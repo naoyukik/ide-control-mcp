@@ -90,11 +90,11 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
 
-## Phase 3: pin_tab / unpin_tab ツールの登録
+## Phase 3: pin_tab / unpin_tab ツールの登録 [checkpoint: d307cdb]
 
 担当レイヤーは `Infra`（MCP SDK）。FR-1、FR-4、FR-6、FR-10、FR-11 を実装する。`PinTabTool`（ピン留め専用）と `UnpinTabTool`（解除専用）の 2 ハンドラーを作る。
 
-- [x] Task: PinTabTool と UnpinTabTool のテストを red で追加する
+- [x] Task: PinTabTool と UnpinTabTool のテストを red で追加する [d307cdb]
   - [x] `PinTabToolTest` に、`projectPath` と `filePath` 引数が `IdeTabPinner` へ渡るテストを追加する
   - [x] `PinTabToolTest` に、`IdeTabPinner` が `pinned = true` 固定で呼ばれるテストを追加する
   - [x] `UnpinTabToolTest` に、`projectPath` と `filePath` 引数が `IdeTabPinner` へ渡るテストを追加する
@@ -105,24 +105,24 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] 両テストに、`projectPath` / `filePath` の欠落、空文字列、文字列以外が `isError = true` の応答に変換され、`IdeTabPinner` が呼ばれないテストを追加する
   - [x] 両テストに、ツール定義が必須の `projectPath` と `filePath` のみを宣言し `pinned` を宣言しないことを検証するテストを追加する
   - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.PinTabToolTest" --tests "com.github.naoyukik.idecontrolmcp.infra.UnpinTabToolTest"` を実行し、テストが失敗することを確認する
-- [x] Task: PinTabTool と UnpinTabTool を実装する（green）
+- [x] Task: PinTabTool と UnpinTabTool を実装する（green） [d307cdb]
   - [x] `PinTabTool` のツール名 `pin_tab`、説明文（ピン留め専用、タブはファイルパスで特定、操作後の状態を応答に含む）、`ToolAnnotations(readOnlyHint = false)` を定義する
   - [x] `UnpinTabTool` のツール名 `unpin_tab`、説明文（ピン留め解除専用、タブはファイルパスで特定、操作後の状態を応答に含む）、`ToolAnnotations(readOnlyHint = false)` を定義する
   - [x] 両ツールの `INPUT_SCHEMA` で `projectPath`（string、必須、絶対パスの説明付き）と `filePath`（string、必須、絶対またはプロジェクト相対の説明付き）を宣言する。`pinned` は宣言しない
   - [x] 両ツールの引数のパース、`IdeTabPinner` の呼び出し（`PinTabTool` は true 固定、`UnpinTabTool` は false 固定）、outcome から `CallToolResult` への変換を実装する。変換は outcome ごとに成功テキストまたは `isError = true` のエラーテキストとし、エラーには対象パスと次の行動を含める
   - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.PinTabToolTest" --tests "com.github.naoyukik.idecontrolmcp.infra.UnpinTabToolTest"` を実行し、テストが通ることを確認する
-- [x] Task: MCP サーバーへツールを登録する
+- [x] Task: MCP サーバーへツールを登録する [d307cdb]
   - [x] `McpServerLifecycleImpl` のサーバー生成時に `addTool` で `pin_tab` と `unpin_tab` を登録し、ハンドラーをそれぞれ `PinTabTool` / `UnpinTabTool` へ委譲する
   - [x] `McpServerLifecycleImplTest` へ、起動したサーバーが `tools/list` で `pin_tab` と `unpin_tab` を返し、`projectPath` と `filePath` と `readOnlyHint=false` を宣言することを検証するテストを追加する
   - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.McpServerLifecycleImplTest"` を実行し、テストが通ることを確認する
-- [x] Task: リファクタリングを行う
+- [x] Task: リファクタリングを行う [d307cdb]
   - [x] 両ツールの引数パースと変換ロジックが重複している場合、共通の構成 (共通ハンドラー基盤または共通関数) へ整理する。`CloseProjectTool` と `OpenProjectTool` と同じ集約になっているか確認する
   - [x] ハンドラーの変換ロジックに SDK 型の漏れがないか確認する
   - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [x] Task: コミット前の書式検証を行う
+- [x] Task: コミット前の書式検証を行う [d307cdb]
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
   - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [x] Task: Phase Verification & Checkpoint（workflow.md に従う）
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [d307cdb]
   - [x] 変更ファイルへ対応するテストが存在することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
