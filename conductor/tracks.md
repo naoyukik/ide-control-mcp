@@ -4,3 +4,4 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 - [~] **Track: JetBrains マーケットプレイスへプラグインを登録・公開する** *Link: [50-jetbrains-marketplace-publish_20261218](./tracks/50-jetbrains-marketplace-publish_20261218/index.md)*
+- [~] **Track: タブをピン留めする** *Link: [18-pin-tab_20261221](./tracks/18-pin-tab_20261221/index.md)*
