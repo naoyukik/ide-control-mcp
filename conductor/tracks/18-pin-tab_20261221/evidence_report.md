@@ -284,7 +284,7 @@ TAKT の implement と fix のステップはコミット、`git notes` の付�
 4. `metadata.json` の `status` を更新する。
 5. トラック完了後は `conductor/workflow.md` の「Track Archival」に従い `conductor/archive/` へ移動する。
 
-実施状況 (2026-12-25): 本トラックの実装と自動検証は完了し、Phase ごとのコミットと `git notes` による検証レポートの付与を実施した。**実機 IDE と MCP クライアントによる手動検証は未実行で、HQ へ委譲し保留中だ**。push、PR 作成、merge、トラックのアーカイブは行わない。
+実施状況 (2026-12-25): 本トラックの実装と自動検証は完了し、Phase ごとのコミットと `git notes` による検証レポートの付与を実施した。**実機 IDE による手動検証はユーザーが実施し、`pin_tab` と `unpin_tab` の成功を確認した (第 12 節)。計画の他の項目は未確認だ**。push、PR 作成、merge、トラックのアーカイブは行わない。
 
 ## 11. 未実施チェック項目の扱い
 
@@ -294,3 +294,19 @@ TAKT の implement と fix のステップはコミット、`git notes` の付�
   - 本 worktree ではドメインモデルとテストが中断前セッションで作成済みであり、本セッションで red の失敗出力を再現しなかった。green (`check` 通過) と `Domain` の依存方向確認は実施済みだ。
 - Phase 2: `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinnerTest"` を実行し、テストが失敗することを確認する
   - 経路 B と経路 A は `TestEditorManagerImpl` の `windows` 空配列制約により単体テストの結果が同一 (`pinned = false`) となり、API 差し替えを単体テストの red で観測できない。red の根拠は経路 A の `@ApiStatus.Internal` 使用を `verifyPlugin` が `INTERNAL_API_USAGES` として報告する失敗 (第 5 節 U3、2026-12-24) であり、経路 B で同警告が消え `Compatible` となることを 2026-12-25 に実測した。
+
+## 12. Manual Verification Record
+
+- 日付: 2026-12-25
+- 実施者: ユーザー (エージェントによる実行ではない)
+- 結果: `pin_tab` と `unpin_tab` の実機操作が成功。ユーザー報告の原文は「pinもunpinもできた」。
+- 対象 Issue: Issue #18「feat: タブをピン留めする」および Issue #19「feat: タブのピン留めを解除する」。`unpin_tab` により Issue #19 の要件も満たす。
+- 確認済みの範囲: 実機 IDE での `pin_tab` によるピン留めと `unpin_tab` によるピン留め解除。テスト環境の `TestEditorManagerImpl` が `windows` 空配列のため自動テストで検証できなかった `pinned = true` の実測に相当する事項が、実機で確認された。
+- 未確認の項目: 提示した 8 項目のうち、ユーザーから明示的に確認されたのは上記の pin / unpin 成功のみだ。次は未確認として扱い、確認済みとは記録しない。
+  - `tools/list` における 2 ツールの登録宣言 (`projectPath` / `filePath` 必須、`readOnlyHint=false`、`pinned` 引数なし)
+  - `filePath` をプロジェクト相対パスで指定した場合の動作
+  - `ProjectNotFound` / `FileNotFound` / `TabNotOpen` の 3 種のエラー応答
+  - 分割エディタの複数タブグループを同時にピン留めする挙動 (U6)
+  - 操作中の IDE UI 応答性
+  - 応答テキストに含まれる解決後パスと実測状態の文言
+- 記録の扱い: 未確認項目は完了とせず、`plan.md` の手動検証項目は確認できた範囲を注記したうえで未チェックのままとする。TAKT は今後使用しない方針 (Issue #52) のため、本記録の追記では `git notes` の付与と Phase 見出しへの checkpoint 追記は行わない。

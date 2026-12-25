@@ -145,4 +145,4 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
 - [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [4a93104]
   - [x] `conductor/product.md` の記述が実現と一致することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
-  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する（計画は承認済み、実機実行は HQ 委譲・保留中）
+  - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する（計画承認済み、2026-12-25 にユーザーが `pin_tab` / `unpin_tab` の成功を確認、その他の項目は未確認。evidence_report.md 第 12 節）
