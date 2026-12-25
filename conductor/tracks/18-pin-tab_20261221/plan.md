@@ -22,28 +22,28 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
 - テスト（新規ファイル 4 件、変更 1 件）: `FakeIdeTabPinner`、`IntelliJTabPinnerTest`、`PinTabToolTest`、`UnpinTabToolTest`。`McpServerLifecycleImplTest` へ 2 ツールの登録検証を追加する。
 - ドキュメント: `conductor/product.md` の現状記述へ 2 ツールの公開を反映する。README は変更しない。
 
-## Phase 1: ピン留め処理のドメインモデル
+## Phase 1: ピン留め処理のドメインモデル [checkpoint: cb19c38]
 
 担当レイヤーは `Domain`。FR-5 の結果モデルの基盤と FR-10 の引数検証の基盤を実装する。本 Phase は 2 ツール構成と経路 B のどちらの影響も受けない（境界と結果モデルは両ツールで共用し、Platform API には依存しない）。
 
 実行メモ: `check` タスクは `--tests` オプションを受け付けないため、個別テストの実行は `test --tests` に読み替える（先行トラックと同じ）。
 
-- [x] Task: ドメインモデルのテストを red で追加する
+- [x] Task: ドメインモデルのテストを red で追加する [cb19c38]
   - [x] `TabPinOutcome` の各状態（`Pinned` / `ProjectNotFound` / `FileNotFound` / `TabNotOpen`）が区別できることを検証するテストを追加する
   - [x] `TabFilePath` が空欄を拒否することを検証するテストを追加する
   - [ ] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが失敗することを確認する（未実施、理由は evidence_report.md 第 11 節）
-- [x] Task: ドメインモデルを実装する（green）
+- [x] Task: ドメインモデルを実装する（green） [cb19c38]
   - [x] `TabFilePath`（値オブジェクト）を実装する
   - [x] `IdeTabPinner` インターフェースを定義する
   - [x] `TabPinOutcome`（`Pinned` / `ProjectNotFound` / `FileNotFound` / `TabNotOpen`）を実装する
   - [x] `CI=true ./gradlew test --tests "com.github.naoyukik.idecontrolmcp.domain.*"` を実行し、テストが通ることを確認する
-- [x] Task: リファクタリングを行う
+- [x] Task: リファクタリングを行う [cb19c38]
   - [x] `domain` 配下に `com.intellij` の import がないことを grep で確認する
   - [x] `CI=true ./gradlew check` を実行して全体の回帰を確認する
-- [x] Task: コミット前の書式検証を行う
+- [x] Task: コミット前の書式検証を行う [cb19c38]
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
   - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、あらためて `CI=true ./gradlew ktfmtCheck` が通ることを確認する
-- [x] Task: Phase Verification & Checkpoint（workflow.md に従う）
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [cb19c38]
   - [x] 変更ファイルへ対応するテストが存在することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 本 Phase はドメインモデルのみのため、手動検証はなしとする
