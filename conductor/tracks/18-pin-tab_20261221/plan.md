@@ -127,22 +127,22 @@ Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [x] 手動検証の計画を提示する。MCP クライアントからの実呼び出しと実機 IDE の確認は HQ へ委譲する
 
-## Phase 4: Conductor ドキュメントの更新と手動検証
+## Phase 4: Conductor ドキュメントの更新と手動検証 [checkpoint: 4a93104]
 
 担当は `conductor/product.md` と手動検証。spec の変更をコア文書へ反映する。
 
-- [x] Task: Conductor ドキュメントを更新する
+- [x] Task: Conductor ドキュメントを更新する [4a93104]
   - [x] `conductor/product.md` の現状記述へ `pin_tab` と `unpin_tab` の 2 ツールの公開を反映する。`pin_tab` はピン留め専用、`unpin_tab` は解除専用であること、`filePath` は絶対またはプロジェクト相対であること、応答に操作後の状態を含めることを含める
   - [x] `conductor/tech-stack.md` は依存変更がないため更新しない旨を確認する
-- [x] Task: 手動検証の計画を提示する
+- [x] Task: 手動検証の計画を提示する [4a93104]
   - [x] 実機 IDE でファイルをエディタで開いた状態で `pin_tab` を `projectPath` と絶対 `filePath` で呼び、**タブにピン留めの表示が出ることを目視確認し**、応答に pinned 状態が含まれることを確認する手順を提示する（テスト環境では `windows` が空配列のため実測できない項目だ）
   - [x] ピン留めされた状態で `unpin_tab` を同じ引数で呼び、ピン留めが解除され、応答に unpinned 状態が含まれることを確認する手順を提示する
   - [x] `filePath` をプロジェクト相対パスで指定して同じファイルが対象になることを `pin_tab` と `unpin_tab` の両方で確認する手順を提示する
   - [x] 存在しないプロジェクト、存在しないファイル、開いていないファイルで、理由の異なる 3 種のエラー応答が `pin_tab` と `unpin_tab` の両方で返ることを確認する手順を提示する
   - [x] 分割エディタで同じファイルを 2 つのタブグループへ開いた状態で `pin_tab` を呼び、両方のグループでピン留めされることを確認する手順を提示する
-- [x] Task: コミット前の書式検証を行う
+- [x] Task: コミット前の書式検証を行う [4a93104]
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する
-- [x] Task: Phase Verification & Checkpoint（workflow.md に従う）
+- [x] Task: Phase Verification & Checkpoint（workflow.md に従う） [4a93104]
   - [x] `conductor/product.md` の記述が実現と一致することを確認する
   - [x] `CI=true ./gradlew check` と `CI=true ./gradlew verifyPlugin` を実行して自動テストの通過を確認する
   - [ ] 手動検証の計画を提示する。実機 IDE の確認は HQ へ委譲する
