@@ -1,0 +1,14 @@
+{
+  "trackId": "52-remove-takt_20261225",
+  "type": "chore",
+  "issue": 52,
+  "status": "new",
+  "createdAt": "2026-12-25",
+  "updatedAt": "2026-12-25",
+  "description": "TAKT の導入を取り除き conductor ワークフローへ統一する。.takt/ 配下 4 ファイルの削除、.gitignore の /.takt-poc/ 行の除去、現行設定への TAKT 残存確認を行う。アーカイブ済み履歴は書き換えない。18-pin-tab トラック文書 (未マージブランチ側) の編集は Issue 側の残課題としスコープ外とする。",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidence_report": "evidence_report.md"
+  }
+}
