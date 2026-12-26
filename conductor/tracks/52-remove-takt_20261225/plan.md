@@ -15,7 +15,7 @@ Issue #52 および [spec.md](./spec.md) に基づく。各タスクは `conduct
 - `conductor/archive/` 配下 (変更しない): TAKT 言及を含む履歴をそのまま保持する。
 - `conductor/workflow.md` / `build.gradle.kts` / `settings.gradle.kts` (変更しない): TAKT 言及が無い現状を確認のみ行う。
 
-## Phase 1: .takt/ の削除と .gitignore の整理
+## Phase 1: .takt/ の削除と .gitignore の整理 [checkpoint: 4adf358]
 
 - [x] Task: 現状を red として確認する
   - [x] `git ls-files | grep -i "^\.takt/"` で 4 ファイルの追跡を確認する
@@ -31,11 +31,11 @@ Issue #52 および [spec.md](./spec.md) に基づく。各タスクは `conduct
 - [x] Task: コミット前の書式検証を行う
   - [x] `CI=true ./gradlew ktfmtCheck` を実行する (Kotlin ファイルの変更は無いため通過するはず)
   - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、`ktfmtCheck` が通ることを確認する
-- [ ] Task: Phase Verification & Checkpoint (workflow.md に従う)
-  - [ ] `CI=true ./gradlew check` を実行する
-  - [ ] アーカイブ配下が無変更であることを `git status` で確認する (FR-6)
-  - [ ] 手動検証の計画を提示し、HQ の確認を得る
-  - [ ] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` の Phase 見出しに `[checkpoint: <sha>]` を記録する
+- [x] Task: Phase Verification & Checkpoint (workflow.md に従う)
+  - [x] `CI=true ./gradlew check` を実行する
+  - [x] アーカイブ配下が無変更であることを `git status` で確認する (FR-6)
+  - [x] 手動検証の計画を提示し、HQ の確認を得る
+  - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` の Phase 見出しに `[checkpoint: 4adf358]` を記録する
 
 ## Phase 2: 残存確認と運用手順の検証
 
