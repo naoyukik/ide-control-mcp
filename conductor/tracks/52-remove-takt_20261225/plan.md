@@ -17,20 +17,20 @@ Issue #52 および [spec.md](./spec.md) に基づく。各タスクは `conduct
 
 ## Phase 1: .takt/ の削除と .gitignore の整理
 
-- [ ] Task: 現状を red として確認する
-  - [ ] `git ls-files | grep -i "^\.takt/"` で 4 ファイルの追跡を確認する
-  - [ ] `grep -n "takt-poc" .gitignore` で該当行 (109 行目) を確認する
-- [ ] Task: .takt/ 配下と .gitignore のエントリを削除する (green)
-  - [ ] `git rm .takt/.gitignore .takt/config.yaml .takt/schemas/conductor-review.json .takt/workflows/conductor-development.yaml` を実行する (FR-1)
-  - [ ] `.gitignore` から `/.takt-poc/` の行を削除する (FR-2)
-  - [ ] `git status` で削除 4 件と `.gitignore` の変更のみがステージされていることを確認する
-- [ ] Task: green を確認する
-  - [ ] `git ls-files | grep -i takt` の結果が `conductor/archive/` 配下のみになることを確認する (FR-3)
-  - [ ] 作業ツリーの検索 (`grep -rni takt`、`.git` と `conductor/archive/` を除く) で TAKT 記述が 0 件になることを確認する (FR-3)
-  - [ ] `.gitignore` に `/.takt-poc/` が存在しないことを確認する (FR-2)
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する (Kotlin ファイルの変更は無いため通過するはず)
-  - [ ] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、`ktfmtCheck` が通ることを確認する
+- [x] Task: 現状を red として確認する
+  - [x] `git ls-files | grep -i "^\.takt/"` で 4 ファイルの追跡を確認する
+  - [x] `grep -n "takt-poc" .gitignore` で該当行 (109 行目) を確認する
+- [x] Task: .takt/ 配下と .gitignore のエントリを削除する (green) `4adf358`
+  - [x] `git rm .takt/.gitignore .takt/config.yaml .takt/schemas/conductor-review.json .takt/workflows/conductor-development.yaml` を実行する (FR-1)
+  - [x] `.gitignore` から `/.takt-poc/` の行を削除する (FR-2)
+  - [x] `git status` で削除 4 件と `.gitignore` の変更のみがステージされていることを確認する
+- [x] Task: green を確認する
+  - [x] `git ls-files | grep -i takt` の結果が `conductor/archive/` 配下のみになることを確認する (FR-3)
+  - [x] 作業ツリーの検索 (`grep -rni takt`、`.git` と `conductor/archive/` を除く) で TAKT 記述が 0 件になることを確認する (FR-3)
+  - [x] `.gitignore` に `/.takt-poc/` が存在しないことを確認する (FR-2)
+- [x] Task: コミット前の書式検証を行う
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する (Kotlin ファイルの変更は無いため通過するはず)
+  - [x] 未整形が検出された場合は `CI=true ./gradlew ktfmtFormat` を実行し、`ktfmtCheck` が通ることを確認する
 - [ ] Task: Phase Verification & Checkpoint (workflow.md に従う)
   - [ ] `CI=true ./gradlew check` を実行する
   - [ ] アーカイブ配下が無変更であることを `git status` で確認する (FR-6)
