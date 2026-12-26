@@ -37,22 +37,22 @@ Issue #52 および [spec.md](./spec.md) に基づく。各タスクは `conduct
   - [x] 手動検証の計画を提示し、HQ の確認を得る
   - [x] 検証レポートを `git notes` で対象コミットへ付与し、`plan.md` の Phase 見出しに `[checkpoint: 4adf358]` を記録する
 
-## Phase 2: 残存確認と運用手順の検証
+## Phase 2: 残存確認と運用手順の検証 [checkpoint: 4adf358]
 
-- [ ] Task: 現行設定と正本の状態を確認する
-  - [ ] `git diff` で `conductor/workflow.md` が変更されていないことを確認する (FR-4)
-  - [ ] `grep -ni takt conductor/workflow.md` で TAKT 記述が 0 件であることを確認する (FR-4)
-  - [ ] `grep -ni takt build.gradle.kts settings.gradle.kts` が 0 件であることを確認する (FR-5)
-  - [ ] `conductor/index.md`、`conductor/tracks.md`、`conductor/tracks/` 配下 (本トラックを除く) に TAKT 記述が無いことを確認する
-- [ ] Task: アーカイブの無変更を確認する
-  - [ ] `git status` と `git diff --stat` で `conductor/archive/` 配下に変更が無いことを確認する (FR-6)
-- [ ] Task: ビルド健全性の最終確認
-  - [ ] `CI=true ./gradlew check` を実行する
-- [ ] Task: コミット前の書式検証を行う
-  - [ ] `CI=true ./gradlew ktfmtCheck` を実行する (Phase 2 でコード変更が無ければコミット対象は発生しない)
-- [ ] Task: Phase Verification & Checkpoint (workflow.md に従う)
-  - [ ] 手動検証の計画を提示し、HQ の確認を得る
-  - [ ] Phase 2 で変更が無い場合は Phase 1 の最終機能コミットを checkpoint 対象とする (空コミットは作らない)。`plan.md` の Phase 見出しに `[checkpoint: <sha>]` を記録する
+- [x] Task: 現行設定と正本の状態を確認する
+  - [x] `git diff` で `conductor/workflow.md` が変更されていないことを確認する (FR-4)
+  - [x] `grep -ni takt conductor/workflow.md` で TAKT 記述が 0 件であることを確認する (FR-4)
+  - [x] `grep -ni takt build.gradle.kts settings.gradle.kts` が 0 件であることを確認する (FR-5)
+  - [x] `conductor/index.md`、`conductor/tracks.md`、`conductor/tracks/` 配下 (本トラックを除く) に TAKT 記述が無いことを確認する
+- [x] Task: アーカイブの無変更を確認する
+  - [x] `git status` と `git diff --stat` で `conductor/archive/` 配下に変更が無いことを確認する (FR-6)
+- [x] Task: ビルド健全性の最終確認
+  - [x] `CI=true ./gradlew check` を実行する
+- [x] Task: コミット前の書式検証を行う
+  - [x] `CI=true ./gradlew ktfmtCheck` を実行する (Phase 2 でコード変更が無ければコミット対象は発生しない)
+- [x] Task: Phase Verification & Checkpoint (workflow.md に従う)
+  - [x] 手動検証の計画を提示し、HQ の確認を得る
+  - [x] Phase 2 で変更が無い場合は Phase 1 の最終機能コミットを checkpoint 対象とする (空コミットは作らない)。`plan.md` の Phase 見出しに `[checkpoint: 4adf358]` を記録する
 
 ## 手動検証計画 (HQ 用)
 
