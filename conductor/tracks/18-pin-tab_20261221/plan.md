@@ -2,7 +2,7 @@
 
 Issue #18 および [spec.md](./spec.md) に基づく実装計画である。各タスクは `conductor/workflow.md` の Standard Task Workflow（red / green / refactor の TDD）に従う。U2 から U6 は 2026-12-21 の人間の承認により確定した。U1 は 2026-12-23 の人間の再決定により `pin_tab` / `unpin_tab` の 2 ツール構成へ、U3 は 2026-12-24 の人間の再決定により経路 B (`FileEditorManagerEx.getInstanceEx(project).windows` + `EditorWindow.setFilePinned` / `isFilePinned`) へ変更した。確定内容と根拠は [evidence_report.md](./evidence_report.md) に記録する。未解決事項は残っていない。
 
-コミット、`git notes` の付与、`plan.md` へのコミットハッシュの記録は TAKT の implement と fix のステップでは行わない。ワークフロー完了後の手順は `evidence_report.md` の「TAKT 完了後の conductor の手順」に従う。
+コミット、`git notes` の付与、`plan.md` へのコミットハッシュと `[checkpoint: <sha>]` の記録は `conductor/workflow.md` の標準手順に従う。完了後の手順の詳細は `evidence_report.md` の「完了後の conductor の手順」に記す。
 
 ## アーキテクチャ設計
 

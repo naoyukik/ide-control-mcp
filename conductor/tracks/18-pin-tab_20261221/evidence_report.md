@@ -274,9 +274,9 @@ Option B を採用する。既存の 2 ツールと同じ構成のため規約�
 - macOS (APFS) での動作は、`conductor/product.md:9` が示す既存の未検証項目と同じく、本トラックでも検証しない。
 - 2 ツール構成によりハンドラーとテストが 2 組になる。引数パースと outcome 変換の重複は Phase 3 のリファクタリングで共通化する。共通化の形 (共通関数かハンドラー基盤か) は実装時に既存 2 ツールとのバランスを見て判断する。
 
-## 10. TAKT 完了後の conductor の手順
+## 10. 完了後の conductor の手順
 
-TAKT の implement と fix のステップはコミット、`git notes` の付与、`plan.md` へのコミットハッシュの記録を行わない。TAKT の実行が終わった後で、人間が次を行う。
+本トラックでは `conductor/workflow.md` の標準手順（Standard Task Workflow と Phase Completion Verification and Checkpointing Protocol）に従い、Phase ごとのコミット、`git notes` による検証レポートの付与、`plan.md` への `[checkpoint: <sha>]` 記録を行う。
 
 1. `git status` で変更を確認し、`plan.md` の各タスクの内容と照合する。
 2. `plan.md` のタスクを `[x]` に更新する。Phase ごとにコミットを作成し、`plan.md` のタスクへコミットハッシュの先頭 7 文字を記録する。コミットメッセージの案は `plan.md` の各 Phase に記した。
@@ -284,7 +284,9 @@ TAKT の implement と fix のステップはコミット、`git notes` の付�
 4. `metadata.json` の `status` を更新する。
 5. トラック完了後は `conductor/workflow.md` の「Track Archival」に従い `conductor/archive/` へ移動する。
 
-実施状況 (2026-12-25): 本トラックの実装と自動検証は完了し、Phase ごとのコミットと `git notes` による検証レポートの付与を実施した。**実機 IDE による手動検証はユーザーが実施し、`pin_tab` と `unpin_tab` の成功を確認した (第 12 節)。計画の他の項目は未確認だ**。push、PR 作成、merge、トラックのアーカイブは行わない。
+実施状況 (2026-12-25): 本トラックの実装と自動検証は完了し、Phase ごとのコミット、`git notes` による検証レポートの付与、`plan.md` への `[checkpoint: <sha>]` 記録、`metadata.json` の `status: completed` と `updatedAt` 更新を実施した。ブランチ `18-pin-tab` は push 済みで Draft PR #53 を作成済みだ。**実機 IDE による手動検証はユーザーが実施し、`pin_tab` と `unpin_tab` の成功を確認した (第 12 節)。計画の他の手動検証項目は未確認・保留中だ**。PR #53 の Ready 化・merge、トラックのアーカイブは行わない。
+
+2026-12-27: Issue #52 による標準手順への統一に合わせ、本節と `plan.md` の記述を `conductor/workflow.md` 準拠へ整えた。
 
 ## 11. 未実施チェック項目の扱い
 
@@ -309,4 +311,4 @@ TAKT の implement と fix のステップはコミット、`git notes` の付�
   - 分割エディタの複数タブグループを同時にピン留めする挙動 (U6)
   - 操作中の IDE UI 応答性
   - 応答テキストに含まれる解決後パスと実測状態の文言
-- 記録の扱い: 未確認項目は完了とせず、`plan.md` の手動検証項目は確認できた範囲を注記したうえで未チェックのままとする。TAKT は今後使用しない方針 (Issue #52) のため、本記録の追記では `git notes` の付与と Phase 見出しへの checkpoint 追記は行わない。
+- 記録の扱い: 未確認項目は完了とせず、`plan.md` の手動検証項目は確認できた範囲を注記したうえで未チェックのままとする。本記録の追記では、既存の Phase コミットに対する `git notes` の付与と Phase 見出しへの checkpoint 追記は行わず、単一の `docs` コミットとした。
