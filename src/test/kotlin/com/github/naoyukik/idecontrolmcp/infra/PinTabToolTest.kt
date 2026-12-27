@@ -48,6 +48,22 @@ class PinTabToolTest {
     }
 
     @Test
+    fun `要求が pinned でも実測が unpinned なら不一致を説明するエラー応答へ変換される`() {
+        val tool =
+            PinTabTool(FakeIdeTabPinner(TabPinOutcome.Pinned("/projects/demo/src/Main.kt", false)))
+
+        val result =
+            tool.handle(requestWith(projectPath = "/projects/demo", filePath = "src/Main.kt"))
+
+        assertEquals(true, result.isError)
+        val text = textOf(result.content)
+        assertTrue(text.contains("/projects/demo/src/Main.kt"))
+        assertTrue(text.contains("requested state was pinned"))
+        assertTrue(text.contains("measured state is unpinned"))
+        assertTrue(text.contains("retry", ignoreCase = true))
+    }
+
+    @Test
     fun `ProjectNotFound の outcome は開いているプロジェクト一覧を含むエラー応答へ変換される`() {
         val outcome =
             TabPinOutcome.ProjectNotFound(

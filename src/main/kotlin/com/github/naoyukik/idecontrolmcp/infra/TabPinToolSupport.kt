@@ -83,16 +83,25 @@ internal object TabPinToolSupport {
         return when (val outcome = pinner.pin(projectPath, filePath, pinned)) {
             is TabPinOutcome.Pinned -> {
                 val measured = if (outcome.pinned) "pinned" else "unpinned"
-                CallToolResult(
-                    content =
-                        listOf(
-                            TextContent(
-                                "$pastTense the tab for '${outcome.filePath}'. " +
-                                    "Current state: $measured.",
+                if (outcome.pinned != pinned) {
+                    val requested = if (pinned) "pinned" else "unpinned"
+                    errorResult(
+                        "Cannot $operation '${outcome.filePath}': requested state was $requested " +
+                            "but the measured state is $measured. The tab state may have " +
+                            "changed during the operation. Check the editor tab and retry.",
+                    )
+                } else {
+                    CallToolResult(
+                        content =
+                            listOf(
+                                TextContent(
+                                    "$pastTense the tab for '${outcome.filePath}'. " +
+                                        "Current state: $measured.",
+                                ),
                             ),
-                        ),
-                    isError = false,
-                )
+                        isError = false,
+                    )
+                }
             }
             is TabPinOutcome.ProjectNotFound -> {
                 val openProjects = outcome.openProjectPaths.joinToString(", ").ifEmpty { "(none)" }
