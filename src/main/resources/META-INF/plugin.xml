@@ -4,7 +4,7 @@
     <name>IDE Control MCP</name>
     <vendor url="https://github.com/naoyukik">naoyukik</vendor>
     <description><![CDATA[
-        <p><b>IDE Control MCP</b> runs a Model Context Protocol (MCP) server inside the JetBrains IntelliJ IDE and exposes the <code>open_project</code> and <code>close_project</code> tools to MCP clients.</p>
+        <p><b>IDE Control MCP</b> runs a Model Context Protocol (MCP) server inside the JetBrains IntelliJ IDE and exposes the <code>open_project</code>, <code>close_project</code>, <code>pin_tab</code>, and <code>unpin_tab</code> tools to MCP clients.</p>
         <p>The server listens on <code>127.0.0.1</code> only. Change the port or enable and disable the server in <b>Settings | AI | IDE Control MCP</b>. The server requires no authentication: any MCP client that can reach the local port can call the tools.</p>
     ]]></description>
 
@@ -36,6 +36,10 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpener"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectOpener"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinner"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeTabPinner"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.ProjectPathMatcher"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.ProjectPathMatcherImpl"/>

@@ -1,0 +1,13 @@
+{
+  "id": "18-pin-tab_20261221",
+  "type": "Feature",
+  "status": "completed",
+  "issue": 18,
+  "createdAt": "2026-12-21T00:00:00Z",
+  "updatedAt": "2026-12-25T00:00:00Z",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidenceReport": "evidence_report.md"
+  }
+}

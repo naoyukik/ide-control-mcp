@@ -5,3 +5,4 @@
 ## [Unreleased]
 ### Added
 - Implemented the `open_project` and `close_project` tools.
+- Implemented the `pin_tab` and `unpin_tab` tools to pin and unpin editor tabs.

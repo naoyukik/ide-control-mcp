@@ -22,7 +22,7 @@ Kotlin uses ktfmt `kotlinlang-style` with 4-space indentation.
 
 ## MCP connection setup
 
-The plugin starts an MCP Streamable HTTP server and exposes the `open_project` and `close_project` tools. Clients connect to the following endpoint.
+The plugin starts an MCP Streamable HTTP server and exposes the `open_project`, `close_project`, `pin_tab`, and `unpin_tab` tools. `pin_tab` and `unpin_tab` require `projectPath` and `filePath` to pin or unpin an editor tab. Clients connect to the following endpoint.
 
 - URL: `http://127.0.0.1:65501/mcp`
 - Listening address: `127.0.0.1` only (loopback)
@@ -52,7 +52,7 @@ Place the configuration in `~/.config/opencode/opencode.json(c)`, or in a projec
 }
 ```
 
-Use `remote` for `type`; `local` is for stdio servers. `oauth: false` and `protocol: "legacy"` are optional but recommended: this server has no authentication and uses a `2025-06-18` handshake, so skipping the protocol probe avoids extra discovery. With Code Mode, the tool appears as `tools.ide_control_mcp.close_project`; without it, the name is `ide_control_mcp_close_project`. Configuration reloads on save, so no restart is needed.
+Use `remote` for `type`. `oauth: false` and `protocol: "legacy"` are optional but recommended: this server has no authentication and uses a `2025-06-18` handshake, so skipping the protocol probe avoids extra discovery. With Code Mode, the tools appear as `tools.ide_control_mcp.close_project`, `tools.ide_control_mcp.pin_tab`, and `tools.ide_control_mcp.unpin_tab`; without it, the names are `ide_control_mcp_close_project`, `ide_control_mcp_pin_tab`, and `ide_control_mcp_unpin_tab`. Configuration reloads on save, so no restart is needed.
 
 To add the server from the CLI, run the command below. Set `oauth` and `protocol` manually afterward.
 
@@ -80,8 +80,8 @@ The official Junie CLI format defines a remote server with `url` only; no `type`
 
 1. In <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>, confirm that the server is enabled and that the port matches the configuration.
 2. For OpenCode, run `opencode mcp list` and check for `connected`. For Junie, run `/mcp` and check for `Active`.
-3. Confirm that `tools/list` includes `open_project` and `close_project`, and that each tool's `inputSchema` contains `projectPath` (string, required).
-4. Use a separate test project for any live call. `close_project` actually closes the target project.
+3. Confirm that `tools/list` includes `open_project`, `close_project`, `pin_tab`, and `unpin_tab`, and that each tool's `inputSchema` contains `projectPath` (string, required). For `pin_tab` and `unpin_tab`, confirm that `filePath` (string, required) is also present.
+4. Use a separate test project for any live call. `close_project` actually closes the target project, and `pin_tab` / `unpin_tab` change the pinned state of editor tabs.
 
 The server listens on `127.0.0.1` only and cannot be reached from another machine. It uses unauthenticated plain HTTP, so use it only in a trusted local environment.
 

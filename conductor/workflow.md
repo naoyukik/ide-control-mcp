@@ -95,6 +95,14 @@ All tasks follow a strict lifecycle:
     -   **Action:** Commit this change with a descriptive message (e.g.,
         `conductor(plan): Mark task 'Create user model' as complete`).
 
+### Implementation Flow (Review and Draft PR)
+
+After the implementation recorded in `plan.md` is complete, including the task
+commits, `git notes`, and phase checkpoints above, run `conductor-review` to
+check the changes. If the review has no findings, push the branch and create a
+Draft PR. Address any findings through `Task Correction & Plan Amendment
+Workflows` before pushing.
+
 ### Task Correction & Plan Amendment Workflows
 
 When an implemented task or phase requires corrections, amendments, or additions, follow these standard workflows to maintain plan integrity and avoid untracked code drift:
