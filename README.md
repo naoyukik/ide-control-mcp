@@ -52,7 +52,7 @@ Place the configuration in `~/.config/opencode/opencode.json(c)`, or in a projec
 }
 ```
 
-Use `remote` for `type`; `local` is for stdio servers. `oauth: false` and `protocol: "legacy"` are optional but recommended: this server has no authentication and uses a `2025-06-18` handshake, so skipping the protocol probe avoids extra discovery. With Code Mode, the tools appear as `tools.ide_control_mcp.close_project`, `tools.ide_control_mcp.pin_tab`, and `tools.ide_control_mcp.unpin_tab`; without it, the names are `ide_control_mcp_close_project`, `ide_control_mcp_pin_tab`, and `ide_control_mcp_unpin_tab`. Configuration reloads on save, so no restart is needed.
+Use `remote` for `type`. `oauth: false` and `protocol: "legacy"` are optional but recommended: this server has no authentication and uses a `2025-06-18` handshake, so skipping the protocol probe avoids extra discovery. With Code Mode, the tools appear as `tools.ide_control_mcp.close_project`, `tools.ide_control_mcp.pin_tab`, and `tools.ide_control_mcp.unpin_tab`; without it, the names are `ide_control_mcp_close_project`, `ide_control_mcp_pin_tab`, and `ide_control_mcp_unpin_tab`. Configuration reloads on save, so no restart is needed.
 
 To add the server from the CLI, run the command below. Set `oauth` and `protocol` manually afterward.
 

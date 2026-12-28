@@ -52,7 +52,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 }
 ```
 
-`type` には `remote` を指定する。`local` は stdio 用だ。`oauth: false` と `protocol: "legacy"` は任意だが、本サーバーは認証を持たず、ハンドシェイクが `2025-06-18` 系なので、probe を省く目的で推奨する。Code Mode ではツールは `tools.ide_control_mcp.close_project`、`tools.ide_control_mcp.pin_tab`、`tools.ide_control_mcp.unpin_tab` として現れ、Code Mode を外すと `ide_control_mcp_close_project`、`ide_control_mcp_pin_tab`、`ide_control_mcp_unpin_tab` になる。設定は保存時に自動リロードされ、再起動は不要だ。
+`type` には `remote` を指定する。`oauth: false` と `protocol: "legacy"` は任意だが、本サーバーは認証を持たず、ハンドシェイクが `2025-06-18` 系なので、probe を省く目的で推奨する。Code Mode ではツールは `tools.ide_control_mcp.close_project`、`tools.ide_control_mcp.pin_tab`、`tools.ide_control_mcp.unpin_tab` として現れ、Code Mode を外すと `ide_control_mcp_close_project`、`ide_control_mcp_pin_tab`、`ide_control_mcp_unpin_tab` になる。設定は保存時に自動リロードされ、再起動は不要だ。
 
 CLI で追加する場合は次のコマンドを実行し、その後に `oauth` と `protocol` を手動で設定する。
 
