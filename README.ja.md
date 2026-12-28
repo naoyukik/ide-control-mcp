@@ -22,7 +22,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 
 ## MCP 接続設定
 
-プラグインは MCP Streamable HTTP サーバーを起動し、`open_project` と `close_project` ツールを公開する。クライアントからは次のエンドポイントへ接続する。
+プラグインは MCP Streamable HTTP サーバーを起動し、`open_project`、`close_project`、`pin_tab`、`unpin_tab` ツールを公開する。`pin_tab` と `unpin_tab` は `projectPath` と `filePath` を必須とし、エディタタブのピン留めと解除を行う。クライアントからは次のエンドポイントへ接続する。
 
 - URL: `http://127.0.0.1:65501/mcp`
 - 待ち受け先: `127.0.0.1` のみ（ループバック）
@@ -52,7 +52,7 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 }
 ```
 
-`type` には `remote` を指定する。`local` は stdio 用だ。`oauth: false` と `protocol: "legacy"` は任意だが、本サーバーは認証を持たず、ハンドシェイクが `2025-06-18` 系なので、probe を省く目的で推奨する。Code Mode ではツールは `tools.ide_control_mcp.close_project` として現れ、Code Mode を外すと `ide_control_mcp_close_project` になる。設定は保存時に自動リロードされ、再起動は不要だ。
+`type` には `remote` を指定する。`local` は stdio 用だ。`oauth: false` と `protocol: "legacy"` は任意だが、本サーバーは認証を持たず、ハンドシェイクが `2025-06-18` 系なので、probe を省く目的で推奨する。Code Mode ではツールは `tools.ide_control_mcp.close_project`、`tools.ide_control_mcp.pin_tab`、`tools.ide_control_mcp.unpin_tab` として現れ、Code Mode を外すと `ide_control_mcp_close_project`、`ide_control_mcp_pin_tab`、`ide_control_mcp_unpin_tab` になる。設定は保存時に自動リロードされ、再起動は不要だ。
 
 CLI で追加する場合は次のコマンドを実行し、その後に `oauth` と `protocol` を手動で設定する。
 
@@ -80,8 +80,8 @@ Junie CLI の公式形式ではリモートサーバーは `url` のみで定義
 
 1. IDE の <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd> で、サーバーが有効で、ポートが設定どおりであることを確認する。
 2. OpenCode は `opencode mcp list` で `connected`、Junie は `/mcp` で `Active` を確認する。
-3. `tools/list` に `open_project` と `close_project` が現れ、各ツールの `inputSchema` に `projectPath`（string、必須）が含まれることを確認する。
-4. 実呼び出しの検証では必ずテスト用の別プロジェクトを使う。`close_project` は対象のプロジェクトを実際に閉じる。
+3. `tools/list` に `open_project`、`close_project`、`pin_tab`、`unpin_tab` が現れ、各ツールの `inputSchema` に `projectPath`（string、必須）が含まれることを確認する。`pin_tab` と `unpin_tab` では `filePath`（string、必須）も含まれることを確認する。
+4. 実呼び出しの検証では必ずテスト用の別プロジェクトを使う。`close_project` は対象のプロジェクトを実際に閉じ、`pin_tab` / `unpin_tab` はエディタタブのピン状態を変更する。
 
 サーバーは `127.0.0.1` のみで待ち受けるため、別マシンからは接続できない。認証なしの平文 HTTP を使うため、信頼できるローカル環境だけで使うこと。
 
