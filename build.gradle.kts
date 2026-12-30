@@ -35,6 +35,10 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.20")
 
     testImplementation("junit:junit:4.13.2")
+    // 公式 mcp-server のテスト規約は JUnit 5 だが、既存テストは JUnit 4 のため vintage エンジンで併走させる。
+    testImplementation("org.junit.jupiter:junit-jupiter:5.14.5")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.14.5")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more:
     // https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
@@ -48,6 +52,8 @@ dependencies {
         testBundledPlugins("com.intellij.modules.ultimate")
     }
 }
+
+tasks.test { useJUnitPlatform() }
 
 intellijPlatform {
     pluginConfiguration {
