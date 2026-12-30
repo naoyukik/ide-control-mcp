@@ -43,6 +43,7 @@ dependencies {
         // IDE 2026.3 で XML API が com.intellij.xml へ移動したため明示依存を追加する。
         // https://plugins.jetbrains.com/docs/intellij/api-changes-list-2026.html#20263
         bundledPlugin("com.intellij.xml")
+        bundledPlugin("com.intellij.mcpServer")
         testFramework(TestFrameworkType.Platform)
         testBundledPlugins("com.intellij.modules.ultimate")
     }
