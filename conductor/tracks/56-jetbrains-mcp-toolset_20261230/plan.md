@@ -6,7 +6,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 ## Phase 1: 依存の確立とツールセットの雛形
 
-- [ ] Task: 技術スタックの先行更新
+- [x] Task: 技術スタックの先行更新 `605adc0`
   - [ ] `conductor/tech-stack.md` の「MCP サーバー依存」節へ `com.intellij.mcpServer` バンドル依存（対象 IDE 2026.3 同梱、`printBundledPlugins` で 2026-12-30 確認済み）を追加する
   - [ ] 同節へ SDK / Ktor / kotlinx 系依存を Issue #57 で削除する見込みを記録する（削除は本 track の実機検証完了後）
   - [ ] テスト節へ JUnit 5 併用（公式テスト基盤）の見込みを記録する
