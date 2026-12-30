@@ -10,7 +10,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `conductor/tech-stack.md` の「MCP サーバー依存」節へ `com.intellij.mcpServer` バンドル依存（対象 IDE 2026.3 同梱、`printBundledPlugins` で 2026-12-30 確認済み）を追加する
   - [ ] 同節へ SDK / Ktor / kotlinx 系依存を Issue #57 で削除する見込みを記録する（削除は本 track の実機検証完了後）
   - [ ] テスト節へ JUnit 5 併用（公式テスト基盤）の見込みを記録する
-- [ ] Task: 依存の追加（Red 前提の構成変更）
+- [x] Task: 依存の追加（Red 前提の構成変更） `7b9e4bf`
   - [ ] `build.gradle.kts` の `intellijPlatform` ブロックへ `bundledPlugin("com.intellij.mcpServer")` を追加する
   - [ ] `plugin.xml` へ `<depends>com.intellij.mcpServer</depends>` を追加する
   - [ ] `CI=true ./gradlew buildPlugin` で依存解決とビルドが通ることを確認する
