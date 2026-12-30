@@ -14,7 +14,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `build.gradle.kts` の `intellijPlatform` ブロックへ `bundledPlugin("com.intellij.mcpServer")` を追加する
   - [ ] `plugin.xml` へ `<depends>com.intellij.mcpServer</depends>` を追加する
   - [ ] `CI=true ./gradlew buildPlugin` で依存解決とビルドが通ることを確認する
-- [ ] Task: 公式テスト基盤の参照可否の検証（スパイク）
+- [x] Task: 公式テスト基盤の参照可否の検証（スパイク） `3004488`
   - [ ] `intellij.mcpserver.testFramework`（`McpToolsetTestBase` / `testMcpTool`）が下流テストから参照できるかを試す（`testFramework` 依存の追加方法を IntelliJ Platform Gradle Plugin 2.20.1 のドキュメントで確認する）
   - [ ] JUnit 4 と JUnit 5 が並走できることを確認する（必要なら `junit-jupiter` と vintage エンジンの構成を `build.gradle.kts` へ追加）
   - [ ] 参照可否の結論と採用方式を本 plan の末尾の作業記録へ追記する（不可の場合は代替ハーネスの設計タスクを Phase 2 へ挿入する）
@@ -105,3 +105,11 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 ## 作業記録
 
 実行時に追記する。公式テスト基盤の参照可否、同名重複確認の結果、代替ハーネスの採用可否をここへ記録する。
+
+### 2026-12-31: 公式テスト基盤の参照可否（Phase 1 Task 3）
+
+- 結論: 公式テスト基盤 `intellij.mcpserver.testFramework`（`McpToolsetTestBase` / `testMcpTool`）は下流プラグインのテストから参照できない。採用方式は spec FR-4 の代替策である自前ハーネス（`withRegisteredTestTools` 相当）とする。
+- 根拠（物理確認）:
+  - IDE 2026.3 の `plugins/mcpserver-plugin/lib` および `product-info.json` の `com.intellij.mcpServer` layout に testFramework JAR は存在しない。Gradle キャッシュの `com.jetbrains.intellij.platform:test-framework*` にも `mcpserver` 系アーティファクトはない。
+  - 公式 README §14.1 は「Two JUnit 5 base classes live under `tests/testSrc/com/intellij/mcpserver/`」と記述しており、intellij-community の in-tree テスト源である。
+- JUnit 4 / JUnit 5 併走: `build.gradle.kts` へ `junit-jupiter:5.14.5`、`junit-vintage-engine:5.14.5`、`junit-platform-launcher`、`tasks.test { useJUnitPlatform() }` を追加した。当初 `useJUnitPlatform()` なしでは JUnit 5 スパイクテストが `build/test-results/test` に出力されず実行されていなかったため追加し、`CI=true ./gradlew check` で JUnit 4 既存テストと JUnit 5 テストの両方が実行されることを結果 XML で確認した。スパイクテストは検証後に削除済み。
