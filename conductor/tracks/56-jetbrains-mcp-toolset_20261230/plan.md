@@ -1,0 +1,107 @@
+# Plan: JetBrains MCP ツールとして 4 機能を追加
+
+Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
+
+`spec.md` を真実の単一情報源とする。作業は workflow.md の Standard Task Workflow（red / green / refactor）に従い、Phase の終端には検証と checkpoint を設ける。tech-stack.md の更新を Phase 1 の最初のタスクとし、実装に先行させる。
+
+## Phase 1: 依存の確立とツールセットの雛形
+
+- [ ] Task: 技術スタックの先行更新
+  - [ ] `conductor/tech-stack.md` の「MCP サーバー依存」節へ `com.intellij.mcpServer` バンドル依存（対象 IDE 2026.3 同梱、`printBundledPlugins` で 2026-12-30 確認済み）を追加する
+  - [ ] 同節へ SDK / Ktor / kotlinx 系依存を Issue #57 で削除する見込みを記録する（削除は本 track の実機検証完了後）
+  - [ ] テスト節へ JUnit 5 併用（公式テスト基盤）の見込みを記録する
+- [ ] Task: 依存の追加（Red 前提の構成変更）
+  - [ ] `build.gradle.kts` の `intellijPlatform` ブロックへ `bundledPlugin("com.intellij.mcpServer")` を追加する
+  - [ ] `plugin.xml` へ `<depends>com.intellij.mcpServer</depends>` を追加する
+  - [ ] `CI=true ./gradlew buildPlugin` で依存解決とビルドが通ることを確認する
+- [ ] Task: 公式テスト基盤の参照可否の検証（スパイク）
+  - [ ] `intellij.mcpserver.testFramework`（`McpToolsetTestBase` / `testMcpTool`）が下流テストから参照できるかを試す（`testFramework` 依存の追加方法を IntelliJ Platform Gradle Plugin 2.20.1 のドキュメントで確認する）
+  - [ ] JUnit 4 と JUnit 5 が並走できることを確認する（必要なら `junit-jupiter` と vintage エンジンの構成を `build.gradle.kts` へ追加）
+  - [ ] 参照可否の結論と採用方式を本 plan の末尾の作業記録へ追記する（不可の場合は代替ハーネスの設計タスクを Phase 2 へ挿入する）
+- [ ] Task: ツールセット登録の TDD
+  - [ ] Red: ツールセットが拡張ポイントへ登録され、4 ツールが toolset のメソッドとして存在することを検証するテストを書く（公式テスト基盤または一時ハーネス）
+  - [ ] Green: `IdeControlMcpToolset` を `infra` パッケージに雛形作成し、`plugin.xml` へ `<mcpServer.mcpToolset implementation="..."/>` を登録する
+  - [ ] `MyBundle.properties` へ `toolset.display.name.ideControlMcp` キーを追加し、`displayName()` を実装する（`isExperimental()` は `false`、`isEnabled()` は既定のまま）
+  - [ ] Red: `displayDescription(toolName)` が `tool.description.<wire名>` キーを解決することを検証するテストを書く（キー欠落で実行時エラーになる公式の罠への防御）
+  - [ ] Green: 4 ツール分の `tool.description.*` キーを追加し、`displayDescription` を実装する
+- [ ] Task: Phase 1 の書式とコミット
+  - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、失敗時は `CI=true ./gradlew ktfmtFormat` 後に再確認する
+  - [ ] `build(conductor): 技術スタックへ公式 MCP プラグイン依存を記録する` で tech-stack.md をコミットする
+  - [ ] `feat(mcp): 公式 McpToolset への登録基盤を追加する` でコードをコミットする
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 2: 4 ツールの公式ツールセットへの移行
+
+- [ ] Task: Domain 境界の調整（テスト先行）
+  - [ ] Red: `IdeProjectCloser` / `IdeTabPinner` の新契約（対象プロジェクトを注入で受け取る形、spec FR-3）を検証する Domain テストを更新・追加する
+  - [ ] Green: Domain インターフェースと `IntelliJ*Impl` を新契約へ移行する（プロジェクトスコープサービス化またはコンストラクタ注入）。`plugin.xml` のサービス登録を更新する
+  - [ ] 既存テストを新契約へ合わせて修正し、`CI=true ./gradlew check` を通す
+- [ ] Task: close_project の移行（TDD）
+  - [ ] Red: 成功系（解決済みプロジェクトの終了）と失敗系（保存拒否など `mcpFail` 系）の `testMcpTool` テストを書く
+  - [ ] Green: `@McpTool` 付き `suspend fun close_project()` を実装する。パラメータ宣言なし。`currentCoroutineContext().project` を利用する
+  - [ ] Refactor: 旧 `CloseProjectTool` のエラー文言を toolset へ移植し、文言の意図が失われていないことを確認する
+- [ ] Task: pin_tab / unpin_tab の移行（TDD）
+  - [ ] Red: 成功系（ピン状態の変化と応答本文）と失敗系（ファイル不在、タブ未オープン）の `testMcpTool` テストを書く。引数は `file_path`（snake_case）
+  - [ ] Green: `suspend fun pin_tab(file_path)` / `suspend fun unpin_tab(file_path)` を実装する。既存 `TabPinToolSupport` の outcome 変換ロジックを再利用または移植する
+  - [ ] Refactor: 共通処理の重複を toolset 内の private 関数へ整理する
+- [ ] Task: open_project の移行（TDD）
+  - [ ] Red: 成功系（新規ウィンドウで開く、既開なら成功応答）と失敗系（無効パス、信頼ダイアログのキャンセル、タイムアウト）のテストを書く。引数は `path_to_open` と `timeout`（既定 60000 を説明文へ明記）
+  - [ ] Red: 既存オープンプロジェクトを `projectPath` に指定し、開きたい絶対パスを `path_to_open` に渡すケースのテストを書く。strict mode の先行解決を通過してツール本体へ到達することを検証する
+  - [ ] Red: `projectPath` を未オープンパスで指定して拒否された後、エラー本文と `structuredContent` に列挙された既存オープンプロジェクトを選んで再指定し、`path_to_open` で開く流れが成功することを検証するテストを書く
+  - [ ] Green: `suspend fun open_project(path_to_open, timeout)` を実装する。`IdeProjectOpener` は契約変更なしで利用する
+  - [ ] `@McpDescription` に `projectPath` と `path_to_open` の意味分離を明記する（HQ 決定 2026-12-31）: `projectPath` は呼び出し対象の既存オープンプロジェクト、`path_to_open` は開きたいプロジェクトの絶対パスであること、`projectPath` だけではプロジェクトを開けないため開きたい絶対パスを必ず `path_to_open` へ渡すこと、全プロジェクトが閉じている状態ではどのツールも呼び出せないため既に 1 つ以上のプロジェクトが開いている状態で使うこと（方針 1 で受け入れた制限）
+  - [ ] `@McpDescription` にエラー時の再呼び出し案内を明記する: `projectPath` が拒否された場合（公式 `noSuitableProjectError`）は、エラー本文と `structuredContent` に列挙される既存オープンプロジェクトのいずれかを `projectPath` に指定して再呼び出すこと
+  - [ ] `noSuitableProjectError` が開いているプロジェクト一覧をエラー本文と `structuredContent` で返すことを検証する（公式 README §6.3 / §17.5、および 2026-12-30 実機実験 A・B の挙動）
+  - [ ] 全プロジェクトが閉じている状態で `path_to_open` のみを渡した場合にツール本体へ到達しないことを確認する。2026-12-29 の `open_file_in_editor` 実験と 2026-12-30 の実機実験の実測（`doesn't correspond to any open project`）と照合し、結果を作業記録へ残す
+- [ ] Task: 全ツールの説明文とヒントの仕上げ
+  - [ ] 全パラメータへ `@McpDescription` があることを確認する。既定値を説明文へ明記する
+  - [ ] `@McpToolHints` を付与する（4 ツールとも `readOnlyHint = FALSE`、pin/unpin は `destructiveHint = FALSE`）
+  - [ ] ファイル頭へ `@file:Suppress("FunctionName", "unused")` を置く
+- [ ] Task: 同名重複の実機確認
+  - [ ] サンドボックス IDE で公式サーバーの tools 一覧を出し、公式内蔵ツールと 4 ツールが同名でないことを確認する
+  - [ ] 重複があった場合のみ、`McpToolFilterProvider` またはツール名の調整を plan へ記録して対応する
+- [ ] Task: Phase 2 の書式とコミット
+  - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
+  - [ ] ツールごとに `feat(mcp): close_project を公式ツールセットへ移行する` 等でコミットする
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+  - [ ] 手動確認: 実機 IDE で公式サーバー経由の 4 ツール呼び出しを確認する手順を checkpoint 報告へ含める。`open_project` は既存オープンプロジェクトを `projectPath` に、開きたい絶対パスを `path_to_open` に渡す呼び出しを必ず含める
+  - [ ] 手動確認: `projectPath` を未オープンパスで拒否された後、エラー列挙から既存オープンプロジェクトを選んで再呼び出す再選択手順を MCP クライアントから通しで確認する
+
+## Phase 3: 併存の維持と Issue #57 への引き継ぎ
+
+- [ ] Task: 併存の維持確認
+  - [ ] 自前サーバー関連のコード、設定、依存（`McpServerLifecycleImpl`、`McpServerStartupActivity`、`McpServerSettingsService`、`McpServerPort*` 群、`McpServerEndpoint`、設定 UI、SDK / Ktor / kotlinx 系依存、coroutines 除外設定）を変更せず存置する
+  - [ ] `CI=true ./gradlew check verifyPlugin` で公式ツールセットのテストと自前サーバーの既存テストが両方通ることを確認する
+  - [ ] 併存期間中、4 ツールが公式サーバーと自前サーバーの両経路で公開される点を確認する。公式内蔵ツールとの同名重複は Phase 2 の確認結果に従う
+- [ ] Task: 実機検証（Issue #57 開始の条件）
+  - [ ] 実機 IDE で公式サーバー経由の 4 ツール呼び出しを検証する。`open_project` は `projectPath`（既存オープンプロジェクト）と `path_to_open`（開きたい絶対パス）の両方を渡すケースと、拒否後にエラー列挙から再選択するケースを含む
+  - [ ] 検証結果を checkpoint 報告と `evidence_report.md` の作業記録へ残す。この検証完了が Issue #57 の開始条件である
+- [ ] Task: Issue #57 への引き継ぎ文書化
+  - [ ] spec FR-5 の削除対象一覧（本体 / 起動 / 設定 / 依存 / plugin.xml 登録）と実ファイルが一致することを確認する
+  - [ ] 次序「#56 の実機検証完了 → #57 の撤去」を plan の作業記録へ明記する。Issue #57 はクローズしない
+- [ ] Task: Phase 3 の書式とコミット
+  - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
+  - [ ] `docs(mcp): 自前サーバーの併存と Issue #57 への引き継ぎを明記する` でコミットする
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## Phase 4: ドキュメントの更新
+
+- [ ] Task: 利用者向けドキュメント
+  - [ ] `README.md` / `README.ja.md` へ公式サーバー（Settings | AI の IDE as MCP Server）経由の接続手順を追加し、自前サーバーが当面併存し Issue #57 で削除予定である旨と自前ポート（65501-65535）からの移行案内を記載する
+  - [ ] `plugin.xml` の説明文を新しい接続方式へ更新する（テンプレート由来の残りがあれば置換する）
+- [ ] Task: Conductor ドキュメント
+  - [ ] `conductor/product.md` の概要を公式ツールセット方式へ更新する
+  - [ ] `conductor/tech-stack.md` の変更を反映済みであることを確認する
+  - [ ] `conductor/code_styleguides/architecture_rules.md` から自前サーバー関連の言及を整理する（層パッケージ表は不変のはず）
+- [ ] Task: 最終検証
+  - [ ] `CI=true ./gradlew check verifyPlugin` を実行する
+  - [ ] `architecture-validator` で依存方向を検証する
+  - [ ] 手動確認: Phase 3 の実機検証結果を参照し、公式サーバー経由の 4 ツールが利用可能であることを最終確認する
+- [ ] Task: Phase 4 の書式とコミット
+  - [ ] `CI=true ./gradlew ktfmtCheck`
+  - [ ] `docs(mcp): 公式 MCP サーバー経由の接続へ文書を更新する` でコミットする
+- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+
+## 作業記録
+
+実行時に追記する。公式テスト基盤の参照可否、同名重複確認の結果、代替ハーネスの採用可否をここへ記録する。
