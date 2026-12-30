@@ -27,6 +27,7 @@
 ## テスト
 
 - JUnit 4.13.2（`build.gradle.kts` の `testImplementation`）
+- JUnit 5（公式 `mcp-server` テスト基盤の併用を見込み、2026-12-31 追記。下流テストからの参照可否は Phase 1 で検証する）
 - IntelliJ Platform Test Framework（`TestFrameworkType.Platform`）
 - 統合テスト向けバンドルプラグイン: `com.intellij.modules.ultimate`
 
@@ -34,8 +35,11 @@
 
 MCP サーバー起動機能のために追加する依存。実装より先に本節を記録する (2026-11-28 追加)。
 
+公式 `mcp-server` プラグインへのバンドル依存を 2026-12-31 に追加する（実装より先に記録）。対象 IDE 2026.3 同梱を `CI=true ./gradlew printBundledPlugins -q` で確認済み。本 track では `McpToolset` 拡張ポイント経由の 4 ツール公開のみを行い、自前サーバーは存置する。下記 SDK / Ktor / kotlinx 系依存、kotlin-logging、slf4j-api、および coroutines 除外設定は、本 track の実機検証完了後に Issue #57 で削除する見込みである。
+
 | 要素 | バージョン | 根拠 |
 | --- | --- | --- |
+| 公式 MCP サーバー (`com.intellij.mcpServer`) | IDE 2026.3 バンドル版 | `McpToolset` 拡張ポイント経由で 4 ツールを公開する。2026-12-30 に `printBundledPlugins` で同梱を確認 |
 | MCP Kotlin SDK (`io.modelcontextprotocol:kotlin-sdk-server`) | 0.16.0 | 公式 SDK の安定版。Kotlin 2.4.21 と同一のコンパイラを使用する。根拠: https://repo1.maven.org/maven2/io/modelcontextprotocol/kotlin-sdk-server/maven-metadata.xml |
 | Ktor Server (`io.ktor:ktor-server-core` / `ktor-server-cio` / `ktor-server-sse`) | 3.6.1 | SDK がサーバーエンジンを推移依存に含めないため明示的に宣言する。CIO は埋め込みサーバー、SSE は Streamable HTTP の構成で使用する。根拠: https://github.com/modelcontextprotocol/kotlin-sdk |
 | kotlinx-serialization-json (`org.jetbrains.kotlinx`) | 1.12.0 | MCP メッセージの JSON シリアライズに使用する。根拠: https://raw.githubusercontent.com/modelcontextprotocol/kotlin-sdk/main/gradle/libs.versions.toml |
