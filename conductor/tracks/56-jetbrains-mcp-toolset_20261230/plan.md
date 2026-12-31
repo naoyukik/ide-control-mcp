@@ -86,18 +86,18 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 ## Phase 4: ドキュメントの更新
 
-- [ ] Task: 利用者向けドキュメント
+- [x] Task: 利用者向けドキュメント `f899a4a`
   - [ ] `README.md` / `README.ja.md` へ公式サーバー（Settings | AI の IDE as MCP Server）経由の接続手順を追加し、自前サーバーが当面併存し Issue #57 で削除予定である旨と自前ポート（65501-65535）からの移行案内を記載する
   - [ ] `plugin.xml` の説明文を新しい接続方式へ更新する（テンプレート由来の残りがあれば置換する）
-- [ ] Task: Conductor ドキュメント
+- [x] Task: Conductor ドキュメント `f899a4a`
   - [ ] `conductor/product.md` の概要を公式ツールセット方式へ更新する
   - [ ] `conductor/tech-stack.md` の変更を反映済みであることを確認する
   - [ ] `conductor/code_styleguides/architecture_rules.md` から自前サーバー関連の言及を整理する（層パッケージ表は不変のはず）
-- [ ] Task: 最終検証
+- [x] Task: 最終検証 `f899a4a`
   - [ ] `CI=true ./gradlew check verifyPlugin` を実行する
   - [ ] `architecture-validator` で依存方向を検証する
   - [ ] 手動確認: Phase 3 の実機検証結果を参照し、公式サーバー経由の 4 ツールが利用可能であることを最終確認する
-- [ ] Task: Phase 4 の書式とコミット
+- [x] Task: Phase 4 の書式とコミット `f899a4a`
   - [ ] `CI=true ./gradlew ktfmtCheck`
   - [ ] `docs(mcp): 公式 MCP サーバー経由の接続へ文書を更新する` でコミットする
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
