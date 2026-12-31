@@ -57,10 +57,10 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] 全パラメータへ `@McpDescription` があることを確認する。既定値を説明文へ明記する
   - [ ] `@McpToolHints` を付与する（4 ツールとも `readOnlyHint = FALSE`、pin/unpin は `destructiveHint = FALSE`）
   - [ ] ファイル頭へ `@file:Suppress("FunctionName", "unused")` を置く
-- [~] Task: 同名重複の実機確認
+- [x] Task: 同名重複の実機確認 `257e9fc`
   - [ ] サンドボックス IDE で公式サーバーの tools 一覧を出し、公式内蔵ツールと 4 ツールが同名でないことを確認する
   - [ ] 重複があった場合のみ、`McpToolFilterProvider` またはツール名の調整を plan へ記録して対応する
-- [ ] Task: Phase 2 の書式とコミット
+- [x] Task: Phase 2 の書式とコミット `48155ce`
   - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
   - [ ] ツールごとに `feat(mcp): close_project を公式ツールセットへ移行する` 等でコミットする
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
