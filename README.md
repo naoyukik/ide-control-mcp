@@ -32,7 +32,7 @@ This plugin exposes `open_project`, `close_project`, `pin_tab`, and `unpin_tab` 
 
 ### Legacy custom server (temporary coexistence, removal planned in Issue #57)
 
-The custom server below still runs so that existing clients connected to port `65501`-`65535` keep working during this transition. It has no authentication and is scheduled for removal in Issue #57 once the official path has been verified on a real IDE. Migrate to the official server above; no automatic migration from the custom port is provided.
+The custom server below still runs so that existing clients connected to port `65501`-`65535` keep working during this transition. It has no authentication and is scheduled for removal in Issue #57 now that the official path has been verified on a real IDE. Migrate to the official server above; no automatic migration from the custom port is provided.
 
 The plugin starts an MCP Streamable HTTP server and exposes the `open_project`, `close_project`, `pin_tab`, and `unpin_tab` tools. `pin_tab` and `unpin_tab` require `projectPath` and `filePath` to pin or unpin an editor tab. Clients connect to the following endpoint.
 
