@@ -3,9 +3,16 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
 import com.github.naoyukik.idecontrolmcp.MyBundle
+import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
+import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
 import com.intellij.mcpserver.McpToolset
 import com.intellij.mcpserver.annotations.McpDescription
 import com.intellij.mcpserver.annotations.McpTool
+import com.intellij.mcpserver.annotations.McpToolHintValue
+import com.intellij.mcpserver.annotations.McpToolHints
+import com.intellij.mcpserver.mcpFail
+import com.intellij.mcpserver.project
+import kotlinx.coroutines.currentCoroutineContext
 
 class IdeControlMcpToolset : McpToolset {
 
@@ -17,8 +24,30 @@ class IdeControlMcpToolset : McpToolset {
     override fun isExperimental(): Boolean = false
 
     @McpTool
-    @McpDescription("Close the open project targeted by the implicit projectPath argument.")
-    suspend fun close_project(): String = TODO("Phase 2")
+    @McpToolHints(readOnlyHint = McpToolHintValue.FALSE)
+    @McpDescription(
+        """
+        |Close the open IntelliJ project targeted by the framework-injected projectPath argument.
+        |Unsaved documents and project settings are saved before closing.
+        |If the IDE prevents closing, the project remains open and an error is returned.
+        """,
+    )
+    suspend fun close_project(): String {
+        val project = currentCoroutineContext().project
+        val path = project.basePath ?: project.name
+        return when (project.getService(IdeProjectCloser::class.java).close()) {
+            ProjectCloseOutcome.Closed -> "Closed project at '$path'."
+            ProjectCloseOutcome.Rejected ->
+                mcpFail(
+                    "The IDE rejected closing the project at '$path'. The project remains open. " +
+                        "Save pending changes or resolve the blocking IDE dialog and retry.",
+                )
+            is ProjectCloseOutcome.ProjectNotFound ->
+                mcpFail(
+                    "No open project matches '$path'. Select an open project via projectPath and retry.",
+                )
+        }
+    }
 
     @McpTool
     @McpDescription("Open a project in a new IDE window.")
