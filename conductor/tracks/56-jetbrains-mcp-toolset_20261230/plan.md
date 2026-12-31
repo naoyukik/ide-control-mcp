@@ -36,7 +36,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] Red: `IdeProjectCloser` / `IdeTabPinner` の新契約（対象プロジェクトを注入で受け取る形、spec FR-3）を検証する Domain テストを更新・追加する
   - [ ] Green: Domain インターフェースと `IntelliJ*Impl` を新契約へ移行する（プロジェクトスコープサービス化またはコンストラクタ注入）。`plugin.xml` のサービス登録を更新する
   - [ ] 既存テストを新契約へ合わせて修正し、`CI=true ./gradlew check` を通す
-- [ ] Task: close_project の移行（TDD）
+- [x] Task: close_project の移行（TDD） `bb035bf`
   - [ ] Red: 成功系（解決済みプロジェクトの終了）と失敗系（保存拒否など `mcpFail` 系）の `testMcpTool` テストを書く
   - [ ] Green: `@McpTool` 付き `suspend fun close_project()` を実装する。パラメータ宣言なし。`currentCoroutineContext().project` を利用する
   - [ ] Refactor: 旧 `CloseProjectTool` のエラー文言を toolset へ移植し、文言の意図が失われていないことを確認する
