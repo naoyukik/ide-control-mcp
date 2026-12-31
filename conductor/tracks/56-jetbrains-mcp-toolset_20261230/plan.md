@@ -67,7 +67,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] 手動確認: 実機 IDE で公式サーバー経由の 4 ツール呼び出しを確認する手順を checkpoint 報告へ含める。`open_project` は既存オープンプロジェクトを `projectPath` に、開きたい絶対パスを `path_to_open` に渡す呼び出しを必ず含める
   - [ ] 手動確認: `projectPath` を未オープンパスで拒否された後、エラー列挙から既存オープンプロジェクトを選んで再呼び出す再選択手順を MCP クライアントから通しで確認する
 
-## Phase 3: 併存の維持と Issue #57 への引き継ぎ
+## Phase 3: 併存の維持と Issue #57 への引き継ぎ [checkpoint: 3a79910]
 
 - [x] Task: 併存の維持確認 `3a79910`
   - [ ] 自前サーバー関連のコード、設定、依存（`McpServerLifecycleImpl`、`McpServerStartupActivity`、`McpServerSettingsService`、`McpServerPort*` 群、`McpServerEndpoint`、設定 UI、SDK / Ktor / kotlinx 系依存、coroutines 除外設定）を変更せず存置する
