@@ -30,7 +30,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `feat(mcp): 公式 McpToolset への登録基盤を追加する` でコードをコミットする
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 2: 4 ツールの公式ツールセットへの移行
+## Phase 2: 4 ツールの公式ツールセットへの移行 [checkpoint: 48155ce]
 
 - [x] Task: Domain 境界の調整（テスト先行） `a29cb34`
   - [ ] Red: `IdeProjectCloser` / `IdeTabPinner` の新契約（対象プロジェクトを注入で受け取る形、spec FR-3）を検証する Domain テストを更新・追加する
