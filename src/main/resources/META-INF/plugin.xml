@@ -14,6 +14,7 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
+        <mcpServer.mcpToolset implementation="com.github.naoyukik.idecontrolmcp.infra.IdeControlMcpToolset" />
         <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivity" />
         <applicationConfigurable
                 parentId="ai"

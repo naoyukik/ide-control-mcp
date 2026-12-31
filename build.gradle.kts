@@ -35,9 +35,10 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.20")
 
     testImplementation("junit:junit:4.13.2")
-    // 公式 mcp-server のテスト規約は JUnit 5 だが、既存テストは JUnit 4 のため vintage エンジンで併走させる。
-    testImplementation("org.junit.jupiter:junit-jupiter:5.14.5")
-    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.14.5")
+    // IDE 2026.3 の JUnit 5 テストフレームワークは JUnit 6 API を要求するため 6.x を揃える。
+    // 既存テストは JUnit 4 のため vintage エンジンで併走させる。
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:6.1.3")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more:
@@ -49,11 +50,17 @@ dependencies {
         bundledPlugin("com.intellij.xml")
         bundledPlugin("com.intellij.mcpServer")
         testFramework(TestFrameworkType.Platform)
+        testFramework(TestFrameworkType.JUnit5)
         testBundledPlugins("com.intellij.modules.ultimate")
     }
 }
 
-tasks.test { useJUnitPlatform() }
+tasks.test {
+    useJUnitPlatform()
+    // JUnit 5 の @TestApplication はアプリケーションを終了するため、JUnit 4 の BasePlatformTestCase と
+    // 同一 JVM で混在させると後続テストが RejectedExecutionException で失敗する。クラス単位で分離する。
+    forkEvery = 1
+}
 
 intellijPlatform {
     pluginConfiguration {
