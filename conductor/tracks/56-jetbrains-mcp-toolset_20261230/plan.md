@@ -32,7 +32,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 ## Phase 2: 4 ツールの公式ツールセットへの移行
 
-- [ ] Task: Domain 境界の調整（テスト先行）
+- [x] Task: Domain 境界の調整（テスト先行） `a29cb34`
   - [ ] Red: `IdeProjectCloser` / `IdeTabPinner` の新契約（対象プロジェクトを注入で受け取る形、spec FR-3）を検証する Domain テストを更新・追加する
   - [ ] Green: Domain インターフェースと `IntelliJ*Impl` を新契約へ移行する（プロジェクトスコープサービス化またはコンストラクタ注入）。`plugin.xml` のサービス登録を更新する
   - [ ] 既存テストを新契約へ合わせて修正し、`CI=true ./gradlew check` を通す
