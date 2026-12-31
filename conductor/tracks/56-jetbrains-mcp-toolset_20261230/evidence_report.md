@@ -77,7 +77,7 @@ Issue #56「feat: JetBrains MCP ツールとして 4 機能を追加」に対応
 - **Change Targets**: `IdeControlMcpToolset` を `infra` へ追加し、既存 Domain サービス（`IdeProjectOpener` / `IdeProjectCloser` / `IdeTabPinner`）と Outcome 型を再利用する。プロジェクト特定のみフレームワーク解決へ移行する。公式経路の検証後に自前サーバー一式を削除する。
 - **Pros**: レイヤー規約を維持したまま（Infra から Domain への依存は許可済み）、既存の動作確認済みロジックを最大限再利用できる。SDK / Ktor 依存と coroutines 除外が消え、`settings` UI とポート管理という自前実装の保守負担がなくなる。セキュリティ（認証・同意ゲート）を公式サーバーへ任せられる。
 - **Cons/Risks**: 削除フェーズで既存テストの大量削除が必要。公式テスト基盤の下流参照可否が未確定（代替ハーネスで吸収）。公式内蔵ツールとの同名重複があればフィルタ調整が要る。
-- **Validation Plan**: Phase 1 で依存と雛形を検証、Phase 2 で 4 ツールを公式テスト基盤で TDD、Phase 3 で自前サーバー削除、Phase 4 でドキュメント更新。各 Phase の終端に checkpoint。
+- **Validation Plan**: Phase 1 で依存と雛形を検証、Phase 2 で 4 ツールを公式テスト基盤で TDD、Phase 3 で自前サーバー削除、Phase 4 でドキュメント更新。各 Phase の終端に checkpoint。（2026-12-31 HQ 決定により、自前サーバー削除は本計画から Issue #57 へ分離された。§5 以降の決定が本行に優先する。）
 
 - **Recommended Option**: Option C
 - **Reason**: Issue のゴールが「公式規約に沿った保守」である以上、自前サーバーの存置はゴール達成後も負担として残る。Domain の資産は再利用しつつ、公開経路を一本化する段階的移行が、規約違反なし・リスク管理可能・工程妥当の三拍子で揃う。

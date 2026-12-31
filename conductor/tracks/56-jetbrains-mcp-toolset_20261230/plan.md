@@ -121,7 +121,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 ### 2026-12-31: 同名重複の確認（Phase 2 Task 6）
 
 - `McpToolset.EP.extensionList` 配下の全ツールセットから `asTools()` で生成した wire 名を走査し、`open_project` / `close_project` / `pin_tab` / `unpin_tab` がそれぞれ 1 件のみであることを `IdeControlMcpToolsetTest` で検証した。公式内蔵ツールとの同名重複はなし。`McpToolFilterProvider` やツール名調整は不要。
-- 実機 IDE の MCP クライアントtools 一覧による確認は Phase 2 の手動検証計画へ委譲する。
+- 実機 IDE の MCP クライアントの tools 一覧による確認は Phase 2 の手動検証計画へ委譲する。
 
 ### 2026-12-31: 公式テスト基盤の参照可否（Phase 1 Task 3）
 

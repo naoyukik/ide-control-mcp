@@ -13,7 +13,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 ## 用語
 
 - **公式サーバー**: IDE がバンドルする `com.intellij.mcpServer` プラグインの MCP サーバー。設定は Settings | AI の IDE as MCP Server で管理する。
-- **自前サーバー**: 本プラグインが MCP Kotlin SDK 0.16.0 と Ktor 3.6.1 で動かしている Streamable HTTP サーバー。本 track で削除する。
+- **自前サーバー**: 本プラグインが MCP Kotlin SDK 0.16.0 と Ktor 3.6.1 で動かしている Streamable HTTP サーバー。Issue #57 が本 track の実機検証完了後に削除する（本 track では存置する）。
 - **暗黙 `projectPath`**: 公式フレームワークがすべてのツールへ自動注入するパラメータ。ツール側で宣言してはならない。
 
 ## 前提課題と依存関係
