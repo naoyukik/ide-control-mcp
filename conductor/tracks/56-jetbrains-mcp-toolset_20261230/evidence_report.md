@@ -176,3 +176,17 @@ Issue #56「feat: JetBrains MCP ツールとして 4 機能を追加」に対応
 
 - **方針 1 の根拠**: 実験 A・B および公式 README §17.5 の解決機構から、公式フレームワークのプロジェクト解決を回避・拡張する手段は下流プラグインから提供されない。制限の受容が実装可能な現実解である。あわせて `noSuitableProjectError` がエラー本文と `structuredContent` の両方で一覧を返すため、LLM は 1 回の失敗で発見経路を得られる。
 - **`path_to_open` 採用の根拠**: 暗黙 `projectPath` と 1 文字差の `path` は LLM が両者を混同する恐れがある。`path_to_open` は用途を名詞句として表現し、説明文の意味分離と合わせて誤用を防ぐ。
+
+## 9. 実機検証結果と Issue #57 への引き継ぎ (2026-12-31)
+
+- **実施者**: ユーザー（HQ）。エージェントは実機 IDE の操作を実施していない。
+- **ユーザー報告の原文**: 「手動検証問題なし。」
+- **検証範囲**: Phase 2 の手動検証計画 8 項目すべて OK。公式サーバー経由の `tools/list`、4 ツールの同名重複なし、`open_project` の `projectPath` と `path_to_open` の使い分け、`noSuitableProjectError` のエラー本文と `structuredContent` 列挙からの再選択、`pin_tab` / `unpin_tab` の絶対・相対パスと実測ピン状態、`close_project` の保存を伴う終了と拒否時残存、自前サーバー保存済みポートによる併存、全プロジェクト閉時の到達不可制限の前提。
+- **次序の確定**: 「#56 の実機検証完了 → #57 の撤去」。本報告をもって #56 の実機検証は完了し、Issue #57 の開始条件を満たす。Issue #57 はクローズせず、自前サーバーと設定 UI の削除は行わない。
+- **削除対象の棚卸し（spec FR-5 と実ファイルの照合）**:
+  - 本体: `domain/McpServerLifecycle.kt`、`domain/McpServerState.kt`、`domain/McpServerStateModel.kt`、`domain/McpServerPort.kt`、`domain/McpServerPortSelection.kt`、`domain/McpServerPortSelector.kt`、`domain/McpServerPortAvailability.kt`、`domain/McpServerEndpoint.kt`、`infra/McpServerLifecycleImpl.kt`、`infra/McpServerPortAvailabilityImpl.kt`
+  - 起動: `startup/McpServerStartupActivity.kt`
+  - 設定: `services/McpServerSettingsService.kt`、`settings/McpServerSettingsConfigurable.kt`、`settings/McpServerPortValidation.kt`。`ideControlMcpSettings.xml` はリソースファイルではなく `McpServerSettingsService` の `@Storage("ideControlMcpSettings.xml")` で宣言するランタイム設定ファイル名である。
+  - 自前サーバー用ツールと併存適合層: `infra/CloseProjectTool.kt`、`infra/OpenProjectTool.kt`、`infra/PinTabTool.kt`、`infra/UnpinTabTool.kt`、`infra/TabPinToolSupport.kt`、`infra/LegacyProjectCloser.kt`、`infra/LegacyTabPinner.kt`、および対応するテスト群と `FakeIde*` / `CloseProjectToolset` 等は #57 で撤去対象となる。
+  - 依存: `build.gradle.kts` の MCP Kotlin SDK、Ktor 3 種、kotlinx-serialization-json、kotlinx-io-core、kotlin-logging、slf4j-api、coroutines 除外設定、および `tech-stack.md` の当該節。
+  - `plugin.xml` の `applicationService` / `postStartupActivity` / `applicationConfigurable` 登録。

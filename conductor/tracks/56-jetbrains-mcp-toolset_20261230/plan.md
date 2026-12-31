@@ -69,7 +69,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 ## Phase 3: 併存の維持と Issue #57 への引き継ぎ
 
-- [ ] Task: 併存の維持確認
+- [~] Task: 併存の維持確認
   - [ ] 自前サーバー関連のコード、設定、依存（`McpServerLifecycleImpl`、`McpServerStartupActivity`、`McpServerSettingsService`、`McpServerPort*` 群、`McpServerEndpoint`、設定 UI、SDK / Ktor / kotlinx 系依存、coroutines 除外設定）を変更せず存置する
   - [ ] `CI=true ./gradlew check verifyPlugin` で公式ツールセットのテストと自前サーバーの既存テストが両方通ることを確認する
   - [ ] 併存期間中、4 ツールが公式サーバーと自前サーバーの両経路で公開される点を確認する。公式内蔵ツールとの同名重複は Phase 2 の確認結果に従う
@@ -105,6 +105,12 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 ## 作業記録
 
 実行時に追記する。公式テスト基盤の参照可否、同名重複確認の結果、代替ハーネスの採用可否をここへ記録する。
+
+### 2026-12-31: 併存の維持と Issue #57 への引き継ぎ（Phase 3）
+
+- 自前サーバー関連のコード、設定、依存は Phase 2 checkpoint `48155ce` 以降変更していない（`git diff --stat 48155ce HEAD` は plan.md のみ）。`CI=true ./gradlew check verifyPlugin` 成功（Plugin Verifier: Compatible、deprecated 1 件・experimental 1 件はいずれも既存）。
+- 次序「#56 の実機検証完了 → #57 の撤去」を確定した。実機検証結果は `evidence_report.md` 第 9 節に記録済みで、Issue #57 の開始条件を満たす。Issue #57 はクローズしない。
+- spec FR-5 の削除対象一覧と実ファイルを照合し、`ideControlMcpSettings.xml` が `@Storage` で宣言するランタイム設定名である点と、自前サーバー用ツール群・`LegacyProjectCloser` / `LegacyTabPinner` も #57 の撤去対象である点を `evidence_report.md` 第 9 節へ追記した。
 
 ### 2026-12-31: 同名重複の確認（Phase 2 Task 6）
 
