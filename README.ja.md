@@ -22,6 +22,18 @@ Kotlin は ktfmt の `kotlinlang-style`（4 スペースインデント）で統
 
 ## MCP 接続設定
 
+### 推奨: JetBrains 公式 MCP サーバー（IDE as MCP Server）
+
+本プラグインは公式 `mcp-server` プラグイン（`com.intellij.mcpServer`）の `McpToolset` 拡張ポイント経由で `open_project`、`close_project`、`pin_tab`、`unpin_tab` を公開する。<kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE as MCP Server</kbd> で有効にし、そこに表示される公式サーバーへ MCP クライアントを接続する。ツール呼び出しには IDE の同意ゲートとトークン検証が働く。
+
+- フレームワークが全ツールへ `projectPath` を自動注入するため、呼び出し時点で少なくとも 1 つのプロジェクトが IDE で開いている必要がある。`projectPath` が拒否されると `noSuitableProjectError` がエラー本文と `structuredContent` の両方で既存オープンプロジェクトを列挙する。列挙されたパスのいずれかを `projectPath` に指定して再呼び出すこと。全プロジェクトが閉じている状態では `open_project` を含むいずれのツールも呼び出せない。
+- `open_project` は `path_to_open`（開きたいプロジェクトルートの絶対パス）と `timeout`（ミリ秒、既定 `60000`）を取る。暗黙の `projectPath` は呼び出し対象となる既存オープンプロジェクトであり、開く対象ではない。常に新規ウィンドウで開き、既存プロジェクトは閉じず、信頼判定は IDE の Trust project ダイアログへ委ねてユーザーの回答を待つ。
+- `pin_tab` と `unpin_tab` は `file_path`（絶対パスまたはプロジェクトルート相対パス）を取る。
+
+### 自前サーバー（当面併存、Issue #57 で削除予定）
+
+既存クライアントへの影響を避けるため、下記の自前サーバーは当面稼働を続ける。ただし認証を持たず、本トラックの実機検証完了後に Issue #57 で削除する予定である。上記の公式サーバーへ移行すること。自前ポートからの自動移行機能はない。
+
 プラグインは MCP Streamable HTTP サーバーを起動し、`open_project`、`close_project`、`pin_tab`、`unpin_tab` ツールを公開する。`pin_tab` と `unpin_tab` は `projectPath` と `filePath` を必須とし、エディタタブのピン留めと解除を行う。クライアントからは次のエンドポイントへ接続する。
 
 - URL: `http://127.0.0.1:65501/mcp`
@@ -80,10 +92,10 @@ Junie CLI の公式形式ではリモートサーバーは `url` のみで定義
 
 1. IDE の <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd> で、サーバーが有効で、ポートが設定どおりであることを確認する。
 2. OpenCode は `opencode mcp list` で `connected`、Junie は `/mcp` で `Active` を確認する。
-3. `tools/list` に `open_project`、`close_project`、`pin_tab`、`unpin_tab` が現れ、各ツールの `inputSchema` に `projectPath`（string、必須）が含まれることを確認する。`pin_tab` と `unpin_tab` では `filePath`（string、必須）も含まれることを確認する。
+3. `tools/list` に `open_project`、`close_project`、`pin_tab`、`unpin_tab` が現れることを確認する。公式サーバーでは `projectPath` が自動注入され、`open_project` には `path_to_open`、`pin_tab` / `unpin_tab` には `file_path` が必須となる。自前サーバーでは `projectPath` が必須で、`pin_tab` / `unpin_tab` には `filePath` が必須となる。
 4. 実呼び出しの検証では必ずテスト用の別プロジェクトを使う。`close_project` は対象のプロジェクトを実際に閉じ、`pin_tab` / `unpin_tab` はエディタタブのピン状態を変更する。
 
-サーバーは `127.0.0.1` のみで待ち受けるため、別マシンからは接続できない。認証なしの平文 HTTP を使うため、信頼できるローカル環境だけで使うこと。
+自前サーバーは `127.0.0.1` のみで待ち受けるため、別マシンからは接続できない。認証なしの平文 HTTP を使うため、信頼できるローカル環境だけで使うこと。
 
 参考: [OpenCode MCP](https://opencode.ai/docs/mcp-servers)、[OpenCode Config](https://opencode.ai/docs/config)、[Junie MCP Configuration](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html)、[JetBrains AI Assistant MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html)、[Junie Agent](https://www.jetbrains.com/help/ai-assistant/junie-agent.html)
 

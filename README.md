@@ -22,6 +22,18 @@ Kotlin uses ktfmt `kotlinlang-style` with 4-space indentation.
 
 ## MCP connection setup
 
+### Recommended: JetBrains official MCP Server (IDE as MCP Server)
+
+This plugin exposes `open_project`, `close_project`, `pin_tab`, and `unpin_tab` via the official `mcp-server` plugin (`com.intellij.mcpServer`) `McpToolset` extension point. Enable it in <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE as MCP Server</kbd> and connect your MCP client to the official server configured there. Tool calls go through the IDE's consent gate and token validation.
+
+- The framework injects `projectPath` into every tool, so at least one project must already be open in the IDE. If `projectPath` is rejected, `noSuitableProjectError` lists the currently open projects in both the error text and `structuredContent`; pick one of those paths for `projectPath` and retry. When all projects are closed, no tool including `open_project` is reachable.
+- `open_project` takes `path_to_open` (absolute path of the project root to open) and `timeout` (milliseconds, default `60000`), in addition to the implicit `projectPath` (an already-open project that the call targets). It always opens in a new window, leaves existing projects open, and waits for the user's answer to the IDE's Trust project dialog.
+- `pin_tab` and `unpin_tab` take `file_path` (absolute path or path relative to the project root).
+
+### Legacy custom server (temporary coexistence, removal planned in Issue #57)
+
+The custom server below still runs so that existing clients connected to port `65501`-`65535` keep working during this transition. It has no authentication and is scheduled for removal in Issue #57 once the official path has been verified on a real IDE. Migrate to the official server above; no automatic migration from the custom port is provided.
+
 The plugin starts an MCP Streamable HTTP server and exposes the `open_project`, `close_project`, `pin_tab`, and `unpin_tab` tools. `pin_tab` and `unpin_tab` require `projectPath` and `filePath` to pin or unpin an editor tab. Clients connect to the following endpoint.
 
 - URL: `http://127.0.0.1:65501/mcp`
@@ -80,10 +92,10 @@ The official Junie CLI format defines a remote server with `url` only; no `type`
 
 1. In <kbd>Settings</kbd> > <kbd>AI</kbd> > <kbd>IDE Control MCP</kbd>, confirm that the server is enabled and that the port matches the configuration.
 2. For OpenCode, run `opencode mcp list` and check for `connected`. For Junie, run `/mcp` and check for `Active`.
-3. Confirm that `tools/list` includes `open_project`, `close_project`, `pin_tab`, and `unpin_tab`, and that each tool's `inputSchema` contains `projectPath` (string, required). For `pin_tab` and `unpin_tab`, confirm that `filePath` (string, required) is also present.
+3. Confirm that `tools/list` includes `open_project`, `close_project`, `pin_tab`, and `unpin_tab`. On the official server, `projectPath` is injected automatically; `open_project` requires `path_to_open` and `pin_tab` / `unpin_tab` require `file_path`. On the legacy server, `projectPath` is required and `pin_tab` / `unpin_tab` require `filePath`.
 4. Use a separate test project for any live call. `close_project` actually closes the target project, and `pin_tab` / `unpin_tab` change the pinned state of editor tabs.
 
-The server listens on `127.0.0.1` only and cannot be reached from another machine. It uses unauthenticated plain HTTP, so use it only in a trusted local environment.
+The legacy server listens on `127.0.0.1` only and cannot be reached from another machine. It uses unauthenticated plain HTTP, so use it only in a trusted local environment.
 
 References: [OpenCode MCP](https://opencode.ai/docs/mcp-servers), [OpenCode Config](https://opencode.ai/docs/config), [Junie MCP Configuration](https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html), [JetBrains AI Assistant MCP](https://www.jetbrains.com/help/ai-assistant/mcp.html), [Junie Agent](https://www.jetbrains.com/help/ai-assistant/junie-agent.html)
 
