@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolRequest
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.ToolAnnotations
@@ -11,7 +10,7 @@ import io.modelcontextprotocol.kotlin.sdk.types.ToolSchema
  *
  * MCP SDK の型をこのクラスと共通処理へ閉じ、outcome ごとの変換を `IdeTabPinner` の差し替えで検証できるようにする。
  */
-class PinTabTool(private val pinner: IdeTabPinner) {
+class PinTabTool(private val pinner: LegacyTabPinner) {
 
     /** 引数をパースしてピン留めを依頼し、outcome を MCP のツール応答へ変換する。 */
     fun handle(request: CallToolRequest): CallToolResult =

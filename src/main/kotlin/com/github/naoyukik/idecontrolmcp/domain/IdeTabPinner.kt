@@ -8,6 +8,6 @@ package com.github.naoyukik.idecontrolmcp.domain
  */
 interface IdeTabPinner {
 
-    /** 指定したプロジェクトの対象ファイルのタブを、pinned の値に従ってピン留めまたは解除する。 */
-    fun pin(projectPath: ProjectPath, filePath: TabFilePath, pinned: Boolean): TabPinOutcome
+    /** この境界が束縛されたプロジェクトの対象ファイルのタブを、pinned の値に従ってピン留めまたは解除する。 */
+    fun pin(filePath: TabFilePath, pinned: Boolean): TabPinOutcome
 }

@@ -30,17 +30,23 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerPortAvailabilityImpl"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeMcpServerPortAvailability"/>
-        <applicationService
+        <projectService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser"
-                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"
-                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"/>
+        <projectService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinner"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpener"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectOpener"/>
         <applicationService
-                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner"
-                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinner"
+                serviceInterface="com.github.naoyukik.idecontrolmcp.infra.LegacyProjectCloser"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJLegacyProjectCloser"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.infra.LegacyTabPinner"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJLegacyTabPinner"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeTabPinner"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.ProjectPathMatcher"

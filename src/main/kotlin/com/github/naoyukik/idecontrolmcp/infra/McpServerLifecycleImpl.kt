@@ -1,8 +1,6 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
 import com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener
-import com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner
 import com.github.naoyukik.idecontrolmcp.domain.McpServerEndpoint
 import com.github.naoyukik.idecontrolmcp.domain.McpServerLifecycle
 import com.intellij.openapi.components.service
@@ -44,7 +42,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
 
         // addTool は capabilities.tools が null だと IllegalStateException を投げるため、
         // 上の capabilities 宣言を登録より先行させる。
-        val closeProjectTool = CloseProjectTool(service<IdeProjectCloser>())
+        val closeProjectTool = CloseProjectTool(service<LegacyProjectCloser>())
         server.addTool(
             name = CloseProjectTool.TOOL_NAME,
             description = CloseProjectTool.TOOL_DESCRIPTION,
@@ -64,7 +62,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             openProjectTool.handle(request)
         }
 
-        val pinTabTool = PinTabTool(service<IdeTabPinner>())
+        val pinTabTool = PinTabTool(service<LegacyTabPinner>())
         server.addTool(
             name = PinTabTool.TOOL_NAME,
             description = PinTabTool.TOOL_DESCRIPTION,
@@ -74,7 +72,7 @@ class McpServerLifecycleImpl : McpServerLifecycle {
             pinTabTool.handle(request)
         }
 
-        val unpinTabTool = UnpinTabTool(service<IdeTabPinner>())
+        val unpinTabTool = UnpinTabTool(service<LegacyTabPinner>())
         server.addTool(
             name = UnpinTabTool.TOOL_NAME,
             description = UnpinTabTool.TOOL_DESCRIPTION,

@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
 import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 
@@ -12,7 +11,7 @@ import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
  */
 class FakeIdeProjectCloser(
     var outcome: ProjectCloseOutcome = ProjectCloseOutcome.Rejected,
-) : IdeProjectCloser {
+) : LegacyProjectCloser {
 
     val requestedPaths: MutableList<ProjectPath> = mutableListOf()
 

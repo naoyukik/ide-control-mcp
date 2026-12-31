@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.github.naoyukik.idecontrolmcp.domain.TabFilePath
 import com.github.naoyukik.idecontrolmcp.domain.TabPinOutcome
@@ -49,7 +48,7 @@ internal object TabPinToolSupport {
 
     fun handle(
         request: CallToolRequest,
-        pinner: IdeTabPinner,
+        pinner: LegacyTabPinner,
         pinned: Boolean,
         operation: String,
         pastTense: String,

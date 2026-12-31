@@ -7,6 +7,6 @@ package com.github.naoyukik.idecontrolmcp.domain
  */
 interface IdeProjectCloser {
 
-    /** 指定したパスの起動中プロジェクトを終了し、その結果を返す。 */
-    fun close(projectPath: ProjectPath): ProjectCloseOutcome
+    /** この境界が束縛された起動中プロジェクトを終了し、その結果を返す。 */
+    fun close(): ProjectCloseOutcome
 }
