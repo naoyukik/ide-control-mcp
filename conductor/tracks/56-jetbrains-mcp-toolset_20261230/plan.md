@@ -4,7 +4,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 `spec.md` を真実の単一情報源とする。作業は workflow.md の Standard Task Workflow（red / green / refactor）に従い、Phase の終端には検証と checkpoint を設ける。tech-stack.md の更新を Phase 1 の最初のタスクとし、実装に先行させる。
 
-## Phase 1: 依存の確立とツールセットの雛形
+## Phase 1: 依存の確立とツールセットの雛形 [checkpoint: 22ec89a]
 
 - [x] Task: 技術スタックの先行更新 `605adc0`
   - [ ] `conductor/tech-stack.md` の「MCP サーバー依存」節へ `com.intellij.mcpServer` バンドル依存（対象 IDE 2026.3 同梱、`printBundledPlugins` で 2026-12-30 確認済み）を追加する
