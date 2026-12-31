@@ -40,7 +40,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] Red: 成功系（解決済みプロジェクトの終了）と失敗系（保存拒否など `mcpFail` 系）の `testMcpTool` テストを書く
   - [ ] Green: `@McpTool` 付き `suspend fun close_project()` を実装する。パラメータ宣言なし。`currentCoroutineContext().project` を利用する
   - [ ] Refactor: 旧 `CloseProjectTool` のエラー文言を toolset へ移植し、文言の意図が失われていないことを確認する
-- [ ] Task: pin_tab / unpin_tab の移行（TDD）
+- [x] Task: pin_tab / unpin_tab の移行（TDD） `c5664b1`
   - [ ] Red: 成功系（ピン状態の変化と応答本文）と失敗系（ファイル不在、タブ未オープン）の `testMcpTool` テストを書く。引数は `file_path`（snake_case）
   - [ ] Green: `suspend fun pin_tab(file_path)` / `suspend fun unpin_tab(file_path)` を実装する。既存 `TabPinToolSupport` の outcome 変換ロジックを再利用または移植する
   - [ ] Refactor: 共通処理の重複を toolset 内の private 関数へ整理する
