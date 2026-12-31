@@ -27,7 +27,7 @@
 ## テスト
 
 - JUnit 4.13.2（`build.gradle.kts` の `testImplementation`）
-- JUnit 5（公式 `mcp-server` テスト基盤の併用を見込み、2026-12-31 追記。下流テストからの参照可否は Phase 1 で検証する）
+- JUnit Jupiter 6.1.3 と JUnit Vintage Engine 6.1.3（2026-12-31 追記。IDE 2026.3 の `test-framework-junit5` が要求する JUnit 6 API に合わせ、`tasks.test { useJUnitPlatform() }` で既存 JUnit 4 テストと併走させる。JUnit 5.14.5 では `@TestApplication` が `NoSuchMethodError: ExtensionContext$Store.computeIfAbsent` で失敗した）
 - IntelliJ Platform Test Framework（`TestFrameworkType.Platform`）
 - 統合テスト向けバンドルプラグイン: `com.intellij.modules.ultimate`
 
