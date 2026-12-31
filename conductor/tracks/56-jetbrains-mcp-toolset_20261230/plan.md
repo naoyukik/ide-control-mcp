@@ -18,13 +18,13 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `intellij.mcpserver.testFramework`（`McpToolsetTestBase` / `testMcpTool`）が下流テストから参照できるかを試す（`testFramework` 依存の追加方法を IntelliJ Platform Gradle Plugin 2.20.1 のドキュメントで確認する）
   - [ ] JUnit 4 と JUnit 5 が並走できることを確認する（必要なら `junit-jupiter` と vintage エンジンの構成を `build.gradle.kts` へ追加）
   - [ ] 参照可否の結論と採用方式を本 plan の末尾の作業記録へ追記する（不可の場合は代替ハーネスの設計タスクを Phase 2 へ挿入する）
-- [ ] Task: ツールセット登録の TDD
+- [x] Task: ツールセット登録の TDD `22ec89a`
   - [ ] Red: ツールセットが拡張ポイントへ登録され、4 ツールが toolset のメソッドとして存在することを検証するテストを書く（公式テスト基盤または一時ハーネス）
   - [ ] Green: `IdeControlMcpToolset` を `infra` パッケージに雛形作成し、`plugin.xml` へ `<mcpServer.mcpToolset implementation="..."/>` を登録する
   - [ ] `MyBundle.properties` へ `toolset.display.name.ideControlMcp` キーを追加し、`displayName()` を実装する（`isExperimental()` は `false`、`isEnabled()` は既定のまま）
   - [ ] Red: `displayDescription(toolName)` が `tool.description.<wire名>` キーを解決することを検証するテストを書く（キー欠落で実行時エラーになる公式の罠への防御）
   - [ ] Green: 4 ツール分の `tool.description.*` キーを追加し、`displayDescription` を実装する
-- [ ] Task: Phase 1 の書式とコミット
+- [x] Task: Phase 1 の書式とコミット `22ec89a`
   - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、失敗時は `CI=true ./gradlew ktfmtFormat` 後に再確認する
   - [ ] `build(conductor): 技術スタックへ公式 MCP プラグイン依存を記録する` で tech-stack.md をコミットする
   - [ ] `feat(mcp): 公式 McpToolset への登録基盤を追加する` でコードをコミットする
