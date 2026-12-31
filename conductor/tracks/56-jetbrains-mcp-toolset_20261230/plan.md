@@ -28,7 +28,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `CI=true ./gradlew ktfmtCheck` を実行し、失敗時は `CI=true ./gradlew ktfmtFormat` 後に再確認する
   - [ ] `build(conductor): 技術スタックへ公式 MCP プラグイン依存を記録する` で tech-stack.md をコミットする
   - [ ] `feat(mcp): 公式 McpToolset への登録基盤を追加する` でコードをコミットする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) `22ec89a`
 
 ## Phase 2: 4 ツールの公式ツールセットへの移行 [checkpoint: 48155ce]
 
@@ -63,9 +63,9 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 - [x] Task: Phase 2 の書式とコミット `48155ce`
   - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
   - [ ] ツールごとに `feat(mcp): close_project を公式ツールセットへ移行する` 等でコミットする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
   - [ ] 手動確認: 実機 IDE で公式サーバー経由の 4 ツール呼び出しを確認する手順を checkpoint 報告へ含める。`open_project` は既存オープンプロジェクトを `projectPath` に、開きたい絶対パスを `path_to_open` に渡す呼び出しを必ず含める
   - [ ] 手動確認: `projectPath` を未オープンパスで拒否された後、エラー列挙から既存オープンプロジェクトを選んで再呼び出す再選択手順を MCP クライアントから通しで確認する
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) `48155ce`
 
 ## Phase 3: 併存の維持と Issue #57 への引き継ぎ [checkpoint: 3a79910]
 
@@ -82,7 +82,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 - [x] Task: Phase 3 の書式とコミット `3a79910`
   - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
   - [ ] `docs(mcp): 自前サーバーの併存と Issue #57 への引き継ぎを明記する` でコミットする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) `3a79910`
 
 ## Phase 4: ドキュメントの更新 [checkpoint: f899a4a]
 
@@ -100,7 +100,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 - [x] Task: Phase 4 の書式とコミット `f899a4a`
   - [ ] `CI=true ./gradlew ktfmtCheck`
   - [ ] `docs(mcp): 公式 MCP サーバー経由の接続へ文書を更新する` でコミットする
-- [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
+- [x] Task: Phase Verification & Checkpoint (Refer to workflow.md) `f899a4a`
 
 ## 作業記録
 
