@@ -3,6 +3,7 @@ package com.github.naoyukik.idecontrolmcp.infra
 import com.intellij.mcpserver.McpToolset
 import com.intellij.mcpserver.impl.util.asTools
 import com.intellij.testFramework.junit5.TestApplication
+import kotlinx.serialization.json.jsonObject
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -53,6 +54,37 @@ class IdeControlMcpToolsetTest {
     @Test
     fun `未定義のツール名は説明を返さない`() {
         assertNull(registeredToolset().displayDescription("not_a_tool"))
+    }
+
+    @Test
+    fun `全ツールに readOnlyHint と parameter 説明が付与される`() {
+        val tools = registeredToolset().asTools()
+        assertEquals(4, tools.size)
+        for (tool in tools) {
+            assertEquals(false, tool.descriptor.annotations?.readOnlyHint, tool.descriptor.name)
+            val properties = tool.descriptor.inputSchema.propertiesSchema
+            assertTrue(properties.containsKey("projectPath"), tool.descriptor.name)
+            for (key in properties.keys) {
+                val property = properties[key]?.jsonObject
+                assertNotNull(property?.get("description"), "${tool.descriptor.name}.$key")
+            }
+        }
+    }
+
+    @Test
+    fun `pin_tab と unpin_tab は destructiveHint が false である`() {
+        val tools = registeredToolset().asTools().associateBy { it.descriptor.name }
+        for (name in listOf("pin_tab", "unpin_tab")) {
+            assertEquals(false, requireNotNull(tools[name]).descriptor.annotations?.destructiveHint)
+        }
+    }
+
+    @Test
+    fun `UI 説明が projectPath と path_to_open の区別を案内する`() {
+        val description = registeredToolset().displayDescription("open_project")
+        assertNotNull(description)
+        assertTrue(description!!.contains("projectPath"))
+        assertTrue(description.contains("path_to_open"))
     }
 
     private fun registeredToolset(): McpToolset =
