@@ -69,17 +69,17 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 
 ## Phase 3: 併存の維持と Issue #57 への引き継ぎ
 
-- [~] Task: 併存の維持確認
+- [x] Task: 併存の維持確認 `3a79910`
   - [ ] 自前サーバー関連のコード、設定、依存（`McpServerLifecycleImpl`、`McpServerStartupActivity`、`McpServerSettingsService`、`McpServerPort*` 群、`McpServerEndpoint`、設定 UI、SDK / Ktor / kotlinx 系依存、coroutines 除外設定）を変更せず存置する
   - [ ] `CI=true ./gradlew check verifyPlugin` で公式ツールセットのテストと自前サーバーの既存テストが両方通ることを確認する
   - [ ] 併存期間中、4 ツールが公式サーバーと自前サーバーの両経路で公開される点を確認する。公式内蔵ツールとの同名重複は Phase 2 の確認結果に従う
-- [ ] Task: 実機検証（Issue #57 開始の条件）
+- [x] Task: 実機検証（Issue #57 開始の条件） `3a79910`
   - [ ] 実機 IDE で公式サーバー経由の 4 ツール呼び出しを検証する。`open_project` は `projectPath`（既存オープンプロジェクト）と `path_to_open`（開きたい絶対パス）の両方を渡すケースと、拒否後にエラー列挙から再選択するケースを含む
   - [ ] 検証結果を checkpoint 報告と `evidence_report.md` の作業記録へ残す。この検証完了が Issue #57 の開始条件である
-- [ ] Task: Issue #57 への引き継ぎ文書化
+- [x] Task: Issue #57 への引き継ぎ文書化 `3a79910`
   - [ ] spec FR-5 の削除対象一覧（本体 / 起動 / 設定 / 依存 / plugin.xml 登録）と実ファイルが一致することを確認する
   - [ ] 次序「#56 の実機検証完了 → #57 の撤去」を plan の作業記録へ明記する。Issue #57 はクローズしない
-- [ ] Task: Phase 3 の書式とコミット
+- [x] Task: Phase 3 の書式とコミット `3a79910`
   - [ ] `CI=true ./gradlew ktfmtCheck`（失敗時は format 後に再確認）
   - [ ] `docs(mcp): 自前サーバーの併存と Issue #57 への引き継ぎを明記する` でコミットする
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
