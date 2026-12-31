@@ -57,7 +57,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] 全パラメータへ `@McpDescription` があることを確認する。既定値を説明文へ明記する
   - [ ] `@McpToolHints` を付与する（4 ツールとも `readOnlyHint = FALSE`、pin/unpin は `destructiveHint = FALSE`）
   - [ ] ファイル頭へ `@file:Suppress("FunctionName", "unused")` を置く
-- [ ] Task: 同名重複の実機確認
+- [~] Task: 同名重複の実機確認
   - [ ] サンドボックス IDE で公式サーバーの tools 一覧を出し、公式内蔵ツールと 4 ツールが同名でないことを確認する
   - [ ] 重複があった場合のみ、`McpToolFilterProvider` またはツール名の調整を plan へ記録して対応する
 - [ ] Task: Phase 2 の書式とコミット
@@ -105,6 +105,11 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
 ## 作業記録
 
 実行時に追記する。公式テスト基盤の参照可否、同名重複確認の結果、代替ハーネスの採用可否をここへ記録する。
+
+### 2026-12-31: 同名重複の確認（Phase 2 Task 6）
+
+- `McpToolset.EP.extensionList` 配下の全ツールセットから `asTools()` で生成した wire 名を走査し、`open_project` / `close_project` / `pin_tab` / `unpin_tab` がそれぞれ 1 件のみであることを `IdeControlMcpToolsetTest` で検証した。公式内蔵ツールとの同名重複はなし。`McpToolFilterProvider` やツール名調整は不要。
+- 実機 IDE の MCP クライアントtools 一覧による確認は Phase 2 の手動検証計画へ委譲する。
 
 ### 2026-12-31: 公式テスト基盤の参照可否（Phase 1 Task 3）
 

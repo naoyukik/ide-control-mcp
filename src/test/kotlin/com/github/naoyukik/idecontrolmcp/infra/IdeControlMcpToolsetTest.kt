@@ -87,6 +87,16 @@ class IdeControlMcpToolsetTest {
         assertTrue(description.contains("path_to_open"))
     }
 
+    @Test
+    fun `公式内蔵ツールセットと 4 ツール名が重複しない`() {
+        val ours = setOf("open_project", "close_project", "pin_tab", "unpin_tab")
+        val allNames =
+            McpToolset.EP.extensionList.flatMap { toolset ->
+                toolset.asTools().map { it.descriptor.name }
+            }
+        assertEquals(4, allNames.count { it in ours }, "Registered tool names: $allNames")
+    }
+
     private fun registeredToolset(): McpToolset =
         McpToolset.EP.extensionList.first {
             it.javaClass.name == "com.github.naoyukik.idecontrolmcp.infra.IdeControlMcpToolset"
