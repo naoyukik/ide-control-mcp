@@ -84,7 +84,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `docs(mcp): 自前サーバーの併存と Issue #57 への引き継ぎを明記する` でコミットする
 - [ ] Task: Phase Verification & Checkpoint (Refer to workflow.md)
 
-## Phase 4: ドキュメントの更新
+## Phase 4: ドキュメントの更新 [checkpoint: f899a4a]
 
 - [x] Task: 利用者向けドキュメント `f899a4a`
   - [ ] `README.md` / `README.ja.md` へ公式サーバー（Settings | AI の IDE as MCP Server）経由の接続手順を追加し、自前サーバーが当面併存し Issue #57 で削除予定である旨と自前ポート（65501-65535）からの移行案内を記載する
