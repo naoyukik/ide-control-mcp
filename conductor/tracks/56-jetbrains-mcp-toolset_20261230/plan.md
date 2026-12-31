@@ -53,7 +53,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] `@McpDescription` にエラー時の再呼び出し案内を明記する: `projectPath` が拒否された場合（公式 `noSuitableProjectError`）は、エラー本文と `structuredContent` に列挙される既存オープンプロジェクトのいずれかを `projectPath` に指定して再呼び出すこと
   - [ ] `noSuitableProjectError` が開いているプロジェクト一覧をエラー本文と `structuredContent` で返すことを検証する（公式 README §6.3 / §17.5、および 2026-12-30 実機実験 A・B の挙動）
   - [ ] 全プロジェクトが閉じている状態で `path_to_open` のみを渡した場合にツール本体へ到達しないことを確認する。2026-12-29 の `open_file_in_editor` 実験と 2026-12-30 の実機実験の実測（`doesn't correspond to any open project`）と照合し、結果を作業記録へ残す
-- [ ] Task: 全ツールの説明文とヒントの仕上げ
+- [x] Task: 全ツールの説明文とヒントの仕上げ `93aec4e`
   - [ ] 全パラメータへ `@McpDescription` があることを確認する。既定値を説明文へ明記する
   - [ ] `@McpToolHints` を付与する（4 ツールとも `readOnlyHint = FALSE`、pin/unpin は `destructiveHint = FALSE`）
   - [ ] ファイル頭へ `@file:Suppress("FunctionName", "unused")` を置く
