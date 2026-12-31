@@ -44,7 +44,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - [ ] Red: 成功系（ピン状態の変化と応答本文）と失敗系（ファイル不在、タブ未オープン）の `testMcpTool` テストを書く。引数は `file_path`（snake_case）
   - [ ] Green: `suspend fun pin_tab(file_path)` / `suspend fun unpin_tab(file_path)` を実装する。既存 `TabPinToolSupport` の outcome 変換ロジックを再利用または移植する
   - [ ] Refactor: 共通処理の重複を toolset 内の private 関数へ整理する
-- [ ] Task: open_project の移行（TDD）
+- [x] Task: open_project の移行（TDD） `9d763d2`
   - [ ] Red: 成功系（新規ウィンドウで開く、既開なら成功応答）と失敗系（無効パス、信頼ダイアログのキャンセル、タイムアウト）のテストを書く。引数は `path_to_open` と `timeout`（既定 60000 を説明文へ明記）
   - [ ] Red: 既存オープンプロジェクトを `projectPath` に指定し、開きたい絶対パスを `path_to_open` に渡すケースのテストを書く。strict mode の先行解決を通過してツール本体へ到達することを検証する
   - [ ] Red: `projectPath` を未オープンパスで指定して拒否された後、エラー本文と `structuredContent` に列挙された既存オープンプロジェクトを選んで再指定し、`path_to_open` で開く流れが成功することを検証するテストを書く
