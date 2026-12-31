@@ -13,11 +13,13 @@ import com.intellij.mcpserver.McpToolset
 import com.intellij.mcpserver.emptyMcpCallHeaders
 import com.intellij.mcpserver.impl.McpServerService
 import com.intellij.mcpserver.impl.util.asTools
+import com.intellij.mcpserver.noSuitableProjectError
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.application.writeIntentReadAction
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.ProjectManager
 import com.intellij.openapi.project.ex.ProjectManagerEx
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.project.TestProjectManager
@@ -26,6 +28,7 @@ import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * 下流プラグインから参照できない公式 `McpToolsetTestBase` の代替ハーネス。
@@ -38,17 +41,23 @@ internal object McpToolsetTestHarness {
     fun tools(toolset: McpToolset = IdeControlMcpToolset()): List<McpTool> = toolset.asTools()
 
     suspend fun callTool(
-        project: Project,
+        project: Project? = null,
         toolName: String,
         arguments: JsonObject = JsonObject(emptyMap()),
         toolset: McpToolset = IdeControlMcpToolset(),
     ): McpToolCallResult {
         val tool = tools(toolset).first { it.descriptor.name == toolName }
+        val resolvedProject =
+            try {
+                resolveProject(project, arguments)
+            } catch (e: McpExpectedError) {
+                return McpToolCallResult.error(e.mcpErrorText, e.mcpErrorStructureContent)
+            }
         val callInfo =
             McpCallInfo(
                 callId = 1,
                 clientInfo = ClientInfo("test-client", "1.0"),
-                project = project,
+                project = resolvedProject,
                 mcpToolDescriptor = tool.descriptor,
                 rawArguments = arguments,
                 meta = JsonObject(emptyMap()),
@@ -66,6 +75,36 @@ internal object McpToolsetTestHarness {
                 // 公式サーバー層が McpExpectedError を MCP エラー応答へ変換する挙動を模擬する。
                 McpToolCallResult.error(e.mcpErrorText, e.mcpErrorStructureContent)
             }
+        }
+    }
+
+    /**
+     * 公式サーバーの strict / chaining モードによる `projectPath` 解決を模擬する。
+     *
+     * 未オープンの `projectPath` はツール本体へ到達させず、公式の `noSuitableProjectError` （エラー本文と `structuredContent`
+     * に既存オープンプロジェクト一覧を含む）を返す。
+     */
+    private fun resolveProject(explicit: Project?, arguments: JsonObject): Project {
+        val openProjects = ProjectManager.getInstance().openProjects.filter { !it.isDisposed }
+        val requested =
+            (arguments["projectPath"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (requested != null) {
+            val normalized = requested.replace('\\', '/').trimEnd('/')
+            return openProjects.firstOrNull {
+                it.basePath?.replace('\\', '/')?.trimEnd('/') == normalized
+            }
+                ?: throw noSuitableProjectError(
+                    "`projectPath`=`$requested` doesn't correspond to any open project.",
+                )
+        }
+        if (explicit != null) return explicit
+        return when (openProjects.size) {
+            0 -> throw noSuitableProjectError("No projects are opened.")
+            1 -> openProjects.single()
+            else ->
+                throw noSuitableProjectError(
+                    "No exact project is specified while multiple projects are opened.",
+                )
         }
     }
 
