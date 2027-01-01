@@ -97,6 +97,7 @@ Track: `56-jetbrains-mcp-toolset_20261230` / Issue: #56 / 種別: Feature
   - 設定: `McpServerSettingsService`、`settings` パッケージの `McpServerSettingsConfigurable` / `McpServerPortValidation`、`ideControlMcpSettings.xml`
   - 依存: `build.gradle.kts` の MCP Kotlin SDK、Ktor 3 種、kotlinx-serialization-json、kotlinx-io-core、kotlin-logging、slf4j-api、および coroutines 除外設定
   - `plugin.xml` の対応する `applicationService` / `postStartupActivity` / `applicationConfigurable` 登録
+  - 自前サーバー用ツールと併存適合層: `infra/CloseProjectTool.kt`、`infra/OpenProjectTool.kt`、`infra/PinTabTool.kt`、`infra/UnpinTabTool.kt`、`infra/TabPinToolSupport.kt`、`infra/LegacyProjectCloser.kt`、`infra/LegacyTabPinner.kt`、および対応するテスト群と `FakeIde*` / `CloseProjectToolset` 等は #57 で撤去対象となる。
 - `tech-stack.md` から SDK / Ktor 系の行を削除する作業も Issue #57 側で行う。本 track では公式 `mcp-server` プラグインへのバンドル依存追加だけを記録する。
 
 ## 非機能要件
