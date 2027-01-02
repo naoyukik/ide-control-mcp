@@ -55,6 +55,11 @@ UI (toolWindow, actions)
 
 1 つの層が複数のパッケージを持つことを許す。ただし層に属するパッケージは表に列挙されたものに限る。表にないパッケージを新設する場合は、先に本表を更新する。パッケージから層を判定する逆引きも本表に従う。
 
+### 公式 MCP ツールセットと併存適合層
+
+- `infra` に公式 `mcp-server` プラグインの `McpToolset` 実装（`IdeControlMcpToolset`）を配置する。依存は `Infra -> Domain` の許可方向に従い、Domain の純粋性は維持する。
+- Issue #57 で自前サーバーを撤去するまで、`infra` には自前サーバー用のパス指定適合層（`LegacyProjectCloser` / `LegacyTabPinner`）と Ktor サーバー実装が一時的に併存する。撤去時は本適合層と対応する `plugin.xml` 登録も併せて削除する。
+
 ### ルートパッケージの例外
 
 - ルートパッケージには層に属さない共用資材のみ置ける。

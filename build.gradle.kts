@@ -35,6 +35,11 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.20")
 
     testImplementation("junit:junit:4.13.2")
+    // IDE 2026.3 の JUnit 5 テストフレームワークは JUnit 6 API を要求するため 6.x を揃える。
+    // 既存テストは JUnit 4 のため vintage エンジンで併走させる。
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:6.1.3")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more:
     // https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
@@ -43,9 +48,18 @@ dependencies {
         // IDE 2026.3 で XML API が com.intellij.xml へ移動したため明示依存を追加する。
         // https://plugins.jetbrains.com/docs/intellij/api-changes-list-2026.html#20263
         bundledPlugin("com.intellij.xml")
+        bundledPlugin("com.intellij.mcpServer")
         testFramework(TestFrameworkType.Platform)
+        testFramework(TestFrameworkType.JUnit5)
         testBundledPlugins("com.intellij.modules.ultimate")
     }
+}
+
+tasks.test {
+    useJUnitPlatform()
+    // JUnit 5 の @TestApplication はアプリケーションを終了するため、JUnit 4 の BasePlatformTestCase と
+    // 同一 JVM で混在させると後続テストが RejectedExecutionException で失敗する。クラス単位で分離する。
+    forkEvery = 1
 }
 
 intellijPlatform {

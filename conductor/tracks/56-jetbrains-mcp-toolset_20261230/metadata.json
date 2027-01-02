@@ -1,0 +1,14 @@
+{
+  "trackId": "56-jetbrains-mcp-toolset_20261230",
+  "type": "feature",
+  "issue": 56,
+  "status": "completed",
+  "createdAt": "2026-12-30",
+  "updatedAt": "2026-12-31",
+  "description": "JetBrains 公式 mcp-server プラグインの McpToolset 拡張ポイントへ準拠し、open_project / close_project / pin_tab / unpin_tab の 4 機能を公式 MCP 経由で提供する。自前 Ktor サーバーとの関係は evidence_report.md の調査結果に基づき spec.md で決定する。",
+  "documents": {
+    "spec": "spec.md",
+    "plan": "plan.md",
+    "evidence_report": "evidence_report.md"
+  }
+}

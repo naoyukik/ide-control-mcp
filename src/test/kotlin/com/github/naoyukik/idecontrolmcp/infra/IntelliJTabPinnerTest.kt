@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.github.naoyukik.idecontrolmcp.domain.TabFilePath
 import com.github.naoyukik.idecontrolmcp.domain.TabPinOutcome
 import com.intellij.ide.impl.OpenProjectTask
@@ -45,18 +44,13 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
 
     // 経路 B のテスト環境制約: TestEditorManagerImpl は windows が空配列を返し、ピン状態を保持しない。
     // そのため FileEditorManagerEx.windows による実測値は常に false になり、pinned = true の実測は
-    // Phase 4 の実機手動検証へ委譲する。
+    // Phase 2 の実機手動検証へ委譲する。
     fun testPinOpenFileFromBackgroundThreadReturnsPinnedWithMeasuredState() {
         val project = createAndOpenExtraProject()
         val file = createFile(project, "target.txt")
         openInEditor(project, file)
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath(file.toString()),
-                true,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath(file.toString()), true)
 
         assertTrue("Expected Pinned but was $outcome", outcome is TabPinOutcome.Pinned)
         val pinned = outcome as TabPinOutcome.Pinned
@@ -68,14 +62,9 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
         val project = createAndOpenExtraProject()
         val file = createFile(project, "target.txt")
         openInEditor(project, file)
-        pinOnBackgroundThread(ProjectPath(project.basePath!!), TabFilePath(file.toString()), true)
+        pinOnBackgroundThread(project, TabFilePath(file.toString()), true)
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath(file.toString()),
-                false,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath(file.toString()), false)
 
         assertTrue("Expected Pinned but was $outcome", outcome is TabPinOutcome.Pinned)
         val pinned = outcome as TabPinOutcome.Pinned
@@ -88,12 +77,7 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
         val file = createFile(project, "sub/target.txt")
         openInEditor(project, file)
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath("sub/target.txt"),
-                true,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath("sub/target.txt"), true)
 
         assertTrue("Expected Pinned but was $outcome", outcome is TabPinOutcome.Pinned)
         val pinned = outcome as TabPinOutcome.Pinned
@@ -105,12 +89,7 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
         val project = createAndOpenExtraProject()
         val missing = Path.of(project.basePath!!).resolve("missing.txt")
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath(missing.toString()),
-                true,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath(missing.toString()), true)
 
         assertTrue("Expected FileNotFound but was $outcome", outcome is TabPinOutcome.FileNotFound)
         assertEquals(missing.toString(), (outcome as TabPinOutcome.FileNotFound).filePath)
@@ -121,12 +100,7 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
         val dir = Path.of(project.basePath!!).resolve("sub")
         Files.createDirectories(dir)
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath(dir.toString()),
-                true,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath(dir.toString()), true)
 
         assertTrue("Expected FileNotFound but was $outcome", outcome is TabPinOutcome.FileNotFound)
         assertEquals(dir.toString(), (outcome as TabPinOutcome.FileNotFound).filePath)
@@ -136,45 +110,20 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
         val project = createAndOpenExtraProject()
         val file = createFile(project, "closed.txt")
 
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(project.basePath!!),
-                TabFilePath(file.toString()),
-                true,
-            )
+        val outcome = pinOnBackgroundThread(project, TabFilePath(file.toString()), true)
 
         assertTrue("Expected TabNotOpen but was $outcome", outcome is TabPinOutcome.TabNotOpen)
         assertEquals(file.toString(), (outcome as TabPinOutcome.TabNotOpen).filePath)
-    }
-
-    fun testUnknownProjectReturnsProjectNotFoundWithOpenProjectPaths() {
-        val project = createAndOpenExtraProject()
-        val unknown = Path.of(project.basePath!!).resolveSibling("no-such-project").toString()
-
-        val outcome =
-            pinOnBackgroundThread(
-                ProjectPath(unknown),
-                TabFilePath("target.txt"),
-                true,
-            )
-
-        assertTrue(
-            "Expected ProjectNotFound but was $outcome",
-            outcome is TabPinOutcome.ProjectNotFound,
-        )
-        val notFound = outcome as TabPinOutcome.ProjectNotFound
-        assertEquals(unknown, notFound.projectPath)
-        assertTrue(notFound.openProjectPaths.contains(project.basePath!!))
     }
 
     fun testCallFromEdtThrowsAndDoesNotPin() {
         val project = createAndOpenExtraProject()
         val file = createFile(project, "target.txt")
         openInEditor(project, file)
-        val pinner = IntelliJTabPinner()
+        val pinner = IntelliJTabPinner(project)
 
         assertThrows(RuntimeExceptionWithAttachments::class.java) {
-            pinner.pin(ProjectPath(project.basePath!!), TabFilePath(file.toString()), true)
+            pinner.pin(TabFilePath(file.toString()), true)
         }
 
         assertFalse(isPinnedInEditor(project, file))
@@ -236,14 +185,14 @@ class IntelliJTabPinnerTest : BasePlatformTestCase() {
     }
 
     private fun pinOnBackgroundThread(
-        projectPath: ProjectPath,
+        project: Project,
         filePath: TabFilePath,
         pinned: Boolean,
     ): TabPinOutcome {
-        val pinner = IntelliJTabPinner()
+        val pinner = IntelliJTabPinner(project)
         val future =
             ApplicationManager.getApplication().executeOnPooledThread<TabPinOutcome> {
-                pinner.pin(projectPath, filePath, pinned)
+                pinner.pin(filePath, pinned)
             }
         PlatformTestUtil.waitForFuture(future)
         return future.get()

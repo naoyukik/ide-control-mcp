@@ -1,7 +1,6 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
 import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
-import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.intellij.ide.impl.OpenProjectTask
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.diagnostic.RuntimeExceptionWithAttachments
@@ -12,7 +11,6 @@ import com.intellij.openapi.project.ex.ProjectManagerEx
 import com.intellij.project.TestProjectManager
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.Assert.assertFalse
@@ -24,7 +22,6 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     private var extraProject: Project? = null
     private var projectDir: Path? = null
-    private var symlink: Path? = null
     private var vetoListener: VetoableProjectManagerListener? = null
 
     override fun tearDown() {
@@ -35,7 +32,6 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
                     ProjectManagerEx.getInstanceEx().forceCloseProject(project)
                 }
             }
-            symlink?.let { Files.deleteIfExists(it) }
             cleanupProjectDir()
         } finally {
             super.tearDown()
@@ -45,7 +41,7 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
     fun testCloseFromBackgroundThreadReturnsClosed() {
         val project = createAndOpenExtraProject()
 
-        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
+        val outcome = closeOnBackgroundThread(project)
 
         assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
     }
@@ -62,36 +58,15 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         assertTrue(Files.notExists(dir))
     }
 
-    fun testCloseByBasePathReturnsClosedAndRemovesProject() {
+    fun testCloseByInjectedProjectRemovesProject() {
         val project = createAndOpenExtraProject()
 
-        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
+        val outcome = closeOnBackgroundThread(project)
 
         assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
         assertFalse(
             "Closed project must be removed from open projects",
             ProjectManager.getInstance().openProjects.contains(project),
-        )
-    }
-
-    fun testCloseByUnknownPathReturnsProjectNotFoundWithOpenProjectPaths() {
-        val project = createAndOpenExtraProject()
-        val unknownPath = Path.of(project.basePath!!).resolveSibling("no-such-project").toString()
-
-        val outcome = closeOnBackgroundThread(ProjectPath(unknownPath))
-
-        assertTrue(
-            "Expected ProjectNotFound but was $outcome",
-            outcome is ProjectCloseOutcome.ProjectNotFound,
-        )
-        val notFound = outcome as ProjectCloseOutcome.ProjectNotFound
-        assertTrue(
-            "Open project paths must contain the extra project base path",
-            notFound.openProjectPaths.contains(project.basePath!!),
-        )
-        assertFalse(
-            "Open project paths must not contain the requested path",
-            notFound.openProjectPaths.contains(unknownPath),
         )
     }
 
@@ -104,7 +79,7 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         ProjectManager.getInstance().addProjectManagerListener(listener)
         vetoListener = listener
 
-        val outcome = closeOnBackgroundThread(ProjectPath(project.basePath!!))
+        val outcome = closeOnBackgroundThread(project)
 
         assertTrue("Expected Rejected but was $outcome", outcome is ProjectCloseOutcome.Rejected)
         assertTrue(
@@ -115,11 +90,9 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
 
     fun testCloseFromEdtThrowsAndKeepsProject() {
         val project = createAndOpenExtraProject()
-        val closer = IntelliJProjectCloser()
+        val closer = IntelliJProjectCloser(project)
 
-        assertThrows(RuntimeExceptionWithAttachments::class.java) {
-            closer.close(ProjectPath(project.basePath!!))
-        }
+        assertThrows(RuntimeExceptionWithAttachments::class.java) { closer.close() }
 
         assertTrue(
             "Project must remain open when called from EDT",
@@ -127,85 +100,11 @@ class IntelliJProjectCloserTest : BasePlatformTestCase() {
         )
     }
 
-    fun testCloseByCaseDifferentPathFollowsFileSystem() {
-        val project = createAndOpenExtraProject()
-        val basePath = Path.of(project.basePath!!)
-        val alternate = basePath.resolveSibling(basePath.fileName.toString().uppercase()).toString()
-        assertTrue("大小文字が異なるパスを使用する", alternate != basePath.toString())
-        val sameEntity =
-            try {
-                Files.isSameFile(basePath, Path.of(alternate))
-            } catch (_: IOException) {
-                false
-            }
-
-        val outcome = closeOnBackgroundThread(ProjectPath(alternate))
-
-        if (sameEntity) {
-            assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
-        } else {
-            assertTrue(
-                "Expected ProjectNotFound but was $outcome",
-                outcome is ProjectCloseOutcome.ProjectNotFound,
-            )
-        }
-    }
-
-    fun testCloseByCaseDifferentPathToDeletedDirectoryReturnsProjectNotFound() {
-        val project = createAndOpenExtraProject()
-        val basePath = Path.of(project.basePath!!)
-        val alternate = basePath.resolveSibling(basePath.fileName.toString().uppercase()).toString()
-        val sameEntity =
-            try {
-                Files.isSameFile(basePath, Path.of(alternate))
-            } catch (_: IOException) {
-                false
-            }
-        // 大小文字を区別するファイルシステムでは大文字違いのパスが別パスになり前提が成立しない。
-        // BasePlatformTestCase では org.junit.Assume の失敗が skip
-        // にならず失敗として報告されるため、前提条件が成立しない環境では早期リターンでテスト本体を終了する。
-        if (!sameEntity) return
-
-        com.intellij.openapi.util.io.NioFiles.deleteRecursively(basePath)
-
-        val outcome = closeOnBackgroundThread(ProjectPath(alternate))
-
-        assertTrue(
-            "Expected ProjectNotFound but was $outcome",
-            outcome is ProjectCloseOutcome.ProjectNotFound,
-        )
-    }
-
-    fun testCloseBySymlinkPathReturnsClosed() {
-        val project = createAndOpenExtraProject()
-        val basePath = Path.of(project.basePath!!)
-        val link = basePath.resolveSibling(basePath.fileName.toString() + "-link")
-        val created =
-            try {
-                Files.createSymbolicLink(link, basePath)
-                symlink = link
-                true
-            } catch (_: IOException) {
-                false
-            } catch (_: UnsupportedOperationException) {
-                false
-            } catch (_: SecurityException) {
-                false
-            }
-        // シンボリックリンクを作成できない環境では前提が成立しない。BasePlatformTestCase では org.junit.Assume の失敗が skip
-        // にならず失敗として報告されるため、早期リターンでテスト本体を終了する。
-        if (!created) return
-
-        val outcome = closeOnBackgroundThread(ProjectPath(link.toString()))
-
-        assertTrue("Expected Closed but was $outcome", outcome is ProjectCloseOutcome.Closed)
-    }
-
-    private fun closeOnBackgroundThread(projectPath: ProjectPath): ProjectCloseOutcome {
-        val closer = IntelliJProjectCloser()
+    private fun closeOnBackgroundThread(project: Project): ProjectCloseOutcome {
+        val closer = IntelliJProjectCloser(project)
         val future =
             ApplicationManager.getApplication().executeOnPooledThread<ProjectCloseOutcome> {
-                closer.close(projectPath)
+                closer.close()
             }
         PlatformTestUtil.waitForFuture(future)
         return future.get()

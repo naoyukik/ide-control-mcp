@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser
 import com.github.naoyukik.idecontrolmcp.domain.ProjectCloseOutcome
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolRequest
@@ -16,7 +15,7 @@ import kotlinx.serialization.json.buildJsonObject
  *
  * MCP SDK の型をこのクラスへ閉じ、outcome ごとの変換を `IdeProjectCloser` の差し替えで検証できるようにする。
  */
-class CloseProjectTool(private val closer: IdeProjectCloser) {
+class CloseProjectTool(private val closer: LegacyProjectCloser) {
 
     /** 引数をパースしてプロジェクト終了を依頼し、outcome を MCP のツール応答へ変換する。 */
     fun handle(request: CallToolRequest): CallToolResult {

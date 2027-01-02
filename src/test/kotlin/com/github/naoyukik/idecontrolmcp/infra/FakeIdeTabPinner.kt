@@ -1,6 +1,5 @@
 package com.github.naoyukik.idecontrolmcp.infra
 
-import com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner
 import com.github.naoyukik.idecontrolmcp.domain.ProjectPath
 import com.github.naoyukik.idecontrolmcp.domain.TabFilePath
 import com.github.naoyukik.idecontrolmcp.domain.TabPinOutcome
@@ -19,7 +18,7 @@ data class TabPinRequest(
  */
 class FakeIdeTabPinner(
     var outcome: TabPinOutcome = TabPinOutcome.FileNotFound("fake outcome is not configured"),
-) : IdeTabPinner {
+) : LegacyTabPinner {
 
     val requestedCalls: MutableList<TabPinRequest> = mutableListOf()
 

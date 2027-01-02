@@ -4,15 +4,18 @@
     <name>IDE Control MCP</name>
     <vendor url="https://github.com/naoyukik">naoyukik</vendor>
     <description><![CDATA[
-        <p><b>IDE Control MCP</b> runs a Model Context Protocol (MCP) server inside the JetBrains IntelliJ IDE and exposes the <code>open_project</code>, <code>close_project</code>, <code>pin_tab</code>, and <code>unpin_tab</code> tools to MCP clients.</p>
-        <p>The server listens on <code>127.0.0.1</code> only. Change the port or enable and disable the server in <b>Settings | AI | IDE Control MCP</b>. The server requires no authentication: any MCP client that can reach the local port can call the tools.</p>
+        <p><b>IDE Control MCP</b> exposes the <code>open_project</code>, <code>close_project</code>, <code>pin_tab</code>, and <code>unpin_tab</code> tools through the JetBrains official MCP Server (<b>Settings | AI | IDE as MCP Server</b>) using the <code>McpToolset</code> extension point.</p>
+        <p>At least one project must already be open in the IDE. When <code>projectPath</code> cannot be resolved, the error lists currently open projects so the client can select one and retry. <code>open_project</code> opens the path given in <code>path_to_open</code> in a new window, and <code>pin_tab</code> / <code>unpin_tab</code> take <code>file_path</code>.</p>
+        <p>A legacy unauthenticated Streamable HTTP server on <code>127.0.0.1</code> (port <code>65501</code>-<code>65535</code>, configured in <b>Settings | AI | IDE Control MCP</b>) remains temporarily for existing clients and is planned for removal in Issue #57. Migrate to the official server for consent-gated access.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.mcpServer</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
+        <mcpServer.mcpToolset implementation="com.github.naoyukik.idecontrolmcp.infra.IdeControlMcpToolset" />
         <postStartupActivity implementation="com.github.naoyukik.idecontrolmcp.startup.McpServerStartupActivity" />
         <applicationConfigurable
                 parentId="ai"
@@ -28,17 +31,23 @@
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.McpServerPortAvailability"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.McpServerPortAvailabilityImpl"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeMcpServerPortAvailability"/>
-        <applicationService
+        <projectService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectCloser"
-                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"
-                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectCloser"/>
+        <projectService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinner"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeProjectOpener"
                 serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJProjectOpener"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectOpener"/>
         <applicationService
-                serviceInterface="com.github.naoyukik.idecontrolmcp.domain.IdeTabPinner"
-                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJTabPinner"
+                serviceInterface="com.github.naoyukik.idecontrolmcp.infra.LegacyProjectCloser"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJLegacyProjectCloser"
+                testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeProjectCloser"/>
+        <applicationService
+                serviceInterface="com.github.naoyukik.idecontrolmcp.infra.LegacyTabPinner"
+                serviceImplementation="com.github.naoyukik.idecontrolmcp.infra.IntelliJLegacyTabPinner"
                 testServiceImplementation="com.github.naoyukik.idecontrolmcp.infra.FakeIdeTabPinner"/>
         <applicationService
                 serviceInterface="com.github.naoyukik.idecontrolmcp.domain.ProjectPathMatcher"
